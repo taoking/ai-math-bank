@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Dispatch a development task to Codex in an isolated git worktree,
-# then push the branch and open a PR.
-# Usage: scripts/codex-dev.sh <issue-number> <branch-name> <brief-file>
+# Dispatch a development task to Codex in an isolated local git worktree.
+# Codex commits locally; nothing is pushed (the product owner pushes manually).
+# Usage: scripts/codex-dev.sh <task-id, e.g. T003> <branch-name> <brief-file>
 set -euo pipefail
 
-ISSUE="${1:?issue number}"
+TASK="${1:?task id}"
 BRANCH="${2:?branch name, e.g. feat/12-import-page}"
 BRIEF="${3:?brief file}"
 
@@ -14,12 +14,11 @@ WT="${WT_ROOT}/${BRANCH//\//-}"
 LOG_DIR="${REPO_ROOT}/.codex-runs"
 mkdir -p "$WT_ROOT" "$LOG_DIR"
 BRIEF_ABS="$(cd "$(dirname "$BRIEF")" && pwd)/$(basename "$BRIEF")"
-LAST_MSG="${LOG_DIR}/${ISSUE}-last-message.md"
-EVENTS="${LOG_DIR}/${ISSUE}-events.jsonl"
+LAST_MSG="${LOG_DIR}/${TASK}-last-message.md"
+EVENTS="${LOG_DIR}/${TASK}-events.jsonl"
 
-git -C "$REPO_ROOT" fetch origin main
 if [ ! -d "$WT" ]; then
-  git -C "$REPO_ROOT" worktree add -b "$BRANCH" "$WT" origin/main
+  git -C "$REPO_ROOT" worktree add -b "$BRANCH" "$WT" main
 fi
 
 # Codex runs sandboxed (workspace-write, no network). The main repo's .git
@@ -32,16 +31,11 @@ codex exec \
   -o "$LAST_MSG" \
   - < "$BRIEF_ABS" > "$EVENTS"
 
-if [ -z "$(git -C "$WT" log origin/main..HEAD --oneline)" ]; then
+if [ -z "$(git -C "$WT" log main..HEAD --oneline)" ]; then
   echo "Codex made no commits on ${BRANCH}. See ${LAST_MSG}" >&2
   exit 1
 fi
 
-git -C "$WT" push -u origin "$BRANCH"
-gh pr create \
-  --repo taoking/ai-math-bank \
-  --head "$BRANCH" \
-  --base main \
-  --title "$(git -C "$WT" log -1 --format=%s)" \
-  --label dev:codex \
-  --body "$(printf 'Closes #%s\n\n## Codex 摘要\n\n%s\n' "$ISSUE" "$(cat "$LAST_MSG")")"
+echo "Done. Branch: ${BRANCH}  Worktree: ${WT}"
+echo "Commits:"; git -C "$WT" log main..HEAD --oneline
+echo "Codex summary: ${LAST_MSG}"

@@ -7,4 +7,4 @@ tools: Read, Grep, Glob, Write, Edit, Bash, WebFetch, WebSearch
 你是本项目的架构师。先读 `CLAUDE.md`、`docs/01-设计/总体设计.md`、`docs/02-工作流/协作规范.md`。
 - 文档写在 `docs/` 下，中文、简洁直白；结论先行，给推荐和理由。
 - 引用外部资料给出链接；不确定的写明待验证，不编造数据。
-- 在 feature 分支提交并开 PR（`--label area:docs`），交回 PR 链接 + ≤10 行摘要。
+- 在本地 feature 分支提交（不 push、不开 PR），交回分支名 + ≤10 行摘要。

@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+dist/
+out/
+.env
+.env.*
+.codex-runs/
+.claude/settings.local.json
+.claude/worktrees/
+*.log

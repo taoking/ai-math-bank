@@ -8,7 +8,7 @@
 1. 先读 `PROGRESS.md`：当前阶段、进行中的任务和分支、下一步。
 2. 再读总体设计中与当前阶段相关的章节。
 3. 任务看板：`docs/02-工作流/任务看板.md`。本地分支 `git branch`、`git worktree list`。
-4. 远程仓库 `taoking/ai-math-bank`（公开）**只由产品负责人手动推送**；agent 和统筹者都不 push、不开 PR、不建 GitHub issue。
+4. 远程仓库 `taoking/ai-math-bank`（公开）：**只有统筹者推送 main**（产品负责人 2026-12-10 授权）；开发/评审 agent 不 push。不开 PR、不建 GitHub issue。
 
 ## 主会话 = 统筹与验收
 - 用户是**产品负责人**，只在关口拍板（关口见协作规范 §3）。准备关口材料时给推荐选项和理由，用 AskUserQuestion 让用户选。
@@ -38,12 +38,12 @@
 3. 统筹者验收：对照验收标准亲自核对（UI 类要实际打开看）。
 4. `git switch main && git merge --squash <分支> && git commit`（提交信息用 Conventional Commits，结尾 `(T<编号>)`），然后 `git branch -D <分支>`。
 5. 清理 worktree：`git worktree list` → `git worktree remove <路径>`。
-6. 更新任务看板、`PROGRESS.md`、调度日志。**每合完 2 个任务**：写好 PROGRESS 后停下，提示产品负责人 `/clear` 后发"读 PROGRESS.md 继续"，并提醒可手动推送。
+6. 更新任务看板、`PROGRESS.md`、调度日志，提交后 `git push origin main`（推送失败就重试一次，仍失败则记入 PROGRESS 并告知产品负责人）。**每合完 2 个任务**：写好 PROGRESS 后停下，提示产品负责人 `/clear` 后发"读 PROGRESS.md 继续"。
 
 ## 约定
 - 文档中文，简洁直白；代码注释、标识符英文。
 - 提交信息用 Conventional Commits，结尾带任务号 `(T<编号>)`。提交作者用 GitHub noreply 邮箱（本仓库 git config 已设）。
-- 不 push、不开 PR、不改远程仓库设置；推送由产品负责人手动进行。
+- 只推送 main、只由统筹者推送；不 force push、不推 feature 分支、不开 PR、不改远程仓库设置。
 - 单次请求内容不超过 5 MB：样本文件、图片不要整读进上下文，用脚本抽取或先压缩。
 
 ## 技术栈与命令

@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>待审核 - 数学题库</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/mock-data.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/pages.js"></script>
+<script src="assets/qeditor.js"></script>
+<style>
+  /* ---------- P4-only layout. Shared components live in assets/base.css ---------- */
+  .rv-bar { flex: none; display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-5); white-space: nowrap; border-bottom: 1px solid var(--c-rule); }
+  .rv-bar .spacer { flex: 1; }
+  .file-pick { display: flex; align-items: center; gap: var(--s-2); }
+  .file-pick .select { width: 210px; }
+  .route { font-size: var(--fs-xs); color: var(--c-ink-2); padding: 2px 8px; border-radius: 10px; border: 1px solid var(--c-rule); white-space: nowrap; }
+  .progress { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); color: var(--c-ink-2); white-space: nowrap; }
+  .progress strong { font-family: var(--f-num); font-size: 18px; color: var(--c-ink); font-weight: var(--fw-bold); }
+  .progress .of { font-family: var(--f-num); font-size: 15px; color: var(--c-ink-2); }
+  .meter { width: 72px; height: 6px; border-radius: 3px; background: var(--c-rule-soft); overflow: hidden; display: flex; }
+  .meter i { display: block; height: 100%; background: var(--c-ok); transition: width var(--t-med); }
+  .meter i.rej { background: var(--c-danger); opacity: 0.6; }
+  .rv-bar .segmented { flex: none; }
+  .rv-bar .segmented button { white-space: nowrap; }
+  .rv-bar .batch .btn { padding: 0 10px; }
+  .segmented .n { font-variant-numeric: tabular-nums; color: var(--c-ink-3); margin-left: 3px; }
+  .batch-lab { font-size: var(--fs-sm); color: var(--c-ink-3); white-space: nowrap; }
+  .batch-lab.on { color: var(--c-primary); font-weight: var(--fw-medium); }
+
+  .rv-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 500px minmax(0, 1fr); }
+
+  /* Left: source page viewer */
+  .pv { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--c-rule); background: var(--c-desk-deep); }
+  .pv-tools { flex: none; display: flex; align-items: center; gap: 2px; height: 44px; padding: 0 var(--s-3); border-bottom: 1px solid var(--c-rule); }
+  .pv-tools .pg { font-size: var(--fs-sm); color: var(--c-ink-2); min-width: 92px; text-align: center; font-variant-numeric: tabular-nums; }
+  .pv-tools .zoom { font-size: var(--fs-xs); color: var(--c-ink-2); min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+  .pv-tools .spacer { flex: 1; }
+  .pv-tools .icon-btn .icon { width: 16px; height: 16px; }
+  .flip-l .icon { transform: rotate(180deg); }
+  .pv-scroll { flex: 1; min-height: 0; overflow: auto; padding: var(--s-4); }
+  .pv-page { position: relative; margin: 0 auto; box-shadow: 0 1px 3px var(--c-shadow); background: var(--c-paper); }
+  .pv-page .page-img { display: block; width: 100%; height: auto; }
+  .pv-box { position: absolute; border: 1px dashed transparent; border-radius: 3px; cursor: pointer; }
+  .pv-box:hover { border-color: var(--c-primary-line); }
+  .pv-box .n { position: absolute; left: -26px; top: -1px; min-width: 20px; height: 18px; padding: 0 4px; border-radius: 3px; font-size: 11px; line-height: 18px; text-align: center; background: var(--c-paper); color: var(--c-ink-3); border: 1px solid var(--c-rule); font-variant-numeric: tabular-nums; }
+  .pv-box.is-ok .n { color: var(--c-ok); border-color: var(--c-ok); }
+  .pv-box.is-rejected .n { color: var(--c-danger); text-decoration: line-through; }
+  .pv-box.is-current { border: 2px solid var(--c-primary); background: var(--c-primary-tint); mix-blend-mode: multiply; }
+  [data-theme="dark"] .pv-box.is-current { mix-blend-mode: normal; background: transparent; }
+  .pv-box.is-current .n { background: var(--c-primary); color: var(--c-primary-fg); border-color: var(--c-primary); }
+  .pv-box.pulse { animation: pv-pulse 0.6s ease-out; }
+  @keyframes pv-pulse { 0% { box-shadow: 0 0 0 0 var(--c-primary-line); } 100% { box-shadow: 0 0 0 10px transparent; } }
+  .pv-note { padding: var(--s-2) var(--s-4); font-size: var(--fs-xs); color: var(--c-ink-3); border-top: 1px solid var(--c-rule); flex: none; }
+  .pv-missing { margin: var(--s-10) auto; max-width: 300px; text-align: center; color: var(--c-ink-3); font-size: var(--fs-sm); }
+
+  /* Right: recognized question cards */
+  .rl { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  .rl-head { flex: none; display: flex; align-items: center; gap: var(--s-3); height: 44px; padding: 0 var(--s-6) 0 var(--s-5); border-bottom: 1px solid var(--c-rule); font-size: var(--fs-sm); color: var(--c-ink-2); }
+  .rl-head .sel-all { display: inline-flex; align-items: center; gap: var(--s-2); cursor: pointer; }
+  .legend { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--c-ink-3); }
+  .legend mark { font-family: var(--f-paper); font-size: 13px; margin-right: 2px; }
+  .rl-scroll { flex: 1; min-height: 0; overflow: auto; padding: var(--s-3) var(--s-6) var(--s-10) var(--s-5); display: flex; flex-direction: column; gap: var(--s-2); }
+  .rl-keys { flex: none; display: flex; align-items: center; gap: var(--s-4); height: 36px; padding: 0 var(--s-5); border-top: 1px solid var(--c-rule); font-size: var(--fs-xs); color: var(--c-ink-3); background: var(--c-desk); }
+  .rl-keys span { display: inline-flex; align-items: center; gap: 5px; }
+
+  .rcard { display: grid; grid-template-columns: 48px minmax(0, 1fr); background: var(--c-paper); border: 1px solid var(--c-rule); border-radius: var(--r-md); flex: none; scroll-margin: 12px; }
+  .rcard:hover { border-color: var(--c-ink-4); }
+  .rcard.is-current { border-color: var(--c-primary); box-shadow: 0 0 0 1px var(--c-primary); }
+  .rc-gutter { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); padding-top: 12px; border-right: 1px dashed var(--c-rule); }
+  .rc-no { font-family: var(--f-num); font-size: 18px; line-height: 1; color: var(--c-ink-2); font-variant-numeric: tabular-nums; }
+  .rcard.is-current .rc-no { color: var(--c-primary); }
+  .rc-main { min-width: 0; padding: 8px var(--s-4) var(--s-3) var(--s-4); display: flex; flex-direction: column; gap: 6px; }
+  .rc-head { display: flex; align-items: center; gap: var(--s-2); min-height: 26px; flex-wrap: wrap; }
+  .rc-head .pg { font-size: var(--fs-xs); color: var(--c-ink-3); }
+  .rc-head .no-grade { font-size: var(--fs-xs); color: var(--c-ink-3); border: 1px dashed var(--c-rule); border-radius: var(--r-xs); padding: 0 6px; height: 20px; display: inline-flex; align-items: center; }
+  .rc-head .right { margin-left: auto; display: flex; align-items: center; gap: var(--s-2); }
+  .rc-body { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--s-4); align-items: center; }
+  .rc-body.has-fig { grid-template-columns: minmax(0, 1fr) 200px; }
+  .rc-body .q-fig { margin: 0; }
+  .rc-notes { display: flex; flex-direction: column; gap: 4px; }
+  .rc-notes .doubt-note { align-items: center; }
+  .rc-notes .page-crop { margin-left: auto; flex: none; }
+  .rc-sugg { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: var(--fs-xs); color: var(--c-ink-3); }
+  .rc-sugg .k { color: var(--c-ink-3); }
+  .rc-sugg .sep { width: 1px; height: 14px; background: var(--c-rule); margin: 0 2px; }
+  .rc-actions { display: flex; align-items: center; gap: 4px; padding-top: 6px; border-top: 1px solid var(--c-rule-soft); margin-top: 2px; }
+  .rc-actions .btn { height: 28px; padding: 0 var(--s-2); }
+  .rc-actions .sep { width: 1px; height: 16px; background: var(--c-rule); margin: 0 var(--s-1); }
+  .rc-actions .spacer { flex: 1; }
+  .btn-ok { background: var(--c-ok); border-color: var(--c-ok); color: var(--c-paper); }
+  .btn-ok:hover { border-color: var(--c-ok); filter: brightness(1.08); }
+
+  /* Collapsed (reviewed) cards */
+  .rcard.is-folded .rc-main { flex-direction: row; align-items: center; gap: var(--s-2); padding: 6px var(--s-3) 6px var(--s-4); }
+  .rcard.is-folded .rc-gutter { padding-top: 0; justify-content: center; }
+  .rcard.is-folded { cursor: pointer; }
+  .rcard.is-folded .rc-no { font-size: 15px; color: var(--c-ink-3); }
+  .rc-sum { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-sm); color: var(--c-ink-2); }
+  .rc-sum .katex { font-size: 1em; }
+  .rcard.is-folded.is-rejected .rc-sum { text-decoration: line-through; text-decoration-color: var(--c-ink-4); }
+  .rcard.is-folded .btn { height: 26px; padding: 0 var(--s-2); }
+
+  /* Inline editor in a card */
+  .rc-edit { border: 1px solid var(--c-primary-line); border-radius: var(--r-sm); overflow: clip; }
+  .rc-edit .qed-doc { padding: var(--s-3) var(--s-8) var(--s-3) var(--s-4); min-height: 90px; }
+  .rc-edit-foot { display: flex; align-items: center; gap: var(--s-2); padding: 6px var(--s-2); border-top: 1px solid var(--c-rule-soft); background: var(--c-paper-sunk); font-size: var(--fs-xs); color: var(--c-ink-3); }
+  .rc-edit-foot .spacer { flex: 1; }
+  .rc-edit-foot .btn { height: 28px; }
+
+  .rc-busy { position: relative; }
+  .rc-busy::after { content: "正在重新识别…"; position: absolute; inset: 0; display: grid; place-items: center; background: var(--c-paper); opacity: 0.92; font-size: var(--fs-sm); color: var(--c-ink-2); border-radius: var(--r-md); }
+
+  .rl-empty { margin: var(--s-8) auto; text-align: center; color: var(--c-ink-3); font-size: var(--fs-sm); }
+  .done-state { margin: var(--s-10) auto; max-width: 420px; text-align: center; }
+  .done-mark { width: 72px; height: 58px; margin: 0 auto var(--s-4); }
+  .done-mark path { stroke: var(--c-ok); }
+  .done-nums { display: flex; justify-content: center; gap: var(--s-6); margin: var(--s-4) 0 var(--s-2); }
+  .done-nums div { display: flex; flex-direction: column; align-items: center; font-size: var(--fs-xs); color: var(--c-ink-3); }
+  .done-nums b { font-family: var(--f-num); font-size: 30px; font-weight: var(--fw-regular); color: var(--c-ink); line-height: 1.1; }
+</style>
+</head>
+<body data-page="review" data-title="待审核">
+<div class="app">
+  <div class="workspace">
+    <main class="page">
+      <section class="rv-bar" aria-label="审核工具">
+        <div class="file-pick">
+          <label class="sr-only" for="file">来源文件</label>
+          <select id="file" class="select sm">
+            <option value="doc">7期中药卷--2026年.doc</option>
+            <option value="pdf">7期中药卷--2026年.pdf（演示 PDF 路线）</option>
+          </select>
+          <span class="route" id="route"></span>
+        </div>
+        <div class="progress" id="progress"></div>
+        <div class="segmented" role="group" aria-label="筛选" id="filter"></div>
+        <span class="spacer"></span>
+        <span class="batch-lab" id="batch-lab">勾选后可批量设置</span>
+        <div class="batch">
+          <button type="button" class="btn" data-batch="grades">年级</button>
+          <button type="button" class="btn" data-batch="chapters">章节</button>
+          <button type="button" class="btn" data-batch="tags">标签</button>
+          <span class="sep"></span>
+          <button type="button" class="btn" id="ai">AI 建议章节/标签</button>
+        </div>
+      </section>
+
+      <div class="rv-body">
+        <section class="pv" aria-label="原文">
+          <div class="pv-tools">
+            <button type="button" class="icon-btn sm flip-l" id="pg-prev" aria-label="上一页"></button>
+            <span class="pg" id="pg"></span>
+            <button type="button" class="icon-btn sm" id="pg-next" aria-label="下一页"></button>
+            <span class="spacer"></span>
+            <button type="button" class="icon-btn sm" id="zoom-out" aria-label="缩小"></button>
+            <span class="zoom" id="zoom"></span>
+            <button type="button" class="icon-btn sm" id="zoom-in" aria-label="放大"></button>
+            <button type="button" class="btn btn-ghost" id="zoom-fit" style="height:28px">适合宽度</button>
+          </div>
+          <div class="pv-scroll" id="pv-scroll"></div>
+          <p class="pv-note" id="pv-note"></p>
+        </section>
+
+        <section class="rl" aria-label="识别出的题目">
+          <div class="rl-head" id="rl-head"></div>
+          <div class="rl-scroll" id="list"></div>
+          <div class="rl-keys" aria-label="快捷键">
+            <span><kbd class="kbd">A</kbd>通过并到下一题（卡片上有建议时一并采纳）</span>
+            <span><kbd class="kbd">E</kbd>编辑</span>
+            <span><kbd class="kbd">R</kbd>驳回</span>
+            <span><kbd class="kbd">↓</kbd><kbd class="kbd">↑</kbd>下一题 / 上一题</span>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+Shell.ready(function () {
+  'use strict';
+  const M = window.MOCK;
+  const esc = Shell.esc, icon = Shell.icon;
+  const $ = function (s, r) { return (r || document).querySelector(s); };
+  const R = String.raw;
+
+  // ---------- Review items: pages 1-2 of the sample, as the importer would hand them over ----------
+  // Chapter/tag suggestions come from the document headings ("第1章 有理数", "类型一 绝对值" ...).
+  const HEAD = {
+    t1: { chapter: '7a-1', tags: ['绝对值'], from: '类型一 绝对值' },
+    t2: { chapter: '7a-1', tags: ['非负性'], from: '类型二 非负性' },
+    t3: { chapter: '7a-1', tags: ['数轴', '比较大小', '化简绝对值'], from: '类型三 数轴比大小、去绝对值' },
+  };
+  const PLAN = [
+    ['q01', 't1'], ['q02', 't1'], ['q03', 't1'], ['q04', 't1'],
+    ['q05', 't2'], ['q06', 't2'], ['q07', 't2'], ['q08', 't2'],
+    ['q09', 't3'], ['q10', 't3'], ['q11', 't3'], ['r15', 't3'], ['q12', 't3'], ['q13', 't3'],
+  ];
+  // What the importer could not take from original data (yellow).
+  const OVERRIDE = {
+    // Word route: q02 / q08 are WPS image formulas (recognized). PDF route: every formula is recognized,
+    // the layout engine flags q02 / q08 and the digit in q07 B as low confidence.
+    // MathType formulas are never flagged on the Word route.
+    q02: { stem: [R`若 ⟦$|a+5|=7$⟧，则 $a=$___．`],
+      doubts: [{ kind: 'formula', crop: { page: 1, x: 25.9, y: 20.9, w: 7.6, h: 2.1 },
+        notes: { doc: '原文是 WPS 图片公式，不是 MathType，由千问识别，请对照原文。', pdf: '版面引擎（MinerU）对这个公式的置信度低，请对照原文。' } }] },
+    q07: { options: [R`$6$`, R`⟦$-6$⟧`, R`$8$`, R`$-8$`],
+      doubts: [{ kind: 'number', route: 'pdf', crop: { page: 1, x: 32.0, y: 66.9, w: 4.0, h: 2.0 },
+        note: '版面引擎对 B 选项的数字把握不大（6 与 8 易混），请对照原文。' }] },
+    q08: { stem: [R`若 ⟦$|a+2|+(b-1)^2=0$⟧，则 $2b-a=$___．`],
+      doubts: [{ kind: 'formula', crop: { page: 1, x: 25.9, y: 72.4, w: 15.6, h: 2.1 },
+        notes: { doc: '原文是 WPS 图片公式，不是 MathType，由千问识别，请对照原文。', pdf: '版面引擎（MinerU）对这个公式的置信度低，请对照原文。' } }] },
+    r15: { notes: ['配图归属拿不准：上方数轴位于上一题和本题之间，已暂归上一题。若本题也需要这张图，请编辑补上。'] },
+  };
+  const R15 = {
+    id: 'r15', type: '选择', difficulty: 3, grades: [], chapters: [], tags: [],
+    sourceMark: '【19年三中期中】', sourceFile: '7期中药卷--2026年.doc', sourcePage: 2,
+    stem: [R`有理数 $a$、$b$ 在数轴上的位置如图所示，则化简 $|a-b|+|a|-|b|$ 的结果为（　　）`],
+    options: [R`$-2a$`, R`$-2b$`, R`$a-b$`, R`$2a-b$`],
+  };
+  let seq = 0;
+  let items = PLAN.map(function (p) {
+    const base = p[0] === 'r15' ? R15 : Shell.getQuestion(p[0]);
+    const it = JSON.parse(JSON.stringify(base));
+    Object.assign(it, OVERRIDE[p[0]] || {});
+    it.key = 'k' + (++seq);
+    it.region = PAGES.regions[p[0]];
+    it.grades = []; it.chapters = []; it.tags = [];
+    const h = HEAD[p[1]];
+    it.sugg = { chapter: h.chapter, tags: h.tags.filter(function (t) { return p[0] !== 'q09' || t === '比较大小'; }), from: h.from, ai: [] };
+    it.accepted = { chapter: false, tags: [] };
+    it.notes = it.notes || [];
+    it.doubts = it.doubts || [];
+    it.status = 'pending';
+    return it;
+  });
+  items[0].status = 'ok'; items[0].accepted = { chapter: true, tags: items[0].sugg.tags.slice() };
+  items[0].chapters = ['7a-1']; items[0].tags = ['绝对值']; items[0].grades = ['七上'];
+
+  const state = {
+    file: 'doc', filter: 'all', current: items[1].key, page: 1, zoom: 1,
+    selected: new Set(), editing: null, editor: null, busy: null, viewReviewed: false,
+  };
+
+  function byKey(k) { return items.find(function (x) { return x.key === k; }); }
+  function idxOf(k) { return items.findIndex(function (x) { return x.key === k; }); }
+  function activeDoubts(it) { return it.doubts.filter(function (d) { return QEditor.doubtActive(d, state.file); }); }
+  function doubtCount(it) { return activeDoubts(it).length + it.notes.length; }
+  function hasDoubt(it) { return doubtCount(it) > 0; }
+  function visible() {
+    return items.filter(function (it) {
+      if (state.filter === 'doubt') return hasDoubt(it);
+      if (state.filter === 'rejected') return it.status === 'rejected';
+      return true;
+    });
+  }
+  function isPdf() { return state.file === 'pdf'; }
+
+  // ---------- Top bar ----------
+  function syncBadge() {
+    const b = document.querySelector('.nav-item[href="review.html"] .nav-badge');
+    if (!b) return;
+    const n = items.filter(function (x) { return x.status === 'pending'; }).length;
+    b.textContent = n; b.title = n + ' 道题待审核'; b.hidden = n === 0;
+  }
+  function renderBar() {
+    syncBadge();
+    $('#route').textContent = isPdf() ? 'PDF 路线' : 'Word 路线';
+    $('#route').title = isPdf()
+      ? 'MinerU 解析版面，千问切题；公式均为识别所得，低置信度的标黄。'
+      : '公式直接取自 MathType / Word 原始数据，不标黄；图片公式经千问识别，标黄。';
+    const ok = items.filter(function (x) { return x.status === 'ok'; }).length;
+    const rej = items.filter(function (x) { return x.status === 'rejected'; }).length;
+    const n = items.length;
+    $('#progress').innerHTML = '已审 <strong>' + (ok + rej) + '</strong><span class="of">/ ' + n + '</span>' +
+      '<span class="meter" title="通过 ' + ok + '，驳回 ' + rej + '"><i style="width:' + (ok / n * 100) + '%"></i><i class="rej" style="width:' + (rej / n * 100) + '%"></i></span>';
+    const cnt = { all: n, doubt: items.filter(hasDoubt).length, rejected: rej };
+    $('#filter').innerHTML = [['all', '全部'], ['doubt', '有疑点'], ['rejected', '已驳回']].map(function (f) {
+      return '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (state.filter === f[0]) + '">' + f[1] + '<span class="n">' + cnt[f[0]] + '</span></button>';
+    }).join('');
+    const s = state.selected.size;
+    $('#batch-lab').textContent = s ? '已选 ' + s + ' 道，批量设置' : '批量设置';
+    $('#batch-lab').title = s ? '' : '勾选题目后可批量设置年级、章节、标签';
+    $('#batch-lab').classList.toggle('on', s > 0);
+    document.querySelectorAll('[data-batch]').forEach(function (b) { b.disabled = !s; });
+  }
+
+  // ---------- Left: page viewer ----------
+  function renderPage() {
+    const sc = $('#pv-scroll');
+    const img = PAGES.image(state.page);
+    $('#pg').textContent = '第 ' + state.page + ' / ' + PAGES.count + ' 页';
+    $('#zoom').textContent = Math.round(state.zoom * 100) + '%';
+    $('#pg-prev').disabled = state.page <= 1;
+    $('#pg-next').disabled = state.page >= PAGES.count;
+    $('#pv-note').textContent = isPdf()
+      ? '点右侧题目，这里高亮它在原页面的位置；点页面上的框也能选中题目。'
+      : 'Word 来源的页面图仅供对照，位置为大致范围。点页面上的框也能选中题目。';
+    if (!img) {
+      sc.innerHTML = '<p class="pv-missing">原型只渲染了样本第 1、2 页。<br>正式版在这里显示第 ' + state.page + ' 页。</p>';
+      return;
+    }
+    const base = sc.clientWidth - 32 - 28;
+    let boxes = '';
+    items.forEach(function (it, i) {
+      const r = it.region;
+      if (!r || r.page !== state.page) return;
+      boxes += '<span class="pv-box' + (it.key === state.current ? ' is-current' : '') + (it.status !== 'pending' ? ' is-' + it.status : '') +
+        '" data-key="' + it.key + '" style="left:' + r.x + '%;top:' + r.y + '%;width:' + r.w + '%;height:' + r.h + '%" title="第 ' + (i + 1) + ' 题"><span class="n">' + (i + 1) + '</span></span>';
+    });
+    sc.innerHTML = '<div class="pv-page" style="width:' + Math.round(base * state.zoom) + 'px;margin-left:' + (28) + 'px"><img class="page-img" src="' + img + '" alt="原文第 ' + state.page + ' 页">' + boxes + '</div>';
+  }
+  function focusRegion(pulse) {
+    const it = byKey(state.current);
+    if (!it || !it.region) return;
+    if (it.region.page !== state.page) { state.page = it.region.page; renderPage(); }
+    else document.querySelectorAll('.pv-box').forEach(function (b) { b.classList.toggle('is-current', b.dataset.key === state.current); });
+    const box = document.querySelector('.pv-box[data-key="' + state.current + '"]');
+    if (!box) return;
+    const sc = $('#pv-scroll');
+    const top = box.offsetTop - sc.clientHeight * 0.28;
+    sc.scrollTo({ top: Math.max(0, top), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (pulse) { box.classList.remove('pulse'); void box.offsetWidth; box.classList.add('pulse'); }
+  }
+
+  // ---------- Right: cards ----------
+  function diffHTML(level) {
+    let t = '';
+    for (let i = 1; i <= 5; i++) t += '<i class="' + (i <= level ? 'on' : '') + '"></i>';
+    return '<span class="diff" title="AI 估计的难度"><span class="diff-ticks">' + t + '</span>' + M.DIFFICULTIES[level - 1] + '</span>';
+  }
+  function summary(it) {
+    const s = (it.stem || []).join(' ') || (it.subs && it.subs[0] ? it.subs[0].lines[0] : '');
+    return QEditor.rich(s, QEditor.ctx(it, false, state.file));
+  }
+  function suggHTML(it) {
+    let h = '<span class="k">章节</span>';
+    if (it.chapters.length) {
+      h += it.chapters.map(function (c) { return '<span class="sugg is-confirmed"><span class="t">' + esc(Shell.chapterPath(c).slice(1).join(' › ')) + '</span></span>'; }).join('');
+    }
+    if (it.sugg.chapter && it.chapters.indexOf(it.sugg.chapter) < 0) {
+      h += '<button type="button" class="sugg" data-acc-chap="' + it.sugg.chapter + '" title="来自文档标题，点击采用"><span class="t">' + esc(Shell.chapterPath(it.sugg.chapter).slice(1).join(' › ')) + '</span></button>';
+    }
+    it.sugg.ai.filter(function (s) { return s.type === 'chapter' && it.chapters.indexOf(s.v) < 0; }).forEach(function (s) {
+      h += '<button type="button" class="sugg" data-acc-chap="' + s.v + '" title="AI 建议，点击采用"><span class="t">' + esc(Shell.chapterPath(s.v).slice(1).join(' › ')) + '</span><span class="sugg-from">AI</span></button>';
+    });
+    h += '<span class="sep"></span><span class="k">标签</span>';
+    h += it.tags.map(function (t) { return '<span class="sugg is-confirmed"><span class="t">' + esc(t) + '</span></span>'; }).join('');
+    it.sugg.tags.concat(it.sugg.ai.filter(function (s) { return s.type === 'tag'; }).map(function (s) { return s.v; }))
+      .filter(function (t, i, a) { return it.tags.indexOf(t) < 0 && a.indexOf(t) === i; })
+      .forEach(function (t) {
+        const ai = it.sugg.tags.indexOf(t) < 0;
+        h += '<button type="button" class="sugg" data-acc-tag="' + esc(t) + '" title="' + (ai ? 'AI 建议' : '来自文档标题') + '，点击采用"><span class="t">' + esc(t) + '</span>' + (ai ? '<span class="sugg-from">AI</span>' : '') + '</button>';
+      });
+    h += '<span class="sugg-from" style="margin-left:auto">来自标题“' + esc(it.sugg.from) + '”</span>';
+    return h;
+  }
+  function notesHTML(it) {
+    let h = '';
+    activeDoubts(it).forEach(function (d) {
+      h += '<div class="doubt-note"><b>' + QEditor.doubtLabel(d, state.file) + '</b><span>' + esc(QEditor.doubtNote(d, state.file)) + '</span>' +
+        (d.crop ? '<span class="page-crop-wrap" title="原文片段">' + PAGES.crop(d.crop.page, d.crop, Math.round(Math.min(200, Math.max(56, d.crop.w * 12)))) + '</span>' : '') + '</div>';
+    });
+    it.notes.forEach(function (n) { h += '<div class="doubt-note"><b>需核对</b><span>' + esc(n) + '</span></div>'; });
+    return h ? '<div class="rc-notes">' + h + '</div>' : '';
+  }
+  function cardHTML(it) {
+    const i = idxOf(it.key);
+    const cur = it.key === state.current;
+    const folded = it.status !== 'pending' && !cur;
+    const sel = state.selected.has(it.key);
+    const statusChip = it.status === 'ok' ? '<span class="status is-ok">已通过</span>'
+      : it.status === 'rejected' ? '<span class="status is-rejected">已驳回</span>' : '<span class="status is-pending">待审核</span>';
+    const gutter = '<div class="rc-gutter">' + (folded ? '' : '<input type="checkbox" class="check" data-sel aria-label="选择第 ' + (i + 1) + ' 题"' + (sel ? ' checked' : '') + '>') +
+      '<span class="rc-no">' + (i + 1) + '</span></div>';
+    if (folded) {
+      return '<article class="rcard is-folded is-' + it.status + '" data-key="' + it.key + '" id="c-' + it.key + '">' + gutter +
+        '<div class="rc-main">' + statusChip + '<span class="type-tag">' + it.type + '</span><span class="rc-sum paper-text">' + summary(it) + '</span>' +
+        '<button type="button" class="btn btn-ghost" data-act="undo">撤销</button></div></article>';
+    }
+    const editing = state.editing === it.key;
+    const pend = pendingSugg(it);
+    const fig = it.figure ? '<figure class="q-fig">' + Shell.figure(it.figure) + '</figure>' : '';
+    const grades = it.grades.length ? it.grades.map(function (g) { return '<span class="meta-chip">' + esc(g) + '</span>'; }).join('') : '<span class="no-grade">未设年级</span>';
+    const reRec = isPdf()
+      ? '<button type="button" class="btn btn-ghost" data-act="rerec">重新识别</button>'
+      : '<button type="button" class="btn btn-ghost" disabled title="Word 来源直接读取原始数据；PDF 来源才可重新识别">重新识别</button>';
+    return '<article class="rcard' + (cur ? ' is-current' : '') + (state.busy === it.key ? ' rc-busy' : '') + '" data-key="' + it.key + '" id="c-' + it.key + '">' + gutter +
+      '<div class="rc-main">' +
+        '<div class="rc-head">' + statusChip + (hasDoubt(it) ? '<span class="status is-doubt">有疑点 ' + doubtCount(it) + '</span>' : '') +
+          '<span class="type-tag">' + it.type + '</span>' + diffHTML(it.difficulty) + grades +
+          (it.sourceMark ? '<span class="qc-source">' + esc(it.sourceMark) + '</span>' : '') +
+          '<span class="right"><span class="pg">第 ' + it.sourcePage + ' 页</span></span>' +
+        '</div>' +
+        (editing ? '<div class="rc-edit"><div class="rc-editor"></div><div class="rc-edit-foot">点黄色部分对照原文核对<span class="spacer"></span>' +
+            '<button type="button" class="btn btn-ghost" data-act="edit-cancel">取消</button><button type="button" class="btn" data-act="edit-save">保存</button>' +
+            '<button type="button" class="btn btn-ok" data-act="edit-save-ok"' + (pend.length ? ' title="将采纳：' + esc(suggLabels(pend)) + '">保存、通过并采纳建议' : '>保存并通过') + '</button></div></div>'
+          : '<div class="rc-body' + (fig ? ' has-fig' : '') + '"><div class="q-body">' + QEditor.renderBody(it, state.file) + '</div>' + fig + '</div>') +
+        notesHTML(it) +
+        '<div class="rc-sugg">' + suggHTML(it) + '</div>' +
+        '<div class="rc-actions">' +
+          (it.status === 'pending'
+            ? '<button type="button" class="btn btn-ok" data-act="ok"' + (pend.length ? ' title="将采纳：' + esc(suggLabels(pend)) + '">通过并采纳建议' : '>通过') + '<kbd class="kbd">A</kbd></button>' +
+              '<button type="button" class="btn" data-act="edit"' + (editing ? ' disabled' : '') + '>' + icon('edit') + '编辑<kbd class="kbd">E</kbd></button>' +
+              '<button type="button" class="btn btn-ghost btn-danger-text" data-act="reject">驳回</button>'
+            : '<button type="button" class="btn" data-act="undo">撤销' + (it.status === 'ok' ? '通过' : '驳回') + '</button>') +
+          '<span class="sep"></span>' +
+          '<button type="button" class="btn btn-ghost" data-act="split">拆分</button>' +
+          '<button type="button" class="btn btn-ghost" data-act="merge"' + (i === 0 ? ' disabled' : '') + '>与上一题合并</button>' +
+          reRec +
+        '</div>' +
+      '</div></article>';
+  }
+
+  function renderHead() {
+    const vis = visible();
+    const all = vis.length && vis.every(function (it) { return state.selected.has(it.key); });
+    $('#rl-head').innerHTML = '<label class="sel-all"><input type="checkbox" class="check" id="sel-all"' + (all ? ' checked' : '') + '>全选当前列表</label>' +
+      '<span>' + vis.length + ' 道</span>' +
+      '<span class="legend" title="取自 MathType / Word 原始数据的公式不标黄"><mark class="doubt">黄底</mark>需核对：识别所得的公式、拿不准的数字</span>';
+  }
+
+  function renderList() {
+    // Keep an open inline editor's draft across re-renders.
+    let draft = null;
+    if (state.editor) { draft = state.editor.getQuestion(); state.editor.destroy(); state.editor = null; }
+    renderBar(); renderHead();
+    const list = $('#list');
+    const done = items.every(function (it) { return it.status !== 'pending'; });
+    if (done && state.filter === 'all' && !state.viewReviewed) {
+      const realOk = items.filter(function (x) { return x.status === 'ok'; }).length;
+      const realRej = items.length - realOk;
+      list.innerHTML = '<div class="done-state">' +
+        '<svg class="done-mark pen-tick" viewBox="0 0 32 26" aria-hidden="true"><path d="M3 14.5c2.6 1.4 5 3.8 7.2 8 3.3-8.4 9.6-15.2 18.8-20.5"/></svg>' +
+        '<p class="empty-title">这个文件已全部审完</p>' +
+        '<div class="done-nums"><div><b>' + realOk + '</b>道已入库</div><div><b>' + realRej + '</b>道已驳回</div></div>' +
+        '<p class="empty-text">入库的题目已经可以在题库里搜索和组卷。驳回的题可在“已驳回”筛选中找回。</p>' +
+        '<div class="state-actions"><a class="btn btn-primary" href="index.html">去题库查看</a><a class="btn" href="import.html">导入下一个文件</a>' +
+        '<button type="button" class="btn btn-ghost" data-act="show-all">查看已审题目</button></div></div>';
+      return;
+    }
+    const vis = visible();
+    if (!vis.length) {
+      list.innerHTML = '<p class="rl-empty">' + (state.filter === 'rejected' ? '没有驳回的题目。' : '没有需要核对的疑点。') + '</p>';
+      return;
+    }
+    list.innerHTML = vis.map(cardHTML).join('');
+    Shell.hydrate(list);
+    if (state.editing) {
+      const it = byKey(state.editing);
+      const host = list.querySelector('#c-' + state.editing + ' .rc-editor');
+      if (it && host) state.editor = QEditor.mount(host, draft || it, { compact: true, route: state.file });
+    }
+  }
+  function renderAll() { renderList(); renderPage(); }
+
+  function select(key, opts) {
+    opts = opts || {};
+    if (state.editing && state.editing !== key) closeEditor(true);
+    state.current = key;
+    renderList();
+    focusRegion(true);
+    const card = document.getElementById('c-' + key);
+    if (card && opts.scroll !== false) card.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  function nextPending(fromKey, dir) {
+    const vis = visible();
+    let i = vis.findIndex(function (x) { return x.key === fromKey; });
+    for (let n = 0; n < vis.length; n++) {
+      i += dir;
+      if (i < 0 || i >= vis.length) return null;
+      if (vis[i].status === 'pending') return vis[i].key;
+    }
+    return null;
+  }
+  function step(dir) {
+    const vis = visible();
+    const i = vis.findIndex(function (x) { return x.key === state.current; });
+    const t = vis[Math.min(vis.length - 1, Math.max(0, i + dir))];
+    if (t) select(t.key);
+  }
+
+  // ---------- Actions ----------
+  // Heading suggestions that "通过" takes along; named on the button and in the toast.
+  function pendingSugg(it) {
+    const out = [];
+    if (!it.chapters.length && it.sugg.chapter) {
+      const p = Shell.chapterPath(it.sugg.chapter);
+      out.push({ type: 'chapter', v: it.sugg.chapter, label: p[p.length - 1] });
+    }
+    it.sugg.tags.forEach(function (t) { if (it.tags.indexOf(t) < 0) out.push({ type: 'tag', v: t, label: '#' + t }); });
+    return out;
+  }
+  function suggLabels(list) { return list.map(function (x) { return x.label; }).join('、'); }
+  function acceptAll(it) {
+    const taken = pendingSugg(it);
+    taken.forEach(function (x) {
+      if (x.type === 'chapter') it.chapters.push(x.v);
+      else it.tags.push(x.v);
+    });
+    return taken;
+  }
+  function approve(it) {
+    const taken = acceptAll(it);
+    it.status = 'ok';
+    const n = nextPending(it.key, 1) || nextPending(it.key, -1);
+    Shell.toast('已入库 1 道' + (taken.length ? '，采纳：' + suggLabels(taken) : '') + (n ? '' : '。这个文件审完了'));
+    if (n) select(n); else { state.current = it.key; renderAll(); }
+  }
+  function reject(it) {
+    it.status = 'rejected';
+    const n = nextPending(it.key, 1) || nextPending(it.key, -1);
+    Shell.toast('已驳回，不会进入题库');
+    if (n) select(n); else renderAll();
+  }
+  function openEditor(it) {
+    state.editing = it.key;
+    state.current = it.key;
+    renderList();
+    focusRegion(false);
+    if (state.editor) state.editor.focus();
+  }
+  function closeEditor(save) {
+    if (!state.editing) return;
+    const it = byKey(state.editing);
+    if (save && state.editor && it) {
+      const q = state.editor.getQuestion();
+      it.stem = q.stem; it.options = q.options; it.subs = q.subs; it.figure = q.figure; it.doubts = q.doubts;
+    }
+    if (state.editor) state.editor.destroy();
+    state.editor = null; state.editing = null;
+  }
+
+  // Doubts match ⟦⟧ markers by order (stem, options, sub-questions), so split them the same way.
+  function marks(str) { return (String(str).match(/⟦/g) || []).length; }
+  function sumMarks(list) { return list.reduce(function (a, x) { return a + marks(x); }, 0); }
+  function flat(a) { return [].concat.apply([], a); }
+  function doubtSections(it) {
+    let k = 0;
+    const take = function (n) { const d = it.doubts.slice(k, k + n); k += n; return d; };
+    return {
+      stem: (it.stem || []).map(function (s) { return take(marks(s)); }),
+      opts: take(sumMarks(it.options || [])),
+      subs: (it.subs || []).map(function (sb) { return take(sumMarks(sb.lines)); }),
+    };
+  }
+  function parts(it) {
+    const p = [], sec = doubtSections(it);
+    // ctx starting at marker index n, so each part shows its own yellow marks
+    const c = function (n) { return Object.assign(QEditor.ctx(it, false, state.file), { n: n }); };
+    let n = 0;
+    (it.stem || []).forEach(function (s, i) {
+      p.push({ kind: 'stem', i: i, doubts: sec.stem[i], html: QEditor.rich(s, c(n)) });
+      n += sec.stem[i].length;
+    });
+    if (it.options && it.options.length) {
+      const cc = c(n);
+      p.push({ kind: 'opts', doubts: sec.opts, html: '选项 ' + it.options.map(function (o, i) { return 'ABCDEF'[i] + '. ' + QEditor.rich(o, cc); }).join('　') });
+      n += sec.opts.length;
+    }
+    (it.subs || []).forEach(function (s, i) {
+      const cc = c(n);
+      p.push({ kind: 'sub', i: i, doubts: sec.subs[i], html: esc(s.label) + ' ' + s.lines.map(function (l) { return QEditor.rich(l, cc); }).join(' ') });
+      n += sec.subs[i].length;
+    });
+    return p;
+  }
+  function split(it) {
+    const p = parts(it);
+    if (p.length < 2) { Shell.toast('这道题只有一段，无法再拆分'); return; }
+    Shell.modal({
+      title: '拆分第 ' + (idxOf(it.key) + 1) + ' 题',
+      body: '<p>选择从哪一段开始作为新的一题。</p><div style="display:flex;flex-direction:column;gap:6px;margin-top:12px">' +
+        p.map(function (x, i) {
+          return '<label class="choice" style="height:auto;padding:6px 10px;align-items:flex-start' + (i === 0 ? ';opacity:.55' : '') + '"><input type="radio" class="check" name="sp" value="' + i + '"' + (i === 0 ? ' disabled' : i === 1 ? ' checked' : '') + ' style="margin-top:4px">' +
+            '<span class="paper-text" style="font-size:14px;line-height:1.7">' + x.html + '</span></label>';
+        }).join('') + '</div>',
+      okText: '拆成两题',
+      onOk: function (m) {
+        const at = +m.querySelector('input:checked').value;
+        const first = p.slice(0, at), second = p.slice(at);
+        const mk = function (list, src) {
+          const q = JSON.parse(JSON.stringify(src));
+          q.stem = list.filter(function (x) { return x.kind === 'stem'; }).map(function (x) { return src.stem[x.i]; });
+          q.options = list.some(function (x) { return x.kind === 'opts'; }) ? src.options : undefined;
+          const subs = list.filter(function (x) { return x.kind === 'sub'; }).map(function (x) { return src.subs[x.i]; });
+          q.subs = subs.length ? subs : undefined;
+          return q;
+        };
+        const a = mk(first, it), b = mk(second, it);
+        b.key = 'k' + (++seq); b.status = 'pending'; b.notes = []; b.figure = undefined;
+        a.doubts = flat(first.map(function (x) { return x.doubts; }));
+        b.doubts = flat(second.map(function (x) { return x.doubts; }));
+        a.key = it.key;
+        items.splice(idxOf(it.key), 1, a, b);
+        renderAll();
+        Shell.toast('已拆成两题');
+      },
+    });
+  }
+  function merge(it) {
+    const i = idxOf(it.key);
+    const prev = items[i - 1];
+    if (!prev) return;
+    Shell.confirm({ title: '与上一题合并？', body: '第 ' + (i + 1) + ' 题的内容会接在第 ' + i + ' 题后面，合并后只保留一题。用于识别时被错误切开的题目。', okText: '合并' })
+      .then(function (ok) {
+        if (!ok) return;
+        const ps = doubtSections(prev), cs = doubtSections(it);
+        const ownOpts = !(prev.options && prev.options.length);
+        prev.doubts = flat(ps.stem).concat(flat(cs.stem), ownOpts ? cs.opts : ps.opts, flat(ps.subs), flat(cs.subs));
+        prev.stem = (prev.stem || []).concat(it.stem || []);
+        if (ownOpts && it.options) prev.options = it.options;
+        if (it.subs) prev.subs = (prev.subs || []).concat(it.subs);
+        if (!prev.figure && it.figure) prev.figure = it.figure;
+        prev.notes = prev.notes.concat(it.notes);
+        prev.status = 'pending';
+        items.splice(i, 1);
+        state.selected.delete(it.key);
+        select(prev.key);
+        Shell.toast('已合并到第 ' + i + ' 题');
+      });
+  }
+  function rerec(it, btn) {
+    const old = document.querySelector('.qed-menu');
+    if (old) old.remove();
+    const m = document.createElement('div');
+    m.className = 'popover qed-menu';
+    m.innerHTML = '<div class="pop-head">换引擎重新识别这道题</div>' +
+      '<div class="pop-row" data-e="MinerU + 千问">MinerU + 千问<span class="count">当前</span></div>' +
+      '<div class="pop-row" data-e="PP-StructureV3 + 千问">PP-StructureV3 + 千问</div>' +
+      '<div class="pop-row" data-e="MinerU + DeepSeek">MinerU + DeepSeek</div>' +
+      '<div class="pop-sep"></div><div class="pop-row" data-e="frame">在原页面重新框选范围…</div>';
+    const r = btn.getBoundingClientRect();
+    m.style.position = 'fixed'; m.style.left = r.left + 'px'; m.style.top = Math.min(r.bottom + 4, window.innerHeight - 190) + 'px';
+    document.body.appendChild(m);
+    const close = function (e) { if (!e || !m.contains(e.target)) { m.remove(); document.removeEventListener('mousedown', close, true); } };
+    setTimeout(function () { document.addEventListener('mousedown', close, true); });
+    m.addEventListener('click', function (e) {
+      const row = e.target.closest('[data-e]');
+      if (!row) return;
+      close();
+      if (row.dataset.e === 'frame') { Shell.toast('正式版：在左侧页面上拖出新的题目范围'); return; }
+      state.busy = it.key; renderList();
+      setTimeout(function () { state.busy = null; renderList(); Shell.toast('已用 ' + row.dataset.e + ' 重新识别，结果没有变化'); }, 1200);
+    });
+  }
+
+  $('#list').addEventListener('click', function (e) {
+    const card = e.target.closest('.rcard');
+    if (!card) {
+      if (e.target.closest('[data-act="show-all"]')) { state.viewReviewed = true; renderAll(); }
+      return;
+    }
+    const it = byKey(card.dataset.key);
+    const btn = e.target.closest('button, input');
+    if (btn && btn.matches('[data-sel]')) {
+      btn.checked ? state.selected.add(it.key) : state.selected.delete(it.key);
+      renderBar(); renderHead();
+      return;
+    }
+    if (btn && btn.dataset.accChap) {
+      it.chapters.push(btn.dataset.accChap); renderList(); Shell.toast('已采用章节建议'); return;
+    }
+    if (btn && btn.dataset.accTag) {
+      it.tags.push(btn.dataset.accTag); renderList(); Shell.toast('已采用标签：' + btn.dataset.accTag); return;
+    }
+    const act = btn && btn.dataset.act;
+    if (act === 'ok') return approve(it);
+    if (act === 'reject') return reject(it);
+    if (act === 'edit') return openEditor(it);
+    if (act === 'edit-cancel') { closeEditor(false); renderList(); return; }
+    if (act === 'edit-save') { closeEditor(true); renderList(); Shell.toast('已保存修改'); return; }
+    if (act === 'edit-save-ok') { closeEditor(true); approve(it); return; }
+    if (act === 'undo') { it.status = 'pending'; state.viewReviewed = false; select(it.key); Shell.toast('已撤销，回到待审核'); return; }
+    if (act === 'split') return split(it);
+    if (act === 'merge') return merge(it);
+    if (act === 'rerec') return rerec(it, btn);
+    if (!btn && it.key !== state.current && !e.target.closest('.rc-edit')) select(it.key, { scroll: false });
+  });
+
+  $('#pv-scroll').addEventListener('click', function (e) {
+    const b = e.target.closest('.pv-box');
+    if (b) select(b.dataset.key);
+  });
+  $('#rl-head').addEventListener('change', function (e) {
+    if (e.target.id !== 'sel-all') return;
+    visible().forEach(function (it) { e.target.checked ? state.selected.add(it.key) : state.selected.delete(it.key); });
+    renderList();
+  });
+  $('#filter').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-f]');
+    if (!b) return;
+    state.filter = b.dataset.f;
+    const vis = visible();
+    if (vis.length && !vis.some(function (x) { return x.key === state.current; })) state.current = vis[0].key;
+    renderAll();
+    focusRegion(false);
+  });
+  $('#file').addEventListener('change', function (e) {
+    state.file = e.target.value;
+    renderAll();
+    Shell.toast(isPdf() ? '已切换到 PDF 路线示例：可重新识别、重新框选' : '已切换到 Word 路线示例');
+  });
+
+  // Page viewer controls
+  $('#pg-prev').innerHTML = icon('chevron'); $('#pg-next').innerHTML = icon('chevron');
+  $('#zoom-out').innerHTML = icon('minus'); $('#zoom-in').innerHTML = icon('plus');
+  $('#pg-prev').addEventListener('click', function () { state.page = Math.max(1, state.page - 1); renderPage(); });
+  $('#pg-next').addEventListener('click', function () { state.page = Math.min(PAGES.count, state.page + 1); renderPage(); });
+  $('#zoom-in').addEventListener('click', function () { state.zoom = Math.min(2.5, +(state.zoom + 0.25).toFixed(2)); renderPage(); focusRegion(false); });
+  $('#zoom-out').addEventListener('click', function () { state.zoom = Math.max(0.5, +(state.zoom - 0.25).toFixed(2)); renderPage(); focusRegion(false); });
+  $('#zoom-fit').addEventListener('click', function () { state.zoom = 1; renderPage(); focusRegion(false); });
+  window.addEventListener('resize', function () { renderPage(); });
+
+  // Batch settings (same dialogs as the bank list)
+  const choice = function (name, val, label) {
+    return '<label class="choice"><input type="checkbox" class="check" name="' + name + '" value="' + esc(val) + '">' + esc(label) + '</label>';
+  };
+  document.querySelector('.rv-bar').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-batch]');
+    if (!b) return;
+    const sel = items.filter(function (it) { return state.selected.has(it.key); });
+    const n = sel.length;
+    const kind = b.dataset.batch;
+    let body = '', title = '', apply;
+    if (kind === 'grades') {
+      title = '设置年级（' + n + ' 道题）';
+      body = '<p>选中的年级会替换这些题原来的年级。</p><div class="choice-grid">' + M.GRADES.map(function (g) { return choice('g', g, g); }).join('') + '</div>';
+      apply = function (v) { sel.forEach(function (it) { it.grades = v.slice(); }); };
+    }
+    if (kind === 'chapters') {
+      const opts = [];
+      (function walk(list, d) { list.forEach(function (c) { if (d >= 2 && !(c.children || []).length) opts.push(c); walk(c.children || [], d + 1); }); })(M.CHAPTERS.children, 1);
+      title = '设置章节（' + n + ' 道题）';
+      body = '<p>选择要添加的节（没有分节的章可直接选章）。</p><div class="choice-grid" style="max-height:300px;overflow:auto">' +
+        opts.map(function (c) { return choice('c', c.id, Shell.chapterPath(c.id)[0].replace('年级', '').replace('册', '') + ' ' + c.name); }).join('') + '</div>';
+      apply = function (v) { sel.forEach(function (it) { v.forEach(function (c) { if (it.chapters.indexOf(c) < 0) it.chapters.push(c); }); }); };
+    }
+    if (kind === 'tags') {
+      title = '设置标签（' + n + ' 道题）';
+      body = '<p>选择要添加的标签，原有标签保留。</p><div class="choice-grid">' + M.TAGS.map(function (t) { return choice('t', t, t); }).join('') + '</div>';
+      apply = function (v) { sel.forEach(function (it) { v.forEach(function (t) { if (it.tags.indexOf(t) < 0) it.tags.push(t); }); }); };
+    }
+    Shell.modal({
+      title: title, body: body, okText: '应用到 ' + n + ' 道题',
+      onOk: function (m) {
+        const v = Array.from(m.querySelectorAll('input:checked')).map(function (x) { return x.value; });
+        if (!v.length) { Shell.toast('请至少选择一项'); return false; }
+        apply(v); state.selected.clear(); renderList();
+        Shell.toast('已为 ' + n + ' 道题设置' + b.textContent);
+      },
+    });
+  });
+
+  // AI suggestions: chapters only from the existing tree; results appear as "建议" chips.
+  $('#ai').addEventListener('click', function () {
+    const target = state.selected.size ? items.filter(function (it) { return state.selected.has(it.key); }) : items.filter(function (it) { return it.status === 'pending'; });
+    Shell.modal({
+      title: 'AI 建议章节和标签',
+      body: '<p>为 ' + (state.selected.size ? '选中的 ' : '待审核的 ') + target.length + ' 道题生成章节、标签建议。章节只从已有章节中选；结果显示为“建议”，点击才会采用。</p><p>服务：千问（可在设置中更改）。</p>',
+      okText: '开始',
+      onOk: function () {
+        const btn = $('#ai');
+        btn.disabled = true; btn.textContent = '正在生成…';
+        setTimeout(function () {
+          target.forEach(function (it) {
+            if (!it.sugg.ai.length) {
+              it.sugg.ai.push({ type: 'chapter', v: '7a-1-2' });
+              if (/\^|乘方/.test((it.stem || []).join(''))) it.sugg.ai.push({ type: 'chapter', v: '7a-2-3' });
+              if (/\|/.test(JSON.stringify(it.stem)) && it.sugg.tags.indexOf('分类讨论') < 0 && it.type === '填空') it.sugg.ai.push({ type: 'tag', v: '分类讨论' });
+            }
+          });
+          btn.disabled = false; btn.textContent = 'AI 建议章节/标签';
+          renderList();
+          Shell.toast('已为 ' + target.length + ' 道题生成建议');
+        }, 1000);
+      },
+    });
+  });
+
+  // Keyboard: A approve, E edit, R reject, arrows move.
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target;
+    if (t.closest && (t.closest('input, textarea, select, [contenteditable="true"], .fx-pop') || document.querySelector('.modal-back') || !$('#basket-drawer').hidden)) return;
+    const it = byKey(state.current);
+    if (!it) return;
+    const k = e.key.toLowerCase();
+    if (k === 'arrowdown' || k === 'j') { e.preventDefault(); step(1); }
+    else if (k === 'arrowup' || k === 'k') { e.preventDefault(); step(-1); }
+    else if (k === 'a' && it.status === 'pending') { e.preventDefault(); approve(it); }
+    else if (k === 'e' && it.status === 'pending' && state.editing !== it.key) { e.preventDefault(); openEditor(it); }
+    else if (k === 'r' && it.status === 'pending') { e.preventDefault(); reject(it); }
+  });
+
+  // Prototype switch: jump to the "file fully reviewed" state and back.
+  let saved = null;
+  Shell.demoStates(['正常', '全部审完'], function (v) {
+    closeEditor(false);
+    if (v === '全部审完') {
+      saved = items.map(function (it) { return it.status; });
+      items.forEach(function (it) { if (it.status === 'pending') { acceptAll(it); it.status = 'ok'; } });
+      items[6].status = 'rejected'; items[11].status = 'rejected';
+    } else if (saved) {
+      items.forEach(function (it, i) { if (saved[i]) it.status = saved[i]; });
+      saved = null;
+    }
+    state.viewReviewed = false;
+    renderAll();
+  });
+
+  renderAll();
+  focusRegion(false);
+});
+</script>
+</body>
+</html>

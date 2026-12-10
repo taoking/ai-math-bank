@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>题目详情 - 数学题库</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/mock-data.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/pages.js"></script>
+<style>
+  /* ---------- P2-only layout. Shared components live in assets/base.css ---------- */
+  .detail { flex: 1; overflow: auto; padding: var(--s-4) var(--s-6) var(--s-10); }
+  .detail-bar { display: flex; align-items: center; gap: var(--s-2); max-width: 1180px; margin: 0 auto var(--s-4); }
+  .crumb { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--c-ink-3); min-width: 0; }
+  .crumb a { display: inline-flex; align-items: center; gap: 2px; color: var(--c-ink-2); }
+  .crumb a:hover { color: var(--c-primary); }
+  .crumb .icon { width: 14px; height: 14px; }
+  .crumb .back .icon { transform: rotate(180deg); }
+  .crumb .here { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .detail-bar .spacer { flex: 1; }
+  .step { display: inline-flex; }
+  .step .icon-btn .icon { transform: rotate(-90deg); }
+  .step .icon-btn + .icon-btn .icon { transform: rotate(90deg); }
+
+  .detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--s-5); max-width: 1180px; margin: 0 auto; align-items: start; }
+  .main-col, .side-col { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
+
+  /* The question sheet: same gutter idea as the list card, larger */
+  .sheet { display: grid; grid-template-columns: 64px minmax(0, 1fr); background: var(--c-paper); border: 1px solid var(--c-rule); border-radius: var(--r-md); }
+  .sheet-gutter { border-right: 1px dashed var(--c-rule); display: flex; flex-direction: column; align-items: center; padding-top: 18px; gap: var(--s-2); }
+  .sheet-gutter .pen-tick { width: 32px; height: 26px; opacity: 0; transform: scale(0.7) rotate(-8deg); transition: opacity var(--t-med), transform var(--t-med); }
+  .sheet.in-basket .sheet-gutter .pen-tick { opacity: 1; transform: none; }
+  .sheet-type { font-family: var(--f-paper); font-size: var(--fs-lg); color: var(--c-ink-2); writing-mode: vertical-rl; letter-spacing: 0.3em; }
+  .sheet-main { padding: var(--s-4) var(--s-6) var(--s-6) var(--s-6); min-width: 0; }
+  .sheet-head { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; padding-bottom: var(--s-3); margin-bottom: var(--s-3); border-bottom: 1px solid var(--c-rule-soft); }
+  .sheet-head .qc-source { font-size: var(--fs-sm); }
+  .sheet-head .score { margin-left: auto; font-size: var(--fs-xs); color: var(--c-ink-3); }
+  .sheet-head .score b { font-family: var(--f-num); font-size: 17px; color: var(--c-ink); font-weight: var(--fw-regular); margin: 0 2px; }
+  .sheet .q-body { font-size: 16.5px; }
+  .sheet .q-view.fig-right { grid-template-columns: minmax(0, 1fr) 220px; }
+
+  /* AI suggestion box */
+  .ai-box { border: 1px solid var(--c-primary-line); border-radius: var(--r-md); background: var(--c-paper); }
+  .ai-box .panel-head { border-bottom-color: var(--c-primary-tint); }
+  .ai-box .panel-head h2 { color: var(--c-primary); }
+  .ai-rows { display: grid; grid-template-columns: 56px minmax(0, 1fr); row-gap: var(--s-2); column-gap: var(--s-3); font-size: var(--fs-sm); align-items: center; }
+  .ai-rows dt { color: var(--c-ink-3); }
+  .ai-rows dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .ai-note { font-size: var(--fs-xs); color: var(--c-ink-3); margin-top: var(--s-3); }
+  .ai-loading { display: flex; flex-direction: column; gap: 10px; }
+  .ai-loading .skeleton { height: 12px; }
+  .spin { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* History */
+  .versions { list-style: none; margin: 0; padding: 0; }
+  .ver { display: grid; grid-template-columns: 14px 128px minmax(0, 1fr) auto; align-items: center; gap: var(--s-3); padding: 9px var(--s-4); border-top: 1px solid var(--c-rule-soft); font-size: var(--fs-sm); }
+  .ver:first-child { border-top: 0; }
+  .ver-dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--c-ink-4); justify-self: center; }
+  .ver.is-current .ver-dot { border-color: var(--c-primary); background: var(--c-primary); }
+  .ver-time { font-variant-numeric: tabular-nums; color: var(--c-ink-2); }
+  .ver-note { color: var(--c-ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ver-note .katex { font-size: 1em; }
+  .ver-note .who { color: var(--c-ink-3); margin-left: 6px; font-size: var(--fs-xs); }
+  .ver-acts { display: flex; gap: 2px; }
+  .ver-acts .btn { height: 26px; padding: 0 var(--s-2); }
+  .ver-cur { font-size: var(--fs-xs); color: var(--c-primary); padding: 0 var(--s-2); }
+
+  /* Side panels */
+  .src-thumb { display: block; margin-top: var(--s-3); border-radius: var(--r-sm); overflow: hidden; border: 1px solid var(--c-rule); cursor: zoom-in; background: none; padding: 0; width: 100%; }
+  .src-thumb .page-crop { border: 0; border-radius: 0; display: block; }
+  .src-none { margin-top: var(--s-3); font-size: var(--fs-xs); color: var(--c-ink-3); padding: var(--s-3); border: 1px dashed var(--c-rule); border-radius: var(--r-sm); text-align: center; }
+  .papers { list-style: none; margin: var(--s-2) 0 0; padding: 0; }
+  .papers li { display: flex; align-items: baseline; gap: var(--s-2); padding: 6px 0; border-top: 1px solid var(--c-rule-soft); font-size: var(--fs-sm); }
+  .papers li:first-child { border-top: 0; }
+  .papers a { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--c-ink); }
+  .papers a:hover { color: var(--c-primary); }
+  .papers .d { font-size: var(--fs-xs); color: var(--c-ink-3); font-variant-numeric: tabular-nums; }
+  .usage-num { font-family: var(--f-num); font-size: 22px; line-height: 1; margin-right: 4px; }
+
+  /* Original page viewer (modal) */
+  .orig { position: relative; margin-top: var(--s-3); background: var(--c-paper-sunk); border-radius: var(--r-sm); max-height: 60vh; overflow: auto; }
+  .orig .page-img { display: block; width: 100%; height: auto; }
+  .orig-box { position: absolute; border: 2px solid var(--c-primary); background: var(--c-primary-tint); mix-blend-mode: multiply; border-radius: 3px; }
+  [data-theme="dark"] .orig-box { mix-blend-mode: normal; background: transparent; }
+</style>
+</head>
+<body data-page="bank" data-title="题目详情">
+<div class="app">
+  <div class="workspace">
+    <main class="page">
+      <div class="detail" id="detail"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+Shell.ready(function () {
+  'use strict';
+  const M = window.MOCK;
+  const esc = Shell.esc, icon = Shell.icon;
+  const $ = function (s, r) { return (r || document).querySelector(s); };
+  const root = $('#detail');
+
+  const id = new URLSearchParams(location.search).get('id') || 'q13';
+  const q = Shell.getQuestion(id);
+  if (!q) {
+    root.innerHTML = '<div class="state"><p class="empty-title">找不到这道题</p><p class="empty-text">它可能已被删除，或链接有误。</p>' +
+      '<div class="state-actions"><a class="btn btn-primary" href="index.html">回到题库</a></div></div>';
+    return;
+  }
+  const idx = M.QUESTIONS.indexOf(q);
+  const prevQ = M.QUESTIONS[idx - 1], nextQ = M.QUESTIONS[idx + 1];
+
+  // ---------- Mock history & usage (prototype only) ----------
+  const PAPERS = [
+    { name: '七上第一章单元测（A 卷）', date: '2026-12-09' },
+    { name: '期中复习卷（一）', date: '2026-12-02' },
+    { name: '绝对值专项练习', date: '2026-11-30' },
+    { name: '周末作业 12 月第 1 周', date: '2026-11-28' },
+  ];
+  const used = PAPERS.slice(0, q.usedCount);
+  const versions = [
+    { time: '2026-12-10 09:32', note: '编辑题干', who: '手动修改', current: true },
+    { time: '2026-12-09 16:41', note: '设置章节、标签', who: '手动修改' },
+    { time: q.createdAt, note: '审核通过入库（初版）', who: '导入：' + q.sourceFile },
+  ];
+  if (q.subs && q.subs.length) versions[0].note = '修改小问' + q.subs[q.subs.length - 1].label + '的公式';
+
+  // ---------- Render ----------
+  const diffNames = M.DIFFICULTIES;
+  function chapterHTML(cid) {
+    const p = Shell.chapterPath(cid);
+    return '<span class="path"><span class="up">' + esc(p.slice(0, -1).join(' › ')) + ' › </span>' + esc(p[p.length - 1]) + '</span>';
+  }
+  function render() {
+    const inB = Shell.basket.has(q.id);
+    const region = window.PAGES && PAGES.regions[q.id];
+    const pathNow = Shell.chapterPath(q.chapters[0]);
+    root.innerHTML =
+      '<div class="detail-bar">' +
+        '<nav class="crumb" aria-label="位置">' +
+          '<a class="back" href="index.html">' + icon('chevron') + '题库</a><span>/</span>' +
+          '<span class="here">' + esc(pathNow.slice(1).join(' › ')) + '</span>' +
+        '</nav>' +
+        '<span class="step">' +
+          '<a class="icon-btn" ' + (prevQ ? 'href="question.html?id=' + prevQ.id + '"' : 'aria-disabled="true" style="pointer-events:none;opacity:.4"') + ' aria-label="上一题" title="上一题">' + icon('chevron') + '</a>' +
+          '<a class="icon-btn" ' + (nextQ ? 'href="question.html?id=' + nextQ.id + '"' : 'aria-disabled="true" style="pointer-events:none;opacity:.4"') + ' aria-label="下一题" title="下一题">' + icon('chevron') + '</a>' +
+        '</span>' +
+        '<span class="spacer"></span>' +
+        '<button type="button" class="btn btn-ghost btn-danger-text" id="del">' + icon('trash') + '删除</button>' +
+        '<button type="button" class="btn" id="ai">AI 建议章节/标签</button>' +
+        '<button type="button" class="btn btn-pen' + (inB ? ' is-on' : '') + '" id="basket">' + (inB ? icon('minus') + '移出选题篮' : icon('plus') + '加入选题篮') + '</button>' +
+        '<a class="btn btn-primary" href="editor.html?id=' + q.id + '">' + icon('edit') + '编辑</a>' +
+      '</div>' +
+
+      '<div class="detail-grid">' +
+        '<div class="main-col">' +
+          '<article class="sheet' + (inB ? ' in-basket' : '') + '">' +
+            '<div class="sheet-gutter"><span class="sheet-type">' + esc(q.type) + '题</span>' + Shell.PEN_TICK + '</div>' +
+            '<div class="sheet-main">' +
+              '<div class="sheet-head">' +
+                (q.sourceMark ? '<span class="qc-source">' + esc(q.sourceMark) + '</span>' : '') +
+                diffHTML(q.difficulty) +
+                q.grades.map(function (g) { return '<span class="meta-chip">' + esc(g) + '</span>'; }).join('') +
+                '<span class="score">' + (q.score ? '默认<b>' + q.score + '</b>分' : '未设默认分值') + '</span>' +
+              '</div>' +
+              '<div id="qview"></div>' +
+            '</div>' +
+          '</article>' +
+          '<section class="ai-box" id="ai-box" hidden aria-live="polite"></section>' +
+          '<section class="later" aria-label="答案与解析">' +
+            '<div class="later-title">答案与解析<span class="pill">后期功能</span></div>' +
+            '<p>答案和分步解析将在后续版本提供（可从原文提取或由 AI 生成，需老师确认后才会使用）。现在导出的试卷不含答案。</p>' +
+          '</section>' +
+          '<section class="panel" aria-label="历史版本">' +
+            '<div class="panel-head"><h2>历史版本</h2><span class="sugg-from">每次在题库里保存修改都会留一个版本</span></div>' +
+            '<ol class="versions">' + versions.map(function (v, i) {
+              return '<li class="ver' + (v.current ? ' is-current' : '') + '">' +
+                '<span class="ver-dot"></span><span class="ver-time">' + esc(v.time) + '</span>' +
+                '<span class="ver-note">' + esc(v.note) + '<span class="who">' + esc(v.who) + '</span></span>' +
+                '<span class="ver-acts">' + (v.current ? '<span class="ver-cur">当前版本</span>' :
+                  '<button type="button" class="btn btn-ghost" data-view="' + i + '">查看</button><button type="button" class="btn btn-ghost" data-restore="' + i + '">恢复</button>') +
+                '</span></li>';
+            }).join('') + '</ol>' +
+          '</section>' +
+        '</div>' +
+
+        '<aside class="side-col">' +
+          '<section class="panel" aria-label="属性">' +
+            '<div class="panel-head"><h2>属性</h2><a class="btn btn-ghost" href="editor.html?id=' + q.id + '">修改</a></div>' +
+            '<div class="panel-body"><dl class="props" id="props"></dl></div>' +
+          '</section>' +
+          '<section class="panel" aria-label="来源">' +
+            '<div class="panel-head"><h2>来源</h2><button type="button" class="btn btn-ghost" id="open-src"' + (q.sourcePage ? '' : ' disabled') + '>打开原文</button></div>' +
+            '<div class="panel-body">' +
+              '<dl class="props">' +
+                '<dt>文件</dt><dd>' + esc(q.sourceFile) + '</dd>' +
+                '<dt>位置</dt><dd>' + (q.sourcePage ? '第 ' + q.sourcePage + ' 页' : '<span class="muted">无（手动录入）</span>') + '</dd>' +
+                '<dt>来源标记</dt><dd>' + (q.sourceMark ? esc(q.sourceMark) + (q.sourceMark !== '【自编】' ? '<span class="muted">' + esc(splitMark(q.sourceMark)) + '</span>' : '') : '<span class="muted">无</span>') + '</dd>' +
+                '<dt>入库时间</dt><dd>' + esc(q.createdAt) + '</dd>' +
+              '</dl>' +
+              (region ? '<button type="button" class="src-thumb" id="thumb" title="打开原文">' + PAGES.crop(region.page, region, 306) + '</button>'
+                : (q.sourcePage ? '<p class="src-none">原型只渲染了样本第 1、2 页，正式版在这里显示原文片段</p>' : '')) +
+            '</div>' +
+          '</section>' +
+          '<section class="panel" aria-label="使用记录">' +
+            '<div class="panel-head"><h2>使用记录</h2></div>' +
+            '<div class="panel-body">' +
+              '<p><span class="usage-num">' + q.usedCount + '</span>次用于组卷' + (q.lastUsedAt ? '<span class="sugg-from">　最近 ' + esc(q.lastUsedAt) + '</span>' : '') + '</p>' +
+              (used.length ? '<ul class="papers">' + used.map(function (p) {
+                return '<li><a href="paper-edit.html">' + esc(p.name) + '</a><span class="d">' + p.date + '</span></li>';
+              }).join('') + '</ul>' : '<p class="sugg-from" style="margin-top:6px">还没有用在任何组卷里。</p>') +
+            '</div>' +
+          '</section>' +
+        '</aside>' +
+      '</div>';
+
+    Shell.mountQuestion($('#qview'), q, { figure: 'right' });
+    renderProps();
+  }
+
+  function diffHTML(level) {
+    let t = '';
+    for (let i = 1; i <= 5; i++) t += '<i class="' + (i <= level ? 'on' : '') + '"></i>';
+    return '<span class="diff"><span class="diff-ticks">' + t + '</span>' + diffNames[level - 1] + '</span>';
+  }
+  // 【18年附中期中】 -> 2018 年 · 附中 · 期中 (display hint of the parsed parts)
+  function splitMark(m) {
+    const r = /【(\d{2})年(.+?)(期中|期末|月考|中考)】/.exec(m);
+    return r ? '（20' + r[1] + ' 年，' + r[2] + '，' + r[3] + '）' : '';
+  }
+  function renderProps() {
+    $('#props').innerHTML =
+      '<dt>题型</dt><dd><span class="type-tag">' + esc(q.type) + '</span></dd>' +
+      '<dt>难度</dt><dd>' + diffHTML(q.difficulty) + '</dd>' +
+      '<dt>年级</dt><dd>' + q.grades.map(function (g) { return '<span class="meta-chip">' + esc(g) + '</span>'; }).join('') + '</dd>' +
+      '<dt>章节</dt><dd style="flex-direction:column;align-items:flex-start;gap:2px">' + q.chapters.map(chapterHTML).join('') + '</dd>' +
+      '<dt>标签</dt><dd>' + (q.tags.length ? q.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') : '<span class="muted">无</span>') + '</dd>' +
+      '<dt>默认分值</dt><dd>' + (q.score ? q.score + ' 分' : '<span class="muted">未设置</span>') + '</dd>';
+  }
+
+  // ---------- Actions ----------
+  root.addEventListener('click', function (e) {
+    const t = e.target.closest('button, a');
+    if (!t) return;
+    if (t.id === 'basket') {
+      const was = Shell.basket.has(q.id);
+      Shell.basket.toggle(q.id);
+      Shell.toast(was ? '已移出选题篮' : '已加入选题篮');
+    }
+    if (t.id === 'del') {
+      Shell.confirm({
+        title: '删除这道题？',
+        body: '题目会从题库移除' + (q.usedCount ? '；已导出的 ' + q.usedCount + ' 份试卷不受影响（导出记录保存的是快照）' : '') + '。',
+        okText: '删除', danger: true,
+      }).then(function (ok) {
+        if (!ok) return;
+        Shell.basket.remove(q.id);
+        Shell.toast('已删除（原型不会真的删除）');
+        setTimeout(function () { location.href = 'index.html'; }, 900);
+      });
+    }
+    if (t.id === 'ai') runAI(t);
+    if (t.id === 'open-src' || t.id === 'thumb') openSource();
+    if (t.dataset.view) viewVersion(+t.dataset.view);
+    if (t.dataset.restore) {
+      const v = versions[+t.dataset.restore];
+      Shell.confirm({ title: '恢复到这个版本？', body: '题目将恢复为 ' + v.time + ' 的内容。当前内容会先另存为一个历史版本，可以再恢复回来。', okText: '恢复' })
+        .then(function (ok) { if (ok) Shell.toast('已恢复到 ' + v.time + ' 的版本'); });
+    }
+    if (t.dataset.acc) acceptSugg(t);
+    if (t.id === 'ai-all') root.querySelectorAll('#ai-box .sugg:not(.is-confirmed)').forEach(acceptSugg);
+    if (t.id === 'ai-dismiss') { $('#ai-box').hidden = true; Shell.toast('已忽略 AI 建议'); }
+  });
+  Shell.basket.onChange(function () {
+    const b = $('#basket');
+    if (!b) return;
+    const on = Shell.basket.has(q.id);
+    b.classList.toggle('is-on', on);
+    b.innerHTML = on ? icon('minus') + '移出选题篮' : icon('plus') + '加入选题篮';
+    $('.sheet').classList.toggle('in-basket', on);
+  });
+
+  // AI suggestions: chapters only from the existing tree, tags prefer existing ones.
+  function runAI(btn) {
+    const box = $('#ai-box');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span>正在分析…';
+    box.hidden = false;
+    box.innerHTML = '<div class="panel-head"><h2>AI 建议</h2></div><div class="panel-body ai-loading"><div class="skeleton" style="width:60%"></div><div class="skeleton" style="width:80%"></div><div class="skeleton" style="width:40%"></div></div>';
+    setTimeout(function () {
+      btn.disabled = false; btn.textContent = 'AI 建议章节/标签';
+      const chap = ['7a-1-2', '7a-4-2'].filter(function (c) { return q.chapters.indexOf(c) < 0; });
+      const tags = ['绝对值', '数轴', '化简绝对值'].filter(function (t) { return q.tags.indexOf(t) < 0; });
+      box.innerHTML =
+        '<div class="panel-head"><h2>AI 建议（待确认）</h2>' +
+          '<button type="button" class="btn btn-ghost" id="ai-dismiss">忽略</button><button type="button" class="btn" id="ai-all">全部接受</button></div>' +
+        '<div class="panel-body"><dl class="ai-rows">' +
+          '<dt>章节</dt><dd>' + (chap.length ? chap.map(function (c) {
+            return '<button type="button" class="sugg" data-acc="chapter" data-v="' + c + '"><span class="t">' + esc(Shell.chapterPath(c).slice(1).join(' › ')) + '</span></button>';
+          }).join('') : '<span class="sugg-from">与当前章节一致，无新建议</span>') + '</dd>' +
+          '<dt>标签</dt><dd>' + tags.map(function (t) {
+            return '<button type="button" class="sugg" data-acc="tag" data-v="' + esc(t) + '"><span class="t">' + esc(t) + '</span></button>';
+          }).join('') + '<button type="button" class="sugg" data-acc="tag" data-v="符号判断"><span class="t">符号判断</span><span class="sugg-from">新标签</span></button></dd>' +
+          '<dt>难度</dt><dd><button type="button" class="sugg" data-acc="diff" data-v="4"><span class="t">较难</span></button><span class="sugg-from">当前：' + diffNames[q.difficulty - 1] + '</span></dd>' +
+        '</dl><p class="ai-note">点击建议即确认采用；章节只会从已有章节中选择，新标签确认后才会创建。服务：千问（设置中可改）。</p></div>';
+    }, 900);
+  }
+  function acceptSugg(b) {
+    const v = b.dataset.v;
+    if (b.dataset.acc === 'chapter' && q.chapters.indexOf(v) < 0) q.chapters.push(v);
+    if (b.dataset.acc === 'tag' && q.tags.indexOf(v) < 0) q.tags.push(v);
+    if (b.dataset.acc === 'diff') q.difficulty = +v;
+    b.classList.add('is-confirmed');
+    b.removeAttribute('data-acc');
+    renderProps();
+    Shell.toast('已采用建议：' + b.querySelector('.t').textContent);
+  }
+
+  function viewVersion(i) {
+    const v = versions[i];
+    Shell.modal({
+      title: '历史版本：' + v.time,
+      body: '<p>' + esc(v.note) + '（' + esc(v.who) + '）。只读预览，点“恢复此版本”替换当前内容。</p><div class="q-ver" style="margin-top:12px;padding:16px 20px;border:1px solid var(--c-rule);border-radius:var(--r-md)"></div>',
+      okText: '恢复此版本', cancelText: '关闭',
+      onOk: function () { Shell.toast('已恢复到 ' + v.time + ' 的版本'); },
+    });
+    const m = document.querySelector('.modal-back:last-child .modal');
+    m.classList.add('is-wide');
+    Shell.mountQuestion(m.querySelector('.q-ver'), q, { figure: 'right' });
+  }
+
+  function openSource() {
+    const r = PAGES.regions[q.id];
+    const img = r && PAGES.image(r.page);
+    Shell.modal({
+      title: '原文：' + q.sourceFile + '，第 ' + q.sourcePage + ' 页',
+      body: img
+        ? '<p>蓝框为这道题在原文中的位置。正式版用系统默认程序打开原文件并定位到该页。</p><div class="orig"><img class="page-img" src="' + img + '" alt="原文第 ' + r.page + ' 页">' +
+          '<span class="orig-box" style="left:' + r.x + '%;top:' + r.y + '%;width:' + r.w + '%;height:' + r.h + '%"></span></div>'
+        : '<p>原型只渲染了样本第 1、2 页。正式版在这里显示第 ' + q.sourcePage + ' 页并标出题目位置。</p>',
+      okText: '用默认程序打开', cancelText: '关闭',
+      onOk: function () { Shell.toast('正式版会用默认程序打开原文件'); },
+    });
+    const m = document.querySelector('.modal-back:last-child .modal');
+    m.classList.add('is-wide');
+    const o = m.querySelector('.orig');
+    if (o) {
+      const im = o.querySelector('img');
+      const go = function () { o.scrollTop = Math.max(0, r.y / 100 * im.clientHeight - 80); };
+      im.complete ? go() : im.addEventListener('load', go);
+    }
+  }
+
+  render();
+});
+</script>
+</body>
+</html>

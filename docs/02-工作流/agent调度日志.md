@@ -19,3 +19,6 @@
 | 2026-12-10 | reviewer | claude | T003 第 2 轮评审 | 进行中 |
 | 2026-12-10 | reviewer | claude | T003 第 2、3 轮评审 | 第 2 轮必须 1（plan.md，统筹者删除）；第 3 轮 PASS |
 | 2026-12-10 | 统筹 | claude | T003 验收合并 | squash 合入 main（Codex 开发 2 轮，评审 3 轮）|
+| 2026-12-10 | frontend-dev | claude | T002 第 1 轮修改 794a419 | 5 项完成 |
+| 2026-12-10 | reviewer | claude | T002 第 2 轮评审 | PASS（中途遇用量上限，恢复后完成）|
+| 2026-12-10 | 统筹 | claude | T002 验收合并 | squash 合入 main；base.css 两段追加冲突，保留两段（选择器无重叠）|

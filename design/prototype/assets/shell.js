@@ -440,7 +440,8 @@
   const NAV = [
     { key: 'bank', label: '题库', href: 'index.html', icon: 'bank' },
     { key: 'import', label: '导入', href: 'import.html', icon: 'import', badge: 2, badgeTitle: '2 个导入任务进行中', badgeKind: 'live' },
-    { key: 'review', label: '待审核', href: 'review.html', icon: 'review', badge: 36, badgeTitle: '36 道题待审核' },
+    // Matches the pending items in review.html (14 items, 1 already approved); review.html updates it live.
+    { key: 'review', label: '待审核', href: 'review.html', icon: 'review', badge: 13, badgeTitle: '13 道题待审核' },
     { key: 'papers', label: '组卷', href: 'papers.html', icon: 'papers' },
     { key: 'exports', label: '导出记录', href: 'exports.html', icon: 'exports' },
     { key: 'taxonomy', label: '分类管理', href: 'taxonomy.html', icon: 'taxonomy' },

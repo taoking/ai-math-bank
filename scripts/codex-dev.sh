@@ -21,18 +21,26 @@ if [ ! -d "$WT" ]; then
   git -C "$REPO_ROOT" worktree add -b "$BRANCH" "$WT" main
 fi
 
-# Codex runs sandboxed (workspace-write, no network). The main repo's .git
-# must be writable so commits from the worktree can be recorded.
+# Codex runs sandboxed (workspace-write, no network). It edits files only;
+# this script makes the commit afterwards.
 codex exec \
   -C "$WT" \
   -s workspace-write \
-  --add-dir "${REPO_ROOT}/.git" \
   --json \
   -o "$LAST_MSG" \
   - < "$BRIEF_ABS" > "$EVENTS"
 
+# Codex's sandbox keeps .git read-only, so it usually cannot commit.
+# Commit its working-tree changes here, attributed to Codex.
+if [ -n "$(git -C "$WT" status --porcelain)" ]; then
+  git -C "$WT" add -A
+  git -C "$WT" commit -q --author="Codex <codex@users.noreply.local>" \
+    -m "feat(prototype): ${TASK} changes by Codex (${TASK})" \
+    -m "$(head -c 3000 "$LAST_MSG")"
+fi
+
 if [ -z "$(git -C "$WT" log main..HEAD --oneline)" ]; then
-  echo "Codex made no commits on ${BRANCH}. See ${LAST_MSG}" >&2
+  echo "Codex produced no changes on ${BRANCH}. See ${LAST_MSG}" >&2
   exit 1
 fi
 

@@ -7,3 +7,5 @@
 | 2026-12-10 | reviewer | claude | T001 第 2 轮评审 | CHANGES_REQUESTED（必须 1：mountQuestion 不渲染配图）→ 退回 |
 | 2026-12-10 | reviewer | claude | T001 第 3 轮评审 | PASS（必须 0）|
 | 2026-12-10 | 统筹 | claude | T001 验收合并 | squash 合入 main（开发 3 次提交、评审 3 轮）|
+| 2026-12-10 | frontend-dev | claude | T002 原型：详情、编辑器、待审核 | 进行中 |
+| 2026-12-10 | frontend-dev | codex | T003 原型：导入、组卷、导出、记录、分类、设置 | 进行中 |

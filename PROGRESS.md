@@ -4,22 +4,26 @@
 
 ## 当前状态
 - 阶段：**S0 技术实验**。G1 原型已通过（2026-12-10）。
-- S0 拆为 S0a（离线，T004 Word 路线、T005 导出链路，均派 Codex）和 S0b（T006 云端切题与 PDF 引擎比较，等 API Key）。
-- T005 导出链路已合并（2026-12-10）：常见公式 48/48 转成 Word 原生公式，WPS 检查正常；建议 Pandoc + 参考模板。已知问题（≌/⊥/° 符号、选项对齐等）见 `docs/03-实验/S0a-导出链路.md`，留给 S5。
-- T004 Word 路线：第 1 轮评审 CHANGES_REQUESTED（公式转换本身核实可信，问题在 WMF 预览与对照 PDF），Codex 第 2 轮修改中（说明 `.codex-runs/T004-r2-brief.md`）。
-- 产品负责人已补八、九年级样本（`samples/8…`、`samples/9…`，不入库、只在本地）；T004 合并后派 T007 用它们验证几何符号。
+- S0a 两项已合并（2026-12-11）：
+  - T005 导出链路：常见公式 48/48 转 Word 原生公式，WPS 检查正常；建议 Pandoc + 参考模板。已知问题（≌/⊥/° 符号、选项对齐）见 `docs/03-实验/S0a-导出链路.md`。
+  - T004 Word 路线：七年级样本 715/715 MathType 保留并转 LaTeX（评审独立核实 714/715 字形一致，唯一例外是预览配错）；清洗 WMF 后预览 715/715 可读、对照 PDF 公式完整。100% 只适用于该样本与当前白名单。见 `docs/03-实验/S0a-Word路线.md`。
+- 产品负责人已补八、九年级样本（`samples/8…`、`samples/9…`，不入库、只在本地），含 ≌ ⊥ ° ∠ △ ∥。
 
 ## 阶段进度
 | 阶段 | 内容 | 状态 |
 |---|---|---|
 | G0 | 总体设计 | ✅ 2026-12-10 |
 | G1 | 前端页面设计（原型） | ✅ 2026-12-10 |
-| S0 | 技术实验 | 🔄 T005 ✅；T004 进行中；S0b 等 Key |
+| S0 | 技术实验 | 🔄 T004、T005 ✅；T007 待派；T006（S0b）等 Key |
 | S1～S7 | 见总体设计 §13 | 待开始 |
 
 ## 下一步
-1. T004 完成后：评审 → 验收 → 合并。若 Codex 进程已结束而未合并，看 `.codex-runs/T004-last-message.md` 和 worktree `../ai-math-bank-worktrees/feat-T004-s0-word-route`。
-2. T006 等 Key 到位后细化。S0 全部完成后 architect 汇总一页报告，交 G2。
+1. 派 T007（Codex）：`CODEX_NETWORK=1 scripts/codex-dev.sh T007 feat/T007-s0-geometry-samples .codex-runs/T007-brief.md`（说明已写好）。
+2. T006 等产品负责人准备 API Key 后细化。S0 全部完成后 architect 汇总一页报告，交 G2。
+
+## Codex 使用经验
+- 网络不稳时 Codex 会很慢（"failed to refresh available models" 反复超时）。卡住时可停掉 `codex exec` 进程，在 worktree 里用 `codex exec resume <thread_id> -c sandbox_mode='"workspace-write"' -c sandbox_workspace_write.network_access=true --json -o <last-msg> "<续做说明>"` 续跑（thread_id 在 events.jsonl 第一行），之后由统筹者手动提交（作者 `Codex <codex@users.noreply.local>`）。
+- 评审员为重跑会把 Codex 产物挪到会话暂存区，worktree 里是复跑产物，合并不受影响。
 
 ## 已定事项（G1 时）
 - 导出时公式转不成 Word 公式：允许导出，以 LaTeX 原文保留并标记。
@@ -30,4 +34,3 @@
 
 ## 备注
 - 远程仓库 `taoking/ai-math-bank`：统筹者合并后推送 main（2026-12-10 起授权）；feature 分支只在本地。
-- 2026-12-10：合并 T005 后推送 main 两次失败（GitHub 连接错误），本地领先远程，下次合并后一起推。

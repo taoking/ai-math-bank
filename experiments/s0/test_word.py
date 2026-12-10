@@ -1,0 +1,81 @@
+"""Small regression fixtures for formula failure isolation and WMF cleanup."""
+import csv
+from io import BytesIO
+from pathlib import Path
+from struct import pack, unpack_from
+from tempfile import TemporaryDirectory
+import unittest
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+
+from run_word import Content, NS, write_formulas
+from wmf import clean_wmf
+
+
+def native_char(character):
+    # MTEF 5 header, LINE, CHAR (MTCode), followed by two END records.
+    data = b"\x05\x01\x00\x06\x05DSMT6\x00\x00\x01\x00\x02\x00\x83"
+    data += pack("<H", ord(character)) + b"\x00\x00"
+    return pack("<HHHHI", 28, 0, 0, 0, len(data)) + bytes(16) + data
+
+
+def wmf_record(function, parameters=b""):
+    return pack("<IH", 3 + len(parameters) // 2, function) + parameters
+
+
+class FormulaFailures(unittest.TestCase):
+    def test_unknown_mtcodes_are_recorded_and_next_formula_runs(self):
+        unknown = "≌⊥°∽∠△∥αβΩ′√"
+        eqs = {f"word/{index}.bin": native_char(char)
+               for index, char in enumerate(unknown + "xπ", 1)}
+        body = ET.Element(f'{{{NS["w"]}}}body')
+        paragraph = ET.SubElement(body, f'{{{NS["w"]}}}p')
+        relationships = ET.Element("Relationships")
+        for index in range(1, len(eqs) + 1):
+            rel = f"rId{index}"
+            ET.SubElement(relationships, "Relationship", Id=rel, Target=f"{index}.bin")
+            element = ET.SubElement(paragraph, f'{{{NS["w"]}}}object')
+            ET.SubElement(element, f'{{{NS["o"]}}}OLEObject', {f'{{{NS["r"]}}}id': rel})
+        package = BytesIO()
+        with ZipFile(package, "w") as docx:
+            docx.writestr("word/_rels/document.xml.rels", ET.tostring(relationships))
+            docx.writestr("word/numbering.xml", "<numbering/>")
+            docx.writestr("word/styles.xml", "<styles/>")
+        with TemporaryDirectory() as directory, ZipFile(package) as docx:
+            output = Path(directory)
+            content = Content(docx, None, eqs, output)
+            content.walk(body)
+            failures = write_formulas(output / "formulas.csv", content.formulas)
+            with (output / "formulas.csv").open() as file:
+                rows = list(csv.DictReader(file))
+        expected = {}
+        for index, char in enumerate(unknown, 1):
+            fid = f"f{index:04d}"
+            reason = f"unsupported-character-U+{ord(char):04X}"
+            expected[reason] = [fid]
+            self.assertEqual(rows[index - 1], {
+                "id": fid, "latex": "", "status": "failed", "failure_reason": reason,
+            })
+        self.assertEqual(failures, expected)
+        self.assertEqual([p["status"] for p in rows[-2:]], ["ok", "ok"])
+        self.assertEqual([p["latex"] for p in rows[-2:]], ["x", r"\pi"])
+
+
+class WmfCleanup(unittest.TestCase):
+    def test_remove_only_the_overflowing_comment(self):
+        valid = wmf_record(0x0626, pack("<HH", 15, 2) + b"ok")
+        invalid = wmf_record(0x0626, pack("<HH", 15, 0x2C1A) + bytes(26))
+        other_escape = wmf_record(0x0626, pack("<HH", 1, 2) + bytes(2))
+        end = wmf_record(0)
+        records = valid + invalid + other_escape + end
+        header = pack("<HHHIHIH", 1, 9, 0x0300, 9 + len(records) // 2, 0, 18, 0)
+        cleaned, count = clean_wmf(header + records)
+        self.assertEqual(count, 1)
+        self.assertEqual(cleaned[18:], valid + other_escape + end)
+        self.assertEqual(unpack_from("<I", cleaned, 6)[0], len(cleaned) // 2)
+        self.assertEqual(unpack_from("<I", cleaned, 12)[0], len(valid) // 2)
+        self.assertEqual(clean_wmf(cleaned), (cleaned, 0))
+
+
+if __name__ == "__main__":
+    unittest.main()

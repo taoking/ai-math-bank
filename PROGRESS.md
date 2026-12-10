@@ -5,7 +5,7 @@
 ## 当前状态
 - 阶段：**S0 技术实验**。G1 原型已通过（2026-12-10）。
 - S0 拆为 S0a（离线，T004 Word 路线、T005 导出链路，均派 Codex）和 S0b（T006 云端切题与 PDF 引擎比较，等 API Key）。
-- **卡点**：等产品负责人在本机安装 LibreOffice 和 Pandoc（`brew install pandoc`、`brew install --cask libreoffice`）。T004/T005 任务说明已写好：`.codex-runs/T004-brief.md`、`.codex-runs/T005-brief.md`。
+- T004、T005 已派 Codex（2026-12-10），运行中。
 
 ## 阶段进度
 | 阶段 | 内容 | 状态 |

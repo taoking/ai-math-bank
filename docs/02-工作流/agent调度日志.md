@@ -23,3 +23,5 @@
 | 2026-12-10 | reviewer | claude | T002 第 2 轮评审 | PASS（中途遇用量上限，恢复后完成）|
 | 2026-12-10 | 统筹 | claude | T002 验收合并 | squash 合入 main；base.css 两段追加冲突，保留两段（选择器无重叠）|
 | 2026-12-10 | 统筹 | claude | G1 通过；拆 S0 为 T004～T006，写 T004/T005 Codex 任务说明 | 等 LibreOffice、Pandoc 安装后派 Codex |
+| 2026-12-10 | app-dev | codex | T004 S0a Word 路线 | 派出（CODEX_NETWORK=1） |
+| 2026-12-10 | app-dev | codex | T005 S0a 导出链路 | 派出（CODEX_NETWORK=1） |

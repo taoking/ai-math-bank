@@ -2,6 +2,7 @@
 # Dispatch a development task to Codex in an isolated local git worktree.
 # Codex commits locally; nothing is pushed (the product owner pushes manually).
 # Usage: scripts/codex-dev.sh <task-id, e.g. T003> <branch-name> <brief-file>
+# Set CODEX_NETWORK=1 to allow network inside the sandbox (e.g. pip/npm installs).
 set -euo pipefail
 
 TASK="${1:?task id}"
@@ -21,11 +22,16 @@ if [ ! -d "$WT" ]; then
   git -C "$REPO_ROOT" worktree add -b "$BRANCH" "$WT" main
 fi
 
-# Codex runs sandboxed (workspace-write, no network). It edits files only;
-# this script makes the commit afterwards.
+# Codex runs sandboxed (workspace-write, no network unless CODEX_NETWORK=1).
+# It edits files only; this script makes the commit afterwards.
+NET_OPTS=()
+if [ "${CODEX_NETWORK:-0}" = "1" ]; then
+  NET_OPTS=(-c sandbox_workspace_write.network_access=true)
+fi
 codex exec \
   -C "$WT" \
   -s workspace-write \
+  ${NET_OPTS[@]+"${NET_OPTS[@]}"} \
   --json \
   -o "$LAST_MSG" \
   - < "$BRIEF_ABS" > "$EVENTS"
@@ -35,7 +41,7 @@ codex exec \
 if [ -n "$(git -C "$WT" status --porcelain)" ]; then
   git -C "$WT" add -A
   git -C "$WT" commit -q --author="Codex <codex@users.noreply.local>" \
-    -m "feat(prototype): ${TASK} changes by Codex (${TASK})" \
+    -m "chore: ${TASK} changes by Codex (${TASK})" \
     -m "$(head -c 3000 "$LAST_MSG")"
 fi
 

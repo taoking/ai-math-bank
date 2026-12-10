@@ -9,3 +9,5 @@ out/
 .claude/worktrees/
 *.log
 experiments/s0/out/
+samples/8*
+samples/9*

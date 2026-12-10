@@ -2,4 +2,8 @@
 
 | 日期 | 角色 | 执行者 | 任务 | 结果 |
 |---|---|---|---|---|
-| 2026-12-10 | frontend-dev | claude | T001 原型：视觉规范 + 主框架 + 题库列表 | 进行中 |
+| 2026-12-10 | frontend-dev | claude | T001 原型：视觉规范 + 主框架 + 题库列表 | 已交回 a49c079 |
+| 2026-12-10 | reviewer | claude | T001 第 1 轮评审 | CHANGES_REQUESTED（必须 2，建议 6）→ 退回 frontend-dev |
+| 2026-12-10 | reviewer | claude | T001 第 2 轮评审 | CHANGES_REQUESTED（必须 1：mountQuestion 不渲染配图）→ 退回 |
+| 2026-12-10 | reviewer | claude | T001 第 3 轮评审 | PASS（必须 0）|
+| 2026-12-10 | 统筹 | claude | T001 验收合并 | squash 合入 main（开发 3 次提交、评审 3 轮）|

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>题库 - 数学题库</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/mock-data.js"></script>
+<script src="assets/shell.js"></script>
+<style>
+  /* ---------- P1-only layout. Shared components live in assets/base.css ---------- */
+  .filterbar { flex: none; padding: var(--s-3) var(--s-6) 0; display: flex; flex-direction: column; gap: var(--s-3); }
+  .filter-row { display: flex; align-items: center; gap: var(--s-2); }
+  .filter-row .spacer { flex: 1; }
+  .sort { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); color: var(--c-ink-2); }
+
+  .result-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-height: 28px; padding-bottom: var(--s-3); border-bottom: 1px solid var(--c-rule); }
+
+  .bank-body { flex: 1; min-height: 0; display: flex; }
+
+  /* Chapter tree */
+  .tree-panel { width: var(--tree-w); flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--c-rule); min-height: 0; }
+  .tree-head { display: flex; align-items: center; justify-content: space-between; padding: var(--s-3) var(--s-2) var(--s-2) var(--s-6); }
+  .tree-head h2 { font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--c-ink-2); }
+  .tree-book { padding: 0 var(--s-6) var(--s-2); font-size: var(--fs-xs); color: var(--c-ink-3); }
+
+  /* List */
+  .list-pane { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .list-head { flex: none; display: flex; align-items: center; gap: var(--s-2); height: 48px; padding: 0 var(--s-6) 0 var(--s-6); }
+  .list-head .sel-all { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); color: var(--c-ink-2); cursor: pointer; padding-left: 14px; }
+  .list-head .sel-info { font-size: var(--fs-sm); color: var(--c-ink-3); margin-right: var(--s-2); }
+  .list-head.has-sel { background: var(--c-primary-tint); }
+  .list-head.has-sel .sel-info { color: var(--c-primary); font-weight: var(--fw-medium); }
+  .list { flex: 1; overflow: auto; padding: 0 var(--s-6) var(--s-10); display: flex; flex-direction: column; gap: var(--s-3); }
+</style>
+</head>
+<body data-page="bank" data-title="题库">
+<div class="app">
+  <div class="workspace">
+    <div class="topbar-center">
+      <label class="search">
+        <span class="sr-only">搜索题目</span>
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4.5 4.5"/></svg>
+        <input id="search" class="input" type="search" placeholder="搜索题干或来源标记，如 绝对值、18年附中" autocomplete="off">
+        <button type="button" class="icon-btn" id="search-clear" aria-label="清空搜索" hidden>
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg>
+        </button>
+      </label>
+    </div>
+
+    <main class="page">
+      <section class="filterbar" aria-label="筛选">
+        <div class="filter-row">
+          <button type="button" class="filter-btn" data-filter="grades" aria-expanded="false">年级</button>
+          <button type="button" class="filter-btn" data-filter="chapters" aria-expanded="false">章节</button>
+          <button type="button" class="filter-btn" data-filter="tags" aria-expanded="false">标签</button>
+          <button type="button" class="filter-btn" data-filter="types" aria-expanded="false">题型</button>
+          <button type="button" class="filter-btn" data-filter="diffs" aria-expanded="false">难度</button>
+          <span class="spacer"></span>
+          <label class="sort">排序
+            <select id="sort" class="select sm">
+              <option value="created">最近入库</option>
+              <option value="used">最近使用</option>
+              <option value="diff-asc">难度从易到难</option>
+              <option value="diff-desc">难度从难到易</option>
+            </select>
+          </label>
+        </div>
+        <div class="result-line" id="result-line"></div>
+      </section>
+
+      <div class="bank-body">
+        <aside class="tree-panel" id="tree-panel" aria-label="章节树">
+          <div class="tree-head">
+            <h2>章节</h2>
+            <button type="button" class="icon-btn sm" id="tree-collapse" aria-label="收起章节树" title="收起章节树"></button>
+          </div>
+          <p class="tree-book">人教版（2024） 初中数学</p>
+          <ul class="tree" id="tree" role="tree"></ul>
+        </aside>
+        <button type="button" class="tree-rail" id="tree-rail" hidden aria-label="展开章节树"><span>章节</span></button>
+
+        <section class="list-pane" aria-label="题目列表">
+          <div class="list-head" id="list-head"></div>
+          <div class="list" id="list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+Shell.ready(function () {
+  'use strict';
+  const M = window.MOCK;
+  const $ = function (s, r) { return (r || document).querySelector(s); };
+  const esc = Shell.esc, icon = Shell.icon;
+
+  // ---------- Chapter index ----------
+  const nodes = {};        // id -> { node, parent, depth }
+  (function index(node, parent, depth) {
+    nodes[node.id] = { node: node, parent: parent, depth: depth };
+    (node.children || []).forEach(function (c) { index(c, node.id, depth + 1); });
+  })(M.CHAPTERS, null, 0);
+  function descendants(id) {
+    const out = [id];
+    (nodes[id].node.children || []).forEach(function (c) { out.push.apply(out, descendants(c.id)); });
+    return out;
+  }
+  const pathOf = Shell.chapterPath;
+  function shortName(id) { return nodes[id].node.name; }
+
+  // ---------- State ----------
+  const state = {
+    q: '', grades: new Set(), chapters: new Set(), tags: new Set(), tagMode: 'all',
+    types: new Set(), diffs: new Set(), sort: 'created', demo: '正常',
+  };
+  const selected = new Set();
+  const expanded = new Set(['pep', '7a', '7a-1', '7a-2', '7a-3']);
+  let treeCollapsed = false;
+
+  function matches(q) {
+    if (state.q) {
+      const hay = (Shell.plainText(q) + ' ' + (q.sourceMark || '')).toLowerCase();
+      if (hay.indexOf(state.q.toLowerCase()) < 0) return false;
+    }
+    if (state.grades.size && !q.grades.some(function (g) { return state.grades.has(g); })) return false;
+    if (state.types.size && !state.types.has(q.type)) return false;
+    if (state.diffs.size && !state.diffs.has(q.difficulty)) return false;
+    if (state.chapters.size) {
+      let allowed = [];
+      state.chapters.forEach(function (id) { allowed = allowed.concat(descendants(id)); });
+      if (!q.chapters.some(function (c) { return allowed.indexOf(c) >= 0; })) return false;
+    }
+    if (state.tags.size) {
+      const t = Array.from(state.tags);
+      const ok = state.tagMode === 'all'
+        ? t.every(function (x) { return q.tags.indexOf(x) >= 0; })
+        : t.some(function (x) { return q.tags.indexOf(x) >= 0; });
+      if (!ok) return false;
+    }
+    return true;
+  }
+  function sorted(list) {
+    const by = {
+      created: function (a, b) { return b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id); },
+      used: function (a, b) { return (b.lastUsedAt || '').localeCompare(a.lastUsedAt || '') || a.id.localeCompare(b.id); },
+      'diff-asc': function (a, b) { return a.difficulty - b.difficulty || a.id.localeCompare(b.id); },
+      'diff-desc': function (a, b) { return b.difficulty - a.difficulty || a.id.localeCompare(b.id); },
+    }[state.sort];
+    return list.slice().sort(by);
+  }
+  function hasFilters() {
+    return state.grades.size || state.chapters.size || state.tags.size || state.types.size || state.diffs.size;
+  }
+  function visible() {
+    if (state.demo === '空题库') return [];
+    return sorted(M.QUESTIONS.filter(matches));
+  }
+
+  // ---------- Card ----------
+  // ---------- Render ----------
+  const listEl = $('#list');
+  function render() {
+    renderFilterButtons();
+    renderResultLine();
+    renderTree();
+    renderList();
+  }
+
+  function renderList() {
+    if (state.demo === '加载中') {
+      listEl.innerHTML = [0, 1, 2, 3].map(function () {
+        return '<div class="skeleton-card" aria-hidden="true"><div class="skeleton" style="width:36%"></div><div class="skeleton" style="width:88%"></div><div class="skeleton" style="width:64%"></div></div>';
+      }).join('') + '<p class="sr-only" role="status">正在加载题目</p>';
+      renderListHead([]);
+      return;
+    }
+    const list = visible();
+    renderListHead(list);
+    if (state.demo === '空题库') {
+      listEl.innerHTML = stateHTML('题库还没有题目',
+        '导入 Word 或 PDF 试卷，识别出的题目审核通过后会出现在这里。',
+        '<a class="btn btn-primary" href="import.html">' + icon('import') + '导入试卷</a>');
+      return;
+    }
+    if (!list.length) {
+      const actions = [];
+      if (hasFilters()) actions.push('<button type="button" class="btn" data-act="clear-filters">清除筛选</button>');
+      if (state.q) actions.push('<button type="button" class="btn" data-act="clear-search">清空搜索</button>');
+      listEl.innerHTML = stateHTML('没有符合条件的题目',
+        (state.q ? '没有找到包含“' + esc(state.q) + '”的题目。' : '') + '可以换个关键词，或减少筛选条件。', actions.join(''));
+      return;
+    }
+    listEl.innerHTML = list.map(function (q, i) {
+      return Shell.questionCard(q, { no: i + 1, selected: selected.has(q.id) });
+    }).join('');
+    Shell.hydrate(listEl); // option columns follow width changes (tree collapse, resize, fonts)
+  }
+
+  function stateHTML(title, text, actions) {
+    return '<div class="state">' +
+      '<svg class="state-mark" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 8h28l10 10v38H14z"/><path d="M42 8v10h10M22 28h22M22 36h22M22 44h12"/></svg>' +
+      '<p class="empty-title">' + title + '</p><p class="empty-text">' + text + '</p>' +
+      (actions ? '<div class="state-actions">' + actions + '</div>' : '') + '</div>';
+  }
+
+  function renderListHead(list) {
+    const head = $('#list-head');
+    const ids = list.map(function (q) { return q.id; });
+    // keep selection limited to visible questions
+    Array.from(selected).forEach(function (id) { if (ids.indexOf(id) < 0) selected.delete(id); });
+    const n = selected.size;
+    const all = n > 0 && n === ids.length;
+    head.classList.toggle('has-sel', n > 0);
+    const dis = n ? '' : ' disabled';
+    head.innerHTML =
+      '<label class="sel-all"><input type="checkbox" class="check" id="sel-all"' + (all ? ' checked' : '') + (ids.length ? '' : ' disabled') + '>全选</label>' +
+      '<span class="sel-info">' + (n ? '已选 ' + n + ' 道' : '勾选题目后可批量操作') + '</span>' +
+      '<div class="batch">' +
+        '<button type="button" class="btn btn-pen" data-batch="basket"' + dis + '>' + icon('plus') + '加入选题篮</button>' +
+        '<span class="sep"></span>' +
+        '<button type="button" class="btn btn-ghost" data-batch="grades"' + dis + '>设置年级</button>' +
+        '<button type="button" class="btn btn-ghost" data-batch="chapters"' + dis + '>设置章节</button>' +
+        '<button type="button" class="btn btn-ghost" data-batch="tags"' + dis + '>设置标签</button>' +
+        '<span class="sep"></span>' +
+        '<button type="button" class="btn btn-ghost btn-danger-text" data-batch="delete"' + dis + '>' + icon('trash') + '删除</button>' +
+      '</div>';
+    const sel = $('#sel-all');
+    if (n > 0 && !all) sel.indeterminate = true;
+    sel.addEventListener('change', function () {
+      if (sel.checked) ids.forEach(function (id) { selected.add(id); }); else selected.clear();
+      renderList();
+    });
+  }
+
+  // Filter buttons show selected count.
+  const FILTER_LABEL = { grades: '年级', chapters: '章节', tags: '标签', types: '题型', diffs: '难度' };
+  function renderFilterButtons() {
+    document.querySelectorAll('[data-filter]').forEach(function (b) {
+      const k = b.dataset.filter;
+      const n = state[k].size;
+      b.innerHTML = FILTER_LABEL[k] + (n ? '<span class="n">' + n + '</span>' : '') + icon('caret');
+    });
+  }
+
+  function renderResultLine() {
+    const line = $('#result-line');
+    const total = state.demo === '空题库' ? 0 : M.QUESTIONS.length;
+    const count = state.demo === '加载中' ? '…' : visible().length;
+    let html = '<span class="result-count">' + (hasFilters() || state.q ? '找到' : '共') + '<strong>' + count + '</strong>道题' +
+      (hasFilters() || state.q ? '（题库共 ' + total + ' 道）' : '') + '</span>';
+    const chip = function (k, key, val, label) {
+      return '<span class="filter-chip"><span class="k">' + k + '</span>' + esc(label) +
+        '<button type="button" aria-label="移除筛选 ' + esc(label) + '" data-unset="' + key + '" data-val="' + esc(val) + '">' + icon('close') + '</button></span>';
+    };
+    state.grades.forEach(function (g) { html += chip('年级', 'grades', g, g); });
+    state.chapters.forEach(function (c) { html += chip('章节', 'chapters', c, shortName(c)); });
+    const tagK = state.tags.size > 1 ? (state.tagMode === 'all' ? '标签（全部包含）' : '标签（任一包含）') : '标签';
+    state.tags.forEach(function (t) { html += chip(tagK, 'tags', t, t); });
+    state.types.forEach(function (t) { html += chip('题型', 'types', t, t); });
+    state.diffs.forEach(function (d) { html += chip('难度', 'diffs', d, M.DIFFICULTIES[d - 1]); });
+    if (hasFilters()) html += '<button type="button" class="clear-filters" data-act="clear-filters">清除筛选</button>';
+    line.innerHTML = html;
+  }
+
+  // ---------- Chapter tree ----------
+  function countIn(id) {
+    const ids = descendants(id);
+    return M.QUESTIONS.filter(function (q) { return q.chapters.some(function (c) { return ids.indexOf(c) >= 0; }); }).length;
+  }
+  function renderTree() {
+    const tree = $('#tree');
+    function item(node, depth) {
+      const kids = node.children || [];
+      const open = expanded.has(node.id);
+      const n = state.demo === '空题库' ? 0 : countIn(node.id);
+      const sel = state.chapters.size === 1 && state.chapters.has(node.id);
+      let h = '<li role="none"><button type="button" role="treeitem" class="tree-node lv-' + depth + (n ? '' : ' is-empty') + '" data-node="' + node.id + '"' +
+        ' style="padding-left:' + ((depth - 1) * 14) + 'px"' +
+        (kids.length ? ' aria-expanded="' + open + '"' : '') + ' aria-selected="' + sel + '">' +
+        '<span class="tw" data-toggle>' + (kids.length ? icon('chevron') : '') + '</span>' +
+        '<span class="label" title="' + esc(node.name) + '">' + esc(node.name) + '</span>' +
+        '<span class="count">' + (n || '') + '</span></button>';
+      if (kids.length && open) {
+        h += '<ul role="group">' + kids.map(function (c) { return item(c, depth + 1); }).join('') + '</ul>';
+      }
+      return h + '</li>';
+    }
+    tree.innerHTML = M.CHAPTERS.children.map(function (c) { return item(c, 1); }).join('');
+  }
+  $('#tree').addEventListener('click', function (e) {
+    const btn = e.target.closest('[data-node]');
+    if (!btn) return;
+    const id = btn.dataset.node;
+    const hasKids = (nodes[id].node.children || []).length > 0;
+    if (e.target.closest('[data-toggle]') && hasKids) {
+      expanded.has(id) ? expanded.delete(id) : expanded.add(id);
+      renderTree();
+      return;
+    }
+    const only = state.chapters.size === 1 && state.chapters.has(id);
+    state.chapters.clear();
+    if (!only) state.chapters.add(id);
+    if (hasKids) expanded.add(id);
+    render();
+  });
+
+  function setTreeCollapsed(v) {
+    treeCollapsed = v;
+    $('#tree-panel').hidden = v;
+    $('#tree-rail').hidden = !v;
+  }
+  $('#tree-collapse').innerHTML = icon('panel');
+  $('#tree-collapse').addEventListener('click', function () { setTreeCollapsed(true); });
+  $('#tree-rail').insertAdjacentHTML('afterbegin', icon('panel'));
+  $('#tree-rail').addEventListener('click', function () { setTreeCollapsed(false); });
+
+  // ---------- Filter popovers ----------
+  let pop = null, popBtn = null;
+  function closePop() {
+    if (pop) pop.remove();
+    if (popBtn) popBtn.setAttribute('aria-expanded', 'false');
+    pop = popBtn = null;
+  }
+  function checkRow(key, val, label, count) {
+    const on = state[key].has(val);
+    return '<label class="pop-row"><input type="checkbox" class="check" data-key="' + key + '" data-val="' + esc(val) + '"' + (on ? ' checked' : '') + '>' +
+      '<span>' + esc(label) + '</span>' + (count !== undefined ? '<span class="count">' + count + '</span>' : '') + '</label>';
+  }
+  function popContent(key) {
+    const Q = M.QUESTIONS;
+    const cnt = function (fn) { return Q.filter(fn).length; };
+    if (key === 'grades') return M.GRADES.map(function (g) { return checkRow('grades', g, g, cnt(function (q) { return q.grades.indexOf(g) >= 0; })); }).join('');
+    if (key === 'types') return M.TYPES.map(function (t) { return checkRow('types', t, t + '题', cnt(function (q) { return q.type === t; })); }).join('');
+    if (key === 'diffs') return M.DIFFICULTIES.map(function (d, i) { return checkRow('diffs', i + 1, d, cnt(function (q) { return q.difficulty === i + 1; })); }).join('');
+    if (key === 'tags') {
+      return '<div class="pop-head"><span>同时选多个标签时</span><span class="segmented" role="group" aria-label="标签匹配方式">' +
+        '<button type="button" data-mode="all" aria-pressed="' + (state.tagMode === 'all') + '">全部包含</button>' +
+        '<button type="button" data-mode="any" aria-pressed="' + (state.tagMode === 'any') + '">任一包含</button></span></div>' +
+        M.TAGS.map(function (t) { return checkRow('tags', t, t, cnt(function (q) { return q.tags.indexOf(t) >= 0; })); }).join('');
+    }
+    if (key === 'chapters') {
+      let h = '<div class="pop-head"><span>可多选，选中章会包含其下所有节</span></div>';
+      (function walk(list, depth) {
+        list.forEach(function (n) {
+          h += '<div style="padding-left:' + (depth * 16) + 'px">' + checkRow('chapters', n.id, n.name, countIn(n.id) || '') + '</div>';
+          if (n.children && depth < 2) walk(n.children, depth + 1);
+        });
+      })(M.CHAPTERS.children, 0);
+      return h;
+    }
+    return '';
+  }
+  function openPop(btn) {
+    const key = btn.dataset.filter;
+    if (popBtn === btn) { closePop(); return; }
+    closePop();
+    popBtn = btn;
+    btn.setAttribute('aria-expanded', 'true');
+    pop = document.createElement('div');
+    pop.className = 'popover';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', FILTER_LABEL[key] + '筛选');
+    pop.innerHTML = popContent(key);
+    if (key === 'chapters') pop.style.width = '340px';
+    const r = btn.getBoundingClientRect();
+    pop.style.left = r.left + 'px';
+    pop.style.top = (r.bottom + 6) + 'px';
+    pop.style.position = 'fixed';
+    document.body.appendChild(pop);
+    pop.addEventListener('change', function (e) {
+      const c = e.target;
+      if (!c.dataset.key) return;
+      const val = c.dataset.key === 'diffs' ? Number(c.dataset.val) : c.dataset.val;
+      c.checked ? state[c.dataset.key].add(val) : state[c.dataset.key].delete(val);
+      renderFilterButtons(); renderResultLine(); renderTree(); renderList();
+      btn.setAttribute('aria-expanded', 'true');
+    });
+    pop.addEventListener('click', function (e) {
+      const m = e.target.closest('[data-mode]');
+      if (!m) return;
+      state.tagMode = m.dataset.mode;
+      pop.querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === m)); });
+      renderResultLine(); renderList();
+    });
+    const first = pop.querySelector('input,button');
+    if (first) first.focus();
+  }
+  document.querySelectorAll('[data-filter]').forEach(function (b) {
+    b.addEventListener('click', function (e) { e.stopPropagation(); openPop(b); });
+  });
+  document.addEventListener('click', function (e) {
+    if (pop && !pop.contains(e.target)) closePop();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && pop) { const b = popBtn; closePop(); b.focus(); }
+  });
+
+  // ---------- Events ----------
+  const search = $('#search');
+  search.addEventListener('input', function () {
+    state.q = search.value.trim();
+    $('#search-clear').hidden = !search.value;
+    renderResultLine(); renderList();
+  });
+  $('#search-clear').addEventListener('click', function () { clearSearch(); search.focus(); });
+  function clearSearch() { search.value = ''; state.q = ''; $('#search-clear').hidden = true; render(); }
+  function clearFilters() { ['grades', 'chapters', 'tags', 'types', 'diffs'].forEach(function (k) { state[k].clear(); }); render(); }
+
+  $('#sort').addEventListener('change', function (e) { state.sort = e.target.value; renderList(); });
+
+  document.addEventListener('click', function (e) {
+    const un = e.target.closest('[data-unset]');
+    if (un) {
+      const key = un.dataset.unset;
+      state[key].delete(key === 'diffs' ? Number(un.dataset.val) : un.dataset.val);
+      render();
+      return;
+    }
+    const act = e.target.closest('[data-act]');
+    if (act) { act.dataset.act === 'clear-filters' ? clearFilters() : clearSearch(); }
+  });
+
+  listEl.addEventListener('click', function (e) {
+    const card = e.target.closest('.qcard');
+    if (!card) return;
+    if (e.target.closest('[data-basket]')) {
+      const id = card.dataset.id;
+      const was = Shell.basket.has(id);
+      Shell.basket.toggle(id);
+      Shell.toast(was ? '已移出选题篮' : '已加入选题篮');
+    }
+  });
+  listEl.addEventListener('change', function (e) {
+    if (!e.target.matches('[data-select]')) return;
+    const id = e.target.closest('.qcard').dataset.id;
+    e.target.checked ? selected.add(id) : selected.delete(id);
+    e.target.closest('.qcard').classList.toggle('is-selected', e.target.checked);
+    renderListHead(visible());
+  });
+
+  // Batch actions
+  $('#list-head').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-batch]');
+    if (!b) return;
+    const ids = Array.from(selected);
+    const n = ids.length;
+    const qs = ids.map(Shell.getQuestion);
+    const kind = b.dataset.batch;
+    if (kind === 'basket') {
+      const fresh = ids.filter(function (id) { return !Shell.basket.has(id); });
+      Shell.basket.add(ids);
+      Shell.toast(fresh.length ? '已加入 ' + fresh.length + ' 道题' + (n > fresh.length ? '，' + (n - fresh.length) + ' 道原本就在选题篮里' : '') : '这些题都已在选题篮里');
+      return;
+    }
+    if (kind === 'delete') {
+      const used = qs.filter(function (q) { return q.usedCount; }).length;
+      Shell.modal({
+        title: '删除 ' + n + ' 道题？',
+        body: '<p>删除后这些题不再出现在题库和选题篮中。</p>' + (used ? '<p>其中 ' + used + ' 道用于过组卷，已导出的试卷和卷内副本不受影响。</p>' : ''),
+        okText: '删除', danger: true,
+      }).then(function (ok) {
+        if (!ok) return;
+        M.QUESTIONS = M.QUESTIONS.filter(function (q) { return ids.indexOf(q.id) < 0; });
+        Shell.basket.remove(ids);
+        selected.clear();
+        render();
+        Shell.toast('已删除 ' + n + ' 道题');
+      });
+      return;
+    }
+    const choice = function (type, name, val, label, on) {
+      return '<label class="choice"><input type="' + type + '" class="check" name="' + name + '" value="' + esc(val) + '"' + (on ? ' checked' : '') + '>' + esc(label) + '</label>';
+    };
+    if (kind === 'grades') {
+      Shell.modal({
+        title: '设置年级（' + n + ' 道题）',
+        body: '<p>选中的年级会替换这些题原来的年级。</p><div class="choice-grid">' + M.GRADES.map(function (g) { return choice('checkbox', 'g', g, g, false); }).join('') + '</div>',
+        okText: '应用到 ' + n + ' 道题',
+        onOk: function (m) {
+          const v = Array.from(m.querySelectorAll('input:checked')).map(function (x) { return x.value; });
+          if (!v.length) { Shell.toast('请至少选择一个年级'); return false; }
+          qs.forEach(function (q) { q.grades = v; });
+          render(); Shell.toast('已为 ' + n + ' 道题设置年级：' + v.join('、'));
+        },
+      });
+    }
+    if (kind === 'chapters') {
+      const opts = [];
+      // Leaf nodes below volume level: sections (depth 3), or chapters (depth 2) for volumes without sections.
+      (function walk(list) { list.forEach(function (c) { if (nodes[c.id].depth >= 2 && !(c.children || []).length) opts.push(c); walk(c.children || []); }); })(M.CHAPTERS.children);
+      Shell.modal({
+        title: '设置章节（' + n + ' 道题）',
+        body: '<p>选择要添加的节（没有分节的章可直接选章），原有章节保留。</p><div class="choice-grid" style="max-height:300px;overflow:auto">' +
+          opts.map(function (c) { return choice('checkbox', 'c', c.id, pathOf(c.id)[0].replace('年级', '').replace('册', '') + ' ' + c.name, false); }).join('') + '</div>',
+        okText: '应用到 ' + n + ' 道题',
+        onOk: function (m) {
+          const v = Array.from(m.querySelectorAll('input:checked')).map(function (x) { return x.value; });
+          if (!v.length) { Shell.toast('请至少选择一节'); return false; }
+          qs.forEach(function (q) { v.forEach(function (c) { if (q.chapters.indexOf(c) < 0) q.chapters.push(c); }); });
+          render(); Shell.toast('已为 ' + n + ' 道题添加 ' + v.length + ' 个章节');
+        },
+      });
+    }
+    if (kind === 'tags') {
+      Shell.modal({
+        title: '设置标签（' + n + ' 道题）',
+        body: '<p>选择要添加的标签，原有标签保留。</p><div class="choice-grid">' + M.TAGS.map(function (t) { return choice('checkbox', 't', t, t, false); }).join('') + '</div>',
+        okText: '应用到 ' + n + ' 道题',
+        onOk: function (m) {
+          const v = Array.from(m.querySelectorAll('input:checked')).map(function (x) { return x.value; });
+          if (!v.length) { Shell.toast('请至少选择一个标签'); return false; }
+          qs.forEach(function (q) { v.forEach(function (t) { if (q.tags.indexOf(t) < 0) q.tags.push(t); }); });
+          render(); Shell.toast('已为 ' + n + ' 道题添加标签');
+        },
+      });
+    }
+  });
+
+  Shell.demoStates(['正常', '加载中', '空题库'], function (v) {
+    state.demo = v;
+    selected.clear();
+    render();
+  });
+
+  render();
+});
+</script>
+</body>
+</html>

@@ -10,3 +10,12 @@
 | 2026-12-10 | frontend-dev | claude | T002 原型：详情、编辑器、待审核 | 进行中 |
 | 2026-12-10 | frontend-dev | codex | T003 原型：导入、组卷、导出、记录、分类、设置 | 进行中 |
 | 2026-12-10 | frontend-dev | codex | T003 交回 | 7 页完成；沙箱 .git 只读未能提交，统筹者代提交 dfbaadf；脚本改为自动代提交 |
+| 2026-12-10 | frontend-dev | claude | T002 交回 a38e25d | 3 页完成 |
+| 2026-12-10 | reviewer | claude | T003 第 1 轮评审 | 进行中 |
+| 2026-12-10 | reviewer | claude | T003 第 1 轮评审 | CHANGES_REQUESTED（必须 1，建议 7，疑问 3 由统筹者定）→ 退回 Codex 第 2 轮 |
+| 2026-12-10 | reviewer | claude | T002 第 1 轮评审 | 进行中 |
+| 2026-12-10 | reviewer | claude | T002 第 1 轮评审 | CHANGES_REQUESTED（必须 1：通过时静默采纳 AI 建议）→ 退回 |
+| 2026-12-10 | frontend-dev | codex | T003 第 2 轮修改 17e4eee | 脚本自动代提交成功 |
+| 2026-12-10 | reviewer | claude | T003 第 2 轮评审 | 进行中 |
+| 2026-12-10 | reviewer | claude | T003 第 2、3 轮评审 | 第 2 轮必须 1（plan.md，统筹者删除）；第 3 轮 PASS |
+| 2026-12-10 | 统筹 | claude | T003 验收合并 | squash 合入 main（Codex 开发 2 轮，评审 3 轮）|

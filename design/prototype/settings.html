@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设置 - 数学题库</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/mock-data.js"></script>
+<script src="assets/shell.js"></script>
+<script defer src="assets/flows.js"></script>
+<script defer src="assets/settings.js"></script>
+<style>
+  .service-defaults { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-4); align-items: end; }
+  .service-defaults h3 { align-self: center; font-size: var(--fs-md); }
+  .service-fields { display: grid; gap: var(--s-3); }
+  .tools-item { display: grid; gap: var(--s-3); }
+  .tools-item + .tools-item { border-left: 1px solid var(--c-rule-soft); padding-left: var(--s-4); }
+  .tools-item h3 { font-size: var(--fs-md); }
+</style>
+</head>
+<body data-page="settings" data-title="设置">
+<div class="app">
+  <div class="workspace">
+    <main class="page flow-page">
+      <div class="flow-stack">
+        <section class="flow-stack" aria-labelledby="services-title">
+          <header class="flow-line">
+            <h2 class="flow-heading" id="services-title">AI 服务</h2>
+            <p class="flow-muted">正式版将 API Key 存入系统钥匙串或凭据管理器。原型只演示配置。</p>
+          </header>
+          <div class="flow-panel flow-pad service-defaults" id="service-defaults">
+            <h3>默认服务</h3>
+            <label class="flow-field">版面引擎<select class="select" id="default-layout"></select></label>
+            <label class="flow-field">大模型<select class="select" id="default-model"></select></label>
+            <span class="flow-muted" id="defaults-status" role="status"></span>
+          </div>
+          <div class="flow-grid" id="service-cards"></div>
+        </section>
+        <section class="flow-panel" aria-labelledby="tools-title">
+          <header class="flow-head"><h2 id="tools-title">外部工具</h2><span class="flow-muted">演示检测状态</span></header>
+          <div class="flow-pad flow-grid" id="tools"></div>
+        </section>
+        <section class="flow-panel" aria-labelledby="data-title">
+          <header class="flow-head"><h2 id="data-title">数据与备份</h2></header>
+          <div class="flow-pad flow-stack">
+            <div class="flow-grid">
+              <label class="flow-field">数据目录<input class="input" value="~/MathBank" readonly></label>
+              <label class="flow-field">备份提醒周期<select class="select" id="backup-reminder">
+                <option value="0">关闭提醒</option><option value="7">每 7 天</option><option value="14">每 14 天</option><option value="30">每 30 天</option>
+              </select></label>
+            </div>
+            <p class="flow-muted">备份包含题库、原始资料、图片和导出记录。API Key 由系统凭据库单独管理。</p>
+            <div class="flow-actions">
+              <button class="btn btn-primary" type="button" id="backup">一键备份</button>
+              <button class="btn" type="button" id="restore">从备份恢复</button>
+              <input type="file" id="backup-file" accept=".zip" hidden>
+              <p class="flow-muted" id="backup-time" role="status"></p>
+            </div>
+          </div>
+        </section>
+        <section class="flow-panel" aria-labelledby="appearance-title">
+          <header class="flow-head"><h2 id="appearance-title">外观</h2></header>
+          <div class="flow-pad">
+            <div class="segmented" id="appearance" role="group" aria-label="主题">
+              <button type="button" data-theme-choice="light">浅色</button>
+              <button type="button" data-theme-choice="dark">深色</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

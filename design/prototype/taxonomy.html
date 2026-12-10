@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分类管理 - 数学题库</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/mock-data.js"></script>
+<script src="assets/shell.js"></script>
+<script defer src="assets/flows.js"></script>
+<script defer src="assets/taxonomy.js"></script>
+<style>
+  .taxonomy-grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: var(--s-4); align-items: start; }
+  .taxonomy-tree { padding: var(--s-3); }
+  .taxonomy-tree ul { padding-inline-start: var(--s-5); }
+  .taxonomy-row { display: flex; align-items: center; gap: var(--s-1); border-radius: var(--r-xs); }
+  .taxonomy-row.is-current { background: var(--c-primary-tint); }
+  .taxonomy-row .tree-node { flex: 1; min-width: 0; padding-inline-start: var(--s-2); }
+  .taxonomy-row.is-current .tree-node { color: var(--c-primary); font-weight: var(--fw-bold); }
+  .taxonomy-row .grip { width: var(--s-5); }
+  .taxonomy-row .grip:empty { visibility: hidden; }
+  .taxonomy-row .tw { width: var(--s-6); }
+  .taxonomy-row .tw[aria-expanded="true"] .icon { transform: rotate(90deg); }
+  .taxonomy-content-title { font-size: var(--fs-lg); overflow-wrap: anywhere; }
+  .taxonomy-associated { display: flex; gap: var(--s-2); align-items: baseline; border-block: 1px solid var(--c-rule-soft); padding-block: var(--s-2); }
+  .taxonomy-associated strong { font: var(--fs-xl) var(--f-num); }
+  .suggestion { padding: var(--s-3) var(--s-4); display: grid; gap: var(--s-2); }
+</style>
+</head>
+<body data-page="taxonomy" data-title="分类管理">
+<div class="app">
+  <div class="workspace">
+    <main class="page flow-page">
+      <div class="flow-stack">
+        <div class="flow-line">
+          <div class="segmented" id="taxonomy-tabs" role="group" aria-label="分类类型">
+            <button type="button" aria-pressed="true" aria-controls="chapters-panel" data-tab="chapters">章节</button>
+            <button type="button" aria-pressed="false" aria-controls="tags-panel" data-tab="tags">标签</button>
+          </div>
+        </div>
+        <div class="taxonomy-grid" id="chapters-panel">
+          <section class="flow-panel" aria-labelledby="chapters-title">
+            <header class="flow-head">
+              <div><h2 id="chapters-title">教材目录</h2><p class="flow-muted">教材 › 册 › 章 › 节</p></div>
+              <div class="flow-actions">
+                <button type="button" class="btn" id="import-catalog">导入目录</button>
+                <button type="button" class="btn btn-primary" id="add-book">新增教材</button>
+              </div>
+            </header>
+            <ul class="tree taxonomy-tree" id="chapter-tree" aria-label="教材章节树"></ul>
+          </section>
+          <aside class="flow-panel" aria-labelledby="node-title">
+            <header class="flow-head"><h2 id="node-title">章节设置</h2></header>
+            <div class="flow-pad flow-stack" id="chapter-detail"></div>
+          </aside>
+        </div>
+        <div class="taxonomy-grid" id="tags-panel" hidden>
+          <section class="flow-panel" aria-labelledby="tags-title">
+            <header class="flow-head">
+              <h2 id="tags-title">题库标签</h2>
+              <button type="button" class="btn btn-primary" id="add-tag">新建标签</button>
+            </header>
+            <table class="flow-table">
+              <thead><tr><th scope="col">名称</th><th scope="col">题数</th><th scope="col">操作</th></tr></thead>
+              <tbody id="tags-list"></tbody>
+            </table>
+          </section>
+          <aside class="flow-panel" aria-labelledby="suggestions-title">
+            <header class="flow-head"><h2 id="suggestions-title">待确认的 AI 建议标签</h2></header>
+            <ul class="flow-list" id="tag-suggestions"></ul>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

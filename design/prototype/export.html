@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>导出设置与预览 - 数学题库</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/mock-data.js"></script>
+<script src="assets/shell.js"></script>
+<script defer src="assets/flows.js"></script>
+<script defer src="assets/paper-model.js"></script>
+<script defer src="assets/export.js"></script>
+<style>
+  .export-split { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+  .export-file { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); padding: var(--s-2) var(--s-4); }
+  .export-file strong { flex: 1 1 100%; font-size: var(--fs-sm); }
+  .export-issue { display: block; text-align: left; width: 100%; cursor: pointer; }
+  .export-issue span { display: block; color: var(--c-ink-2); margin-top: var(--s-1); }
+</style>
+</head>
+<body data-page="papers" data-title="导出设置与预览">
+<div class="app">
+  <div class="workspace">
+    <main class="page">
+      <div class="flow-bar flow-line">
+        <a class="btn" id="export-return" href="papers.html">返回组卷</a>
+        <strong class="flow-wrap" id="export-title"></strong>
+        <span class="flow-end flow-muted" id="export-mode">原型导出</span>
+      </div>
+      <div class="flow-split export-split">
+        <section class="flow-pane flow-stack" aria-label="导出配置">
+          <section class="flow-panel" id="export-settings">
+            <header class="flow-head"><h2>导出设置</h2><span class="meta-chip">A4 单栏</span></header>
+            <div class="flow-pad flow-stack">
+              <div class="flow-grid">
+                <label class="flow-field">纸张<select class="select" disabled><option>A4（固定）</option></select></label>
+                <label class="flow-field">字号<select class="select" id="paper-size"><option value="normal">五号</option><option value="large">小四</option></select></label>
+                <label class="flow-field">解答题留白<select class="select" id="answer-space"><option value="none">无</option><option value="small">小</option><option value="medium">中</option><option value="large">大</option></select></label>
+                <label class="flow-field">显示分值<select class="select" id="show-scores"><option value="yes">显示</option><option value="no">隐藏</option></select></label>
+                <label class="flow-field">题间距<select class="select" id="question-gap"><option value="compact">紧凑</option><option value="normal">标准</option><option value="wide">宽松</option></select></label>
+              </div>
+              <fieldset class="flow-fieldset">
+                <legend>文件格式</legend>
+                <div class="flow-actions">
+                  <label class="choice"><input class="check" type="radio" name="format" value="word">Word</label>
+                  <label class="choice"><input class="check" type="radio" name="format" value="pdf">PDF</label>
+                  <label class="choice"><input class="check" type="radio" name="format" value="both">两者</label>
+                </div>
+              </fieldset>
+              <fieldset class="flow-fieldset">
+                <legend>试卷版本</legend>
+                <div class="flow-actions">
+                  <span class="type-tag">题目卷</span>
+                  <span class="flow-locked"><label class="choice"><input class="check" type="checkbox" disabled>含答案与解析（后期功能）</label></span>
+                </div>
+              </fieldset>
+            </div>
+          </section>
+          <section class="flow-panel" id="preflight">
+            <header class="flow-head"><h2>导出前检查</h2><span class="flow-muted">演示检查</span></header>
+            <div class="flow-pad flow-stack">
+              <div class="flow-actions flow-data" id="export-totals"></div>
+              <div class="flow-stack" id="formula-check"></div>
+              <div class="flow-actions">
+                <button class="btn btn-primary" id="run-export" type="button">开始导出</button>
+                <p class="flow-muted" role="status" id="export-progress"></p>
+              </div>
+            </div>
+          </section>
+          <section class="flow-panel" id="export-result" hidden aria-labelledby="result-title">
+            <header class="flow-head">
+              <h2 id="result-title">导出完成（演示）</h2>
+              <a class="btn btn-ghost" href="exports.html">查看导出记录</a>
+            </header>
+            <ul id="result-files" class="flow-list"></ul>
+          </section>
+          <section class="flow-panel" id="snapshot-info" hidden aria-labelledby="snapshot-title">
+            <header class="flow-head"><h2 id="snapshot-title">快照信息</h2></header>
+            <div class="flow-pad flow-stack">
+              <p class="flow-muted" id="snapshot-meta"></p>
+              <button type="button" class="btn" id="snapshot-copy">复制为新草稿</button>
+            </div>
+          </section>
+        </section>
+        <section class="flow-pane flow-preview" aria-label="A4 分页预览">
+          <header class="flow-line">
+            <h2 class="flow-heading">A4 分页预览</h2>
+            <span id="preview-count" class="flow-end flow-muted"></span>
+          </header>
+          <div id="preview" class="flow-paper-pages"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

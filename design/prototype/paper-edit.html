@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>组卷编辑 - 数学题库</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/mock-data.js"></script>
+<script src="assets/shell.js"></script>
+<script defer src="assets/flows.js"></script>
+<script defer src="assets/paper-model.js"></script>
+<script defer src="assets/paper-edit.js"></script>
+<style>
+  .editor-group-title { min-width: 0; overflow-wrap: anywhere; }
+  .editor-group-title p { margin-top: var(--s-1); }
+  .editor-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-3); }
+  .editor-row .basket-idx { width: auto; }
+  .editor-summary { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .editor-row-actions { grid-column: 3 / -1; }
+  .editor-score { display: flex; align-items: center; gap: var(--s-1); font-size: var(--fs-xs); color: var(--c-ink-2); }
+  .editor-score .input { width: calc(var(--s-8) + var(--s-8)); padding: 0 var(--s-2); }
+  .picker-toolbar { margin-bottom: var(--s-2); }
+  .picker-toolbar .input { min-width: 0; flex: 1; }
+  .picker-summary { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
+</head>
+<body data-page="papers" data-title="组卷编辑">
+<div class="app">
+  <div class="workspace">
+    <main class="page">
+      <div class="flow-bar flow-line">
+        <a class="btn" href="papers.html">返回草稿</a>
+        <span class="flow-muted" id="save-status" role="status"></span>
+        <span class="flow-end flow-data" id="paper-total" aria-live="polite"></span>
+        <a class="btn btn-primary" id="go-export" href="export.html">导出</a>
+      </div>
+      <div class="flow-split">
+        <section class="flow-pane flow-stack" aria-label="试卷结构">
+          <section class="flow-panel flow-pad flow-stack" id="paper-details">
+            <h2 class="flow-heading">试卷信息</h2>
+            <label class="flow-field">标题<input class="input" id="paper-title" maxlength="80" placeholder="未命名试卷"></label>
+            <label class="flow-field">副标题<input class="input" id="paper-subtitle" maxlength="100" placeholder="可选"></label>
+            <label class="flow-field">说明<textarea class="input" id="paper-instructions" rows="2" maxlength="280" placeholder="可选"></textarea></label>
+          </section>
+          <header class="flow-line">
+            <h2 class="flow-heading">题目结构</h2>
+            <button class="btn flow-end" type="button" id="add-questions">从题库添加题目</button>
+          </header>
+          <div id="paper-groups" class="flow-stack"></div>
+        </section>
+        <section class="flow-pane flow-preview" aria-label="实时 A4 预览">
+          <header class="flow-line">
+            <h2 class="flow-heading">实时 A4 预览</h2>
+            <span class="flow-muted flow-end" id="page-count"></span>
+          </header>
+          <div class="flow-paper-pages" id="preview"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

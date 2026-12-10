@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>导入 - 数学题库</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/mock-data.js"></script>
+<script src="assets/shell.js"></script>
+<script defer src="assets/flows.js"></script>
+<script defer src="assets/import.js"></script>
+<style>
+  .drop-zone { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-4); border: 1px dashed var(--c-primary-line); border-radius: var(--r-sm); background: var(--c-paper-sunk); }
+  .drop-zone.is-over { background: var(--c-primary-tint); }
+  #drop-icon { display: grid; place-items: center; width: calc(var(--s-6) + var(--s-6)); aspect-ratio: 1; border: 1px solid var(--c-rule); border-radius: var(--r-md); background: var(--c-paper); color: var(--c-primary); }
+  #drop-icon .icon { width: var(--s-6); height: var(--s-6); }
+  .drop-copy { flex: 1; display: grid; gap: var(--s-1); }
+  .pending-duplicate { display: grid; justify-items: start; gap: var(--s-1); margin-top: var(--s-1); }
+  .pending-duplicate .flow-status { white-space: normal; }
+  .task-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, .7fr); gap: var(--s-4); align-items: start; padding: var(--s-3) var(--s-4); }
+  .task-file, .task-progress { display: grid; align-content: start; gap: var(--s-1); }
+  .task-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-1); }
+  .task-step { min-width: 0; padding-top: var(--s-1); border-top: var(--s-1) solid var(--c-rule-soft); font-size: var(--fs-xs); color: var(--c-ink-3); }
+  .task-step.is-done { border-color: var(--c-ok); color: var(--c-ink-2); }
+  .task-step.is-current { border-color: var(--c-primary); color: var(--c-primary); }
+  .task-step.is-interrupted { border-color: var(--c-warning); color: var(--c-ink); font-weight: var(--fw-bold); }
+  .task-actions { justify-content: flex-end; }
+</style>
+</head>
+<body data-page="import" data-title="导入">
+<div class="app">
+  <div class="workspace">
+    <main class="page flow-page">
+      <div class="flow-stack">
+        <section class="flow-panel flow-pad" aria-labelledby="drop-title">
+          <div id="drop-zone" class="drop-zone">
+            <div id="drop-icon" aria-hidden="true"></div>
+            <div class="drop-copy">
+              <h2 class="flow-heading" id="drop-title">拖放资料到这里</h2>
+              <p class="flow-muted">支持 .doc、.docx、.pdf、.png、.jpg，可一次添加多个文件。</p>
+            </div>
+            <input id="choose-files" type="file" accept=".doc,.docx,.pdf,.png,.jpg" multiple hidden>
+            <button class="btn btn-primary" type="button" id="browse">选择文件</button>
+            <button class="btn" type="button" id="import-samples">载入示例</button>
+          </div>
+        </section>
+
+        <section class="flow-panel" id="pending" hidden aria-labelledby="pending-title">
+          <header class="flow-head">
+            <div><h2 id="pending-title">确认导入</h2><p class="flow-muted">按文件内容（SHA-256）检查重复。可为每个文件选择服务，未知页数将在解析时读取。</p></div>
+            <button type="button" class="btn btn-primary" id="start-import">开始导入</button>
+          </header>
+          <table class="flow-table">
+            <thead><tr><th scope="col">文件</th><th scope="col">类型 / 页数</th><th scope="col">处理路线</th><th scope="col">版面引擎</th><th scope="col">大模型</th><th scope="col">操作</th></tr></thead>
+            <tbody id="pending-files"></tbody>
+          </table>
+        </section>
+
+        <section class="flow-panel" aria-labelledby="tasks-title">
+          <header class="flow-head">
+            <h2 id="tasks-title">导入任务</h2><span class="flow-muted" id="task-summary">原型演示</span>
+          </header>
+          <ul id="tasks" class="flow-list"></ul>
+          <template id="review-link"><a class="btn" href="review.html">去审核</a></template>
+        </section>
+
+        <section class="flow-panel" aria-labelledby="history-title">
+          <header class="flow-head"><h2 id="history-title">历史导入文件</h2></header>
+          <table class="flow-table">
+            <thead><tr><th scope="col">文件名</th><th scope="col">导入时间</th><th scope="col">题数</th><th scope="col">已入库数</th></tr></thead>
+            <tbody id="import-history"></tbody>
+          </table>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

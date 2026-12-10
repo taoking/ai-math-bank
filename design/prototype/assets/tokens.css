@@ -7,16 +7,23 @@
  */
 
 :root {
+  /* ---- Color: printed preview in either theme ---- */
+  --c-sheet-paper: #FFFFFF;
+  --c-sheet-ink: #000000;
+  --c-sheet-rule: #D3D9E0;
+  --c-sheet-highlight: #FFF1BF;
+  --c-sheet-highlight-line: #E3B93C;
+
   /* ---- Color: light ---- */
   --c-desk: #ECEFF2;          /* app canvas */
   --c-desk-deep: #E2E6EB;     /* sidebar, rails */
-  --c-paper: #FFFFFF;         /* question sheets, panels */
+  --c-paper: var(--c-sheet-paper); /* question sheets, panels */
   --c-paper-sunk: #F6F7F9;    /* inputs, hovered rows */
   --c-ink: #1D2532;           /* primary text */
   --c-ink-2: #4A5465;         /* secondary text */
   --c-ink-3: #5F6979;         /* muted text, placeholders (>= 4.5:1 on paper and desk) */
   --c-ink-4: #A9B1BD;         /* disabled */
-  --c-rule: #D3D9E0;          /* borders */
+  --c-rule: var(--c-sheet-rule); /* borders */
   --c-rule-soft: #E5E9EE;     /* inner dividers */
 
   --c-primary: #2A4A7B;       /* blue-black ink */
@@ -29,8 +36,9 @@
   --c-pen-fg: #FFFFFF;
   --c-pen-tint: #FBEBE7;
 
-  --c-doubt: #FFF1BF;         /* doubtful recognition highlight (P4) */
-  --c-doubt-line: #E3B93C;
+  --c-doubt: var(--c-sheet-highlight); /* doubtful recognition highlight (P4) */
+  --c-doubt-line: var(--c-sheet-highlight-line);
+  --c-warning: #966B00;
   --c-ok: #2E7552;
   --c-ok-tint: #E4F2EA;
   --c-danger: #A3231B;
@@ -116,6 +124,7 @@
 
   --c-doubt: #4A3E17;
   --c-doubt-line: #B89A3A;
+  --c-warning: var(--c-sheet-highlight-line);
   --c-ok: #7CC49D;
   --c-ok-tint: #1F3329;
   --c-danger: #EE8A82;

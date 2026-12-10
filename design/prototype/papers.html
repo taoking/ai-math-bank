@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>组卷 - 数学题库</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/mock-data.js"></script>
+<script src="assets/shell.js"></script>
+<script defer src="assets/flows.js"></script>
+<script defer src="assets/paper-model.js"></script>
+<script defer src="assets/papers.js"></script>
+<style>
+  .draft-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
+  .draft-card { display: grid; gap: var(--s-3); min-width: 0; }
+  .draft-title { align-items: start; color: var(--c-primary); }
+  .draft-title .icon { margin-top: var(--s-1); }
+  .draft-title h3 { color: var(--c-ink); font-size: var(--fs-lg); overflow-wrap: anywhere; }
+  .draft-metrics { display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: var(--s-3) 0; border-block: 1px solid var(--c-rule-soft); }
+  .draft-metrics div { padding-inline: var(--s-3); }
+  .draft-metrics div + div { border-left: 1px solid var(--c-rule-soft); }
+  .draft-metrics dd { margin: 0; font: var(--fs-xl) var(--f-num); }
+  .draft-metrics dd span { font: var(--fs-xs) var(--f-ui); color: var(--c-ink-3); }
+</style>
+</head>
+<body data-page="papers" data-title="组卷">
+<div class="app">
+  <div class="workspace">
+    <main class="page flow-page">
+      <div class="flow-stack">
+        <header class="flow-line">
+          <h2 class="flow-heading">试卷草稿</h2>
+          <span id="draft-count" class="flow-muted" aria-live="polite"></span>
+          <a class="btn btn-primary flow-end" href="paper-edit.html?new=1" id="new-paper">新建组卷</a>
+        </header>
+        <div id="drafts"></div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

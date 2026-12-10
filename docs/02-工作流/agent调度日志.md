@@ -27,3 +27,5 @@
 | 2026-12-10 | app-dev | codex | T005 S0a 导出链路 | 派出（CODEX_NETWORK=1） |
 | 2026-12-10 | reviewer | claude | T005 第 1 轮评审 | PASS（必须 0，建议 7） |
 | 2026-12-10 | 统筹 | claude | T005 验收合并 | 复核 OMML 数与符号问题；WPS 检查产品负责人回复正常；squash 合入 main（Codex 1 轮，评审 1 轮） |
+| 2026-12-11 | app-dev | codex | T004 续跑（原进程写报告阶段过慢，停掉后 resume，只写报告） | 完成；统筹者代为提交 963a890 |
+| 2026-12-11 | reviewer | claude | T004 第 1 轮评审 | 派出（要求独立核实 100% 转换率） |

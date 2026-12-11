@@ -111,3 +111,11 @@
 | 2026-12-11 | reviewer | claude | T013 第 2 轮评审 | PASS（必须 0，建议 2） |
 | 2026-12-11 | 统筹 | claude | T013 验收合并 | 合并后 main 跑 check（182 测试）+ smoke（schema 3）通过，squash 合入 |
 | 2026-12-11 | frontend-dev | claude | T015 S1 设置页 | 派出 |
+| 2026-12-12 | frontend-dev | claude | T015 S1 设置页 | 完成 ad91aba（中途因额度中断后续做；192 测试） |
+| 2026-12-12 | reviewer | claude | T015 评审 | 派出 |
+| 2026-12-12 | reviewer | claude | T015 评审 | CHANGES_REQUESTED（必须 1：深色截图实为浅色；建议 5） |
+| 2026-12-12 | frontend-dev | claude | T015 第 2 轮修改 | 发回原 frontend-dev，建议全部采纳 |
+| 2026-12-12 | frontend-dev | claude | T015 第 2 轮修改 | 完成 1ea861a（194 测试） |
+| 2026-12-12 | reviewer | claude | T015 第 2 轮评审 | 派出 |
+| 2026-12-12 | reviewer | claude | T015 第 2 轮评审 | PASS（必须 0，建议 1） |
+| 2026-12-12 | 统筹 | claude | T015 验收合并 | 看浅/深色截图（调用记录跨两次运行，设置重启后保留），合并后 main check（194 测试）+ smoke 通过，squash 合入；S1 开发任务全部完成 |

@@ -36,3 +36,4 @@
 | 2026-12-11 | reviewer | claude | T004 第 2 轮增量评审 | 派出（续用第 1 轮评审员） |
 | 2026-12-11 | reviewer | claude | T004 第 2 轮评审 | PASS（必须 0，建议 3） |
 | 2026-12-11 | 统筹 | claude | T004 验收合并 | 核对 metrics、亲看对照 PDF 第 23 页公式已恢复；squash 合入 main（Codex 2 轮含 1 次 resume，评审 2 轮）；写好 T007 说明 |
+| 2026-12-11 | app-dev | codex | T007 八、九年级样本跑 Word 路线 | 派出（CODEX_NETWORK=1） |

@@ -124,3 +124,11 @@
 | 2026-12-12 | app-dev | codex | T017 S2 题目后端 | 派出（prompt `.codex-runs/T017-brief.md`，产品负责人手动执行） |
 | 2026-12-12 | frontend-dev | claude | T018 S2 题目编辑器与只读渲染组件 | 派出 |
 | 2026-12-12 | 统筹 | claude | Codex 运行方式 | 产品负责人授权统筹者用脚本运行 Codex；新增 `scripts/codex-run.sh`，T017 改由脚本后台运行 |
+| 2026-12-12 | frontend-dev | claude | T018 S2 题目编辑器与只读渲染组件 | 完成 8d0312a（290 测试，smoke:editor 15 步通过） |
+| 2026-12-12 | reviewer | claude | T018 评审 | 派出 |
+| 2026-12-12 | app-dev | codex | T017 S2 题目后端 | 脚本运行 18 分钟完成；统筹者复跑 check 240 测试通过，以 Codex 作者提交 |
+| 2026-12-12 | reviewer | claude | T018 评审 | CHANGES_REQUESTED（必须 2：非 text 行内节点被加 mark 致保存失败；§8.4 不一致未成表；建议 5） |
+| 2026-12-12 | frontend-dev | claude | T018 第 2 轮修改 | 发回原 frontend-dev，必须 2 + 建议 4 条采纳（第 5 条留 T019） |
+| 2026-12-12 | reviewer | claude | T017 评审 | 派出 |
+| 2026-12-12 | reviewer | claude | T017 评审 | PASS（必须 0，建议 7，疑问 1；小项并入 T019） |
+| 2026-12-12 | 统筹 | claude | T017 验收合并 | 合并后 main check（240 测试）+ smoke（schema 4）通过，squash 合入 926a726 |

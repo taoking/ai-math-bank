@@ -19,7 +19,7 @@
 
 ## 下一步
 0. 本会话（2026-12-12 起）合并计数从 0 开始，每合完 4 个再提示 `/clear`。
-1. **S2 进行中**：任务和 S2 通用约定见任务看板"S2 题目与编辑器"。T017（Codex，worktree `../ai-math-bank-worktrees/feat-T017-s2-question-core`）由统筹者用 `scripts/codex-run.sh` 后台运行，结束后检查、以 Codex 作者提交、派评审；T018（Claude frontend-dev，worktree）。两者都合并后派 T019（执行者待定），再 T020。合并时注意 `src/renderer/index.html` CSP 和 `package.json`/`package-lock.json` 可能冲突。
+1. **S2 进行中**：任务和 S2 通用约定见任务看板"S2 题目与编辑器"。T017 已合并（926a726，240 测试）。T018 第 2 轮修改中（Claude frontend-dev，worktree `.claude/worktrees/agent-aa909fed29ae6b076`），之后再评审。T018 合并后派 T019（Codex，prompt 已写好 `.codex-runs/T019-brief.md`），再 T020。本会话已合并 1 个。合并时注意 `src/renderer/index.html` CSP 和 `package.json`/`package-lock.json` 可能冲突。
 2. S1 遗留（不阻塞，择机处理）：
    - T013：Windows 上 `.exe`→`.com` 只应对 LibreOffice 生效；旧的非本机 http 接入点读出时会静默重置为默认值；`concurrency` 只存不用、S3 接任务队列时处理重试叠加（见 README）；PP-StructureV3 检测与真实钥匙串路径待真机验证；Electron 45 已弃用 safeStorage 同步接口，升级 Electron 大版本前把 `SecretCipher` 改异步（旧密文可直接用新接口解密），届时登记任务。
    - T015：原型 `.flow-table .flow-actions` 未移植（暂无页面用）。

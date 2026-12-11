@@ -8,7 +8,7 @@
   - T005 导出链路：常见公式 48/48 转 Word 原生公式，WPS 检查正常；建议 Pandoc + 参考模板。已知问题（≌/⊥/° 符号、选项对齐）见 `docs/03-实验/S0a-导出链路.md`。
   - T004 Word 路线：七年级 715/715 MathType 保留并转 LaTeX，预览 715/715 可读。见 `docs/03-实验/S0a-Word路线.md`。
   - T007 八、九年级：八年级 1058/1058，九年级 959/961（2 个老版本 MTEF 3），七年级不退化；几何符号已支持。八、九年级样本及其公式清单只留本地，不入库（`.gitignore` 已设）。
-- T006（S0b 大模型切题）：Codex 第 1 轮完成，评审 CHANGES_REQUESTED；第 2 轮修改已提交（6c21f3c），第 2 轮评审进行中。背景：用腾讯云 Token Plan（Key 在主目录 `ai云端.md`，已忽略不入库；产品负责人知悉条款禁止脚本调用，自担风险，后续换正式 API）；对比 deepseek-v4.1-flash-1017、hy4、glm-5.4；PDF 路线先用多模态模型直读页面图。
+- T006 S0b 大模型切题（2026-12-11 合并）：A、B 都推荐 GLM-5.4。A 切题 71/72、公式 412/421；B 切题 65/72，七年级公式全文窗口 292/314，低于本地 MinerU 的 312/314。录下的响应在 `experiments/s0/out/llm/`（本地，不入库），可离线重算。见 `docs/03-实验/S0b-大模型切题.md`。
 - 版面引擎 MinerU / PP-StructureV3 改为以后本地运行（T008，后期）。
 
 ## 阶段进度
@@ -16,12 +16,13 @@
 |---|---|---|
 | G0 | 总体设计 | ✅ 2026-12-10 |
 | G1 | 前端页面设计（原型） | ✅ 2026-12-10 |
-| S0 | 技术实验 | 🔄 T004、T005、T007 ✅；T006 第 2 轮评审中；T008 后期 |
+| S0 | 技术实验 | 🔄 T004～T007 ✅；待 architect 汇总；T008 后期 |
 | S1～S7 | 见总体设计 §13 | 待开始 |
 
 ## 下一步
-1. T006：worktree `../ai-math-bank-worktrees/feat-T006-s0-llm-slicing`，第 2 轮评审中。PASS 则验收合并；如需返工，**改派 Claude 子进程（app-dev）**——产品负责人 2026-12-11 要求本轮暂不使用 Codex。
-2. S0 完成后 architect 汇总一页报告，交 G2（T008 不阻塞 G2）。
+1. S0 汇总：architect 写一页报告，交 G2 关口（T008 不阻塞 G2）。
+2. 本轮（2026-12-11 起）产品负责人要求暂不使用 Codex，开发只派 Claude 子进程。
+3. `experiments/s0/.venv` 随 T006 worktree 一起删了，主目录要跑实验时按 `experiments/s0/README.md` 重建。
 
 ## Codex 使用方式（2026-12-11 起）
 - 统筹者不通过任何脚本或命令调用 Codex。只写 prompt（`.codex-runs/T<编号>-brief.md`，同时贴在对话里），用 `scripts/codex-prep.sh` 建 worktree（只执行 git 操作）。产品负责人在 Codex CLI 里执行，完成后通知；统筹者检查改动，以 `Codex <codex@users.noreply.local>` 为作者提交。

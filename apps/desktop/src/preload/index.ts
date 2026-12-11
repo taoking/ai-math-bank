@@ -1,0 +1,8 @@
+import { contextBridge, ipcRenderer } from 'electron'
+import { API_GLOBAL_NAME } from '../shared/ipc'
+import { createMathBankApi } from './api'
+
+contextBridge.exposeInMainWorld(
+  API_GLOBAL_NAME,
+  createMathBankApi((channel, ...args) => ipcRenderer.invoke(channel, ...args))
+)

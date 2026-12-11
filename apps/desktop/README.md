@@ -114,6 +114,30 @@ export function up(db: Database): void {
 2. 在 `src/main/tasks/index.ts` 的 `createDefaultTaskTypes()` 里加一行 `register(...)`。
 3. 主进程里入队：`ctx.tasks.enqueue('import:docx', params)`，返回任务（含 id）给界面。参数和错误信息都会存库并返回给界面，**不要放 API Key 或带 Key 的 URL**（错误信息存库时截到 2000 字）。
 
+## 设置（settings 域）
+
+- **非敏感设置**存数据库 `settings` 表（迁移 0003，键值 + JSON 值，键名集中在 `src/main/settings/store.ts`）；读的时候与默认值合并，旧版本缺的字段取默认。调用记录存 `llm_calls` 表。
+- **API Key**（通用、视觉、图片重画）用 Electron `safeStorage` 加密后存 `<userData>/secrets/api-keys.json`（未打包运行用 `api-keys-dev.json`），文件权限 0600。加密密钥由系统保管：macOS 钥匙串（条目"MathBank Safe Storage"）、Windows DPAPI（绑定当前用户登录凭据）。文件在数据目录之外，备份数据目录不会带上；`MATHBANK_DATA_DIR` 不影响它。系统不能加密时（Linux 只有 basic_text 时也算）拒绝保存，不写任何东西。换电脑或系统账户后解不开的 Key 显示为"无法读取"，需重新填写。明文只在主进程内存里，界面只拿到掩码（`••••••••` + 末 4 位）；错误信息里出现的 Key 会被替换成 `***`。
+- **大模型适配器**（`src/main/llm/client.ts`）：POST `<接入点>/chat/completions`；每次尝试单独超时（`timeoutSec`，测试连接最多 60 秒）；429、5xx、网络错误按 `maxRetries`（默认 2）重试，退避 1 秒起翻倍、优先用 `Retry-After`、单次最多 30 秒；超时不在这里重试（长任务由任务队列重试）。推理档位字段名由预设决定（目前都是 `reasoning_effort`），值为空就不传。应用里请求走 Electron `net.fetch`（Chromium 网络栈，自动用系统代理/PAC），测试注入 Node 的 fetch。接入点只允许 https；http 只放行本机（`localhost`、`127.0.0.1`、`[::1]`），保存时校验，适配器发请求前再查一次。错误信息先脱敏（所有已存 Key）再截断。业务代码用 `LlmService.chat('text' | 'vision', purpose, messages)`，它按 §6.2 选模型：视觉接入点、视觉 Key **留空**时复用通用的；视觉或图片重画 Key 存了但解不开时报"视觉 Key 无法读取，请重新填写"，不会改用通用 Key；每次调用写一条调用记录（服务、模型、返回的模型版本、耗时、用量，无用量为 null 即"未知"、状态、重试次数）。
+- **并发与重试（S3 接入任务队列时落实）**：`concurrency`（默认 2）目前只存不用。S3 接入任务队列时：适配器内重试 2 次，任务层对已耗尽重试的大模型错误（`LlmError` 的 `rate_limited`、`server`、`network`）标不重试，避免两层叠加成最多 9 次请求；并发由任务队列按 `concurrency` 调度大模型任务。
+- **外部工具检测**（`src/main/tools/detect.ts`）：手动指定路径优先（指定了就只看它；macOS 选 `.app` 会找包内可执行文件），否则查 PATH，再查各平台常见安装位置（表在 `candidatePaths`）。用 `execFile`（不经 shell）跑 `--version` 解析版本；没输出版本时 LibreOffice 再读安装目录的 `program/version.ini`（或 `versionrc`、macOS 的 `Contents/Resources/versionrc`），仍读不到就显示"已找到，版本未知"，照样算可用。Windows 上手动选了 `soffice.exe` 时改用同目录的 `soffice.com`；结果存设置，`settings:getTools` 只读存的结果，不运行。PP-StructureV3 按 PaddleOCR 3.x 的 `paddleocr` 命令检测（`--version` 输出格式未在真机核实）。
+
+IPC（类型见 `src/shared/ipc/settings.ts`）：
+
+| 命令 | 作用 |
+|---|---|
+| `settings:getLlm` | 配置、三个 Key 的状态与掩码、能否保存 Key、状态条（未配置/未测试/已就绪/失败及原因） |
+| `settings:saveLlm({ config?, keys? })` | 保存；`keys` 里字符串=设置、`null`=清除、不给=不变；有改动就清掉上次测试结果 |
+| `settings:testLlm` | 用已保存的设置对文本、视觉模型各发一次最小请求，结果存为状态 |
+| `settings:listLlmCalls(limit?)` | 最近调用记录（默认 50） |
+| `settings:getTools` / `settings:detectTools(id?)` | 工具状态（存的）/ 重新检测（一个或全部） |
+| `settings:setToolPath(id, path \| null)` / `settings:chooseToolPath(id)` | 手动指定（`null` 恢复自动）/ 弹文件选择框，都会立即检测 |
+| `settings:getTheme` / `settings:setTheme` | 浅色/深色 |
+| `settings:getPdfEngine` / `settings:setPdfEngine` | PDF 默认版面引擎（S6 生效，S1 只存） |
+| `settings:openDataDir` | 在访达/资源管理器中打开数据目录 |
+
+服务商预设和"一键配置推荐"的值在 `src/shared/llmPresets.ts`（`LLM_PRESETS`、`applyLlmPreset`），界面直接 import。智谱官方、TokenHub 按量的接入点和推理档位写法待 S3 核实（预设里 `unverified: true`）。
+
 ## 目录
 
 ```
@@ -121,7 +145,8 @@ src/
   shared/ipc/        IPC 契约（主进程、preload、界面共用，不得引用 Node/Electron）
     index.ts           只做组合：IpcContract、IPC_CHANNELS、MathBankApi
     define.ts          defineChannels 辅助
-    app.ts db.ts tasks.ts settings.ts   每个域一个文件（settings 目前是空占位，留给 T013）
+    app.ts db.ts tasks.ts settings.ts   每个域一个文件
+  shared/llmPresets.ts 大模型服务商预设、默认值、一键推荐（主进程和界面共用）
   main/
     index.ts           建窗口、导航防护、注册 IPC
     dataDir.ts         数据目录路径与目录结构
@@ -131,11 +156,15 @@ src/
     ipc/sender.ts      来源校验（只认本应用页面）
     handlers/          每个域一个文件 + context.ts（共享服务）+ index.ts（只做组合）
     window/navigation.ts  禁止页面跳转和新窗口；外链白名单（目前为空，全部拒绝）
+    settings/          设置服务（store 键值表、validate 参数校验、service、electronPlatform 懒加载的 Electron 部分）
+    secrets/keyStore.ts  API Key 加密存储、掩码、脱敏
+    llm/               OpenAI 兼容适配器（client）、按设置选端点并记调用（service）、调用记录（callLog）
+    tools/detect.ts    外部工具检测
   preload/           contextBridge 暴露 window.mathBank（只放行契约里的命令）
   renderer/src/      界面（React）
     App.tsx            路由（HashRouter，见下）
     nav.ts             侧栏 7 项：路径、标题、图标
-    theme.ts           浅/深色读写（暂存 localStorage，T013 后改存设置）
+    theme.ts           浅/深色读写（暂存 localStorage，T015 改用 settings:getTheme/setTheme）
     components/        AppShell（侧栏 + 顶栏 + 页面）、Sidebar、Topbar、Icon、ThemeProvider
     pages/             各页面；未实现的页面用 PlaceholderPage
     styles/            tokens.css（颜色等变量，唯一可写颜色值的地方）、base.css、shell.css

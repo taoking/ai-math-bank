@@ -52,3 +52,5 @@
 | 2026-12-11 | architect | claude | S0 汇总（G2 材料） | 派出，分支 docs/S0-summary，产出 docs/03-实验/S0-汇总.md |
 | 2026-12-11 | architect | claude | S0 汇总 | 完成，分支 docs/S0-summary 1e4e259；G2 待决 5 项 |
 | 2026-12-11 | reviewer | claude | S0 汇总评审 | 派出 |
+| 2026-12-11 | reviewer | claude | S0 汇总评审 | CHANGES_REQUESTED（必须 3：说法过头、B 公式漏严格口径、§2/§15 引用不准；建议 8） |
+| 2026-12-11 | architect | claude | S0 汇总第 2 轮修改 | 发回原 architect，建议项全部采纳 |

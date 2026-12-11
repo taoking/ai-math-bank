@@ -153,26 +153,32 @@ def parse(native):
 
 
 SYMBOLS = {
-    0x00B1: r"\pm ", 0x00D7: r"\times ", 0x00F7: r"\div ",
-    0x03C0: r"\pi ", 0x2026: r"\ldots ", 0x2212: "-",
-    0x2217: r"\ast ", 0x2260: r"\ne ", 0x2264: r"\le ",
-    0x2265: r"\ge ", 0x22C5: r"\cdot ", 0x22EF: r"\cdots ",
-    0x2A7D: r"\leqslant ", 0xEF04: r"\ ",
+    0x00B0: r"^{\circ}", 0x00B1: r"\pm ", 0x00D7: r"\times ",
+    0x00F7: r"\div ", 0x0394: r"\Delta ", 0x03B1: r"\alpha ",
+    0x03B2: r"\beta ", 0x03C0: r"\pi ", 0x2026: r"\ldots ",
+    0x2032: "'", 0x2212: "-", 0x2217: r"\ast ", 0x2218: r"\circ ",
+    0x2220: r"\angle ", 0x2225: r"\parallel ", 0x223D: r"\backsim ",
+    0x2245: r"\cong ", 0x224C: r"\cong ", 0x2260: r"\ne ",
+    0x2264: r"\le ", 0x2265: r"\ge ", 0x2299: r"\odot ",
+    0x22A5: r"\perp ", 0x22C5: r"\cdot ", 0x22EF: r"\cdots ",
+    0x25B3: r"\triangle ", 0x2A7D: r"\leqslant ", 0x3001: r"\text{、}", 0xEF04: r"\ ",
     0xFF0C: r"\text{，}",
-    ord("{"): r"\{", ord("}"): r"\}", ord("%"): r"\%",
+    ord("{"): r"\{", ord("}"): r"\}", ord("%"): r"\%", ord("_"): r"\_",
 }
 
 
 def character(record):
     code, _, _ = record.data
-    if record.children:
+    prime = bool(record.children) and record.children == (Record(6, (5,)),)
+    if record.children and not prime:
         raise MtefError("unsupported-embellishment")
+    suffix = "'" if prime else ""
     if code in SYMBOLS:
-        return SYMBOLS[code]
+        return SYMBOLS[code] + suffix
     if code is not None and (0x2460 <= code <= 0x2473 or 0x4E00 <= code <= 0x9FFF):
-        return r"\text{" + chr(code) + "}"
-    if code is not None and code < 128 and (chr(code).isalnum() or chr(code) in " ()[]|+-=<>.,/"):
-        return chr(code) if code != 0x20 else r"\ "
+        return r"\text{" + chr(code) + "}" + suffix
+    if code is not None and code < 128 and (chr(code).isalnum() or chr(code) in " ()[]|+-=<>.,/'"):
+        return (chr(code) if code != 0x20 else r"\ ") + suffix
     label = "missing" if code is None else f"U+{code:04X}"
     raise MtefError(f"unsupported-character-{label}")
 
@@ -201,8 +207,22 @@ def template(record):
                 columns = [[item for item in row if item] for row in rows]
                 if len(columns) == 2 and all(len(row) == 2 for row in columns):
                     return r"\begin{vmatrix}" + r" \\ ".join(" & ".join(row) for row in columns) + r"\end{vmatrix}"
-    if variation == 0 and options == 0 and len(slots) == 2 and all(s.kind == 1 for s in slots):
+    if selector == 33 and variation == 0 and options == 0 and glyphs == (0x0302,) and len(slots) == 1:
+        slot = slots[0]
+        if slot.kind == 1 and slot.children:
+            return rf"\widehat{{{render(slot.children)}}}"
+
+    # The sample has both selector 28 variants attached after the base.
+    if ((variation == 0 or (selector == 28 and variation == 1)) and options == 0
+            and len(slots) == 2 and all(s.kind == 1 for s in slots)):
+        exponent = slots[1].children
+        if selector == 28 and not glyphs and not slots[0].children and len(exponent) == 1:
+            degree = exponent[0]
+            if degree.kind == 2 and degree.data[0] in (0x00B0, 0x2218) and not degree.children:
+                return r"^{\circ}"
         a, b = (render(s.children) for s in slots)
+        if selector == 10 and not glyphs and a and not b:
+            return rf"\sqrt{{{a}}}"
         if selector == 11 and not glyphs and a and b:
             return rf"\frac{{{a}}}{{{b}}}"
         if selector == 24 and glyphs == (0xFE38,) and a and b:
@@ -217,13 +237,34 @@ def template(record):
     raise MtefError(f"unsupported-template-{selector}-variation-{variation}")
 
 
+def vertex(record):
+    return record.kind == 2 and record.data[0] is not None and 0x41 <= record.data[0] <= 0x5A
+
+
+def triangle_name(records, start):
+    # WPS samples use Greek Delta for triangle names as well as U+25B3.
+    for _ in range(3):
+        if start == len(records) or not vertex(records[start]):
+            return False
+        start += 1
+        if start < len(records):
+            modifier = records[start]
+            if ((modifier.kind == 2 and modifier.data[0] in (0x0027, 0x2032))
+                    or (modifier.kind == 3 and modifier.data == (27, 0, 0))):
+                start += 1
+    return start == len(records) or not vertex(records[start])
+
+
 def render(records):
     result = []
-    for rec in records:
+    for index, rec in enumerate(records):
         if rec.kind == 1:
             value = render(rec.children)
         elif rec.kind == 2:
-            value = character(rec)
+            if rec.data[0] == 0x0394 and not rec.children and triangle_name(records, index + 1):
+                value = r"\triangle "
+            else:
+                value = character(rec)
         elif rec.kind == 3:
             value = template(rec)
         else:

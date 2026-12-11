@@ -1,4 +1,5 @@
-"""Reproduce the T004 Word route on the bundled WPS sample."""
+"""Run the S0a Word route on a WPS sample."""
+import argparse
 import csv
 from collections import Counter
 import hashlib
@@ -251,7 +252,7 @@ def render_previews(formulas, office, stage, *, phase, save_crops=False):
         crops.mkdir()
     vectors = []
     for item in formulas:
-        if item["preview_source"] is not None:
+        if item["preview_source"] is not None and "preview_failure_reason" not in item:
             source = stage / item["preview_source"]
             if source.suffix in (".wmf", ".emf"):
                 vectors.append(source)
@@ -265,7 +266,7 @@ def render_previews(formulas, office, stage, *, phase, save_crops=False):
     results = {"nonwhite": [], "blank": [], "missing": []}
     for item in formulas:
         fid = item["id"]
-        if item["preview_source"] is None:
+        if item["preview_source"] is None or "preview_failure_reason" in item:
             results["missing"].append(fid)
             continue
         source = stage / item["preview_source"]
@@ -307,7 +308,7 @@ def write_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def run(stage, office):
+def run(sample, stage, office):
     timings = {}
 
     def timed(key, operation):
@@ -325,8 +326,8 @@ def run(stage, office):
 
     converted = stage / "converted.docx"
     cleaned = stage / "preview-cleaned.docx"
-    timed("doc_to_docx", lambda: convert(SAMPLE, "docx:Office Open XML Text", converted))
-    timed("doc_to_baseline_pdf", lambda: convert(SAMPLE, "pdf:writer_pdf_Export", stage / "comparison-original.pdf"))
+    timed("doc_to_docx", lambda: convert(sample, "docx:Office Open XML Text", converted))
+    timed("doc_to_baseline_pdf", lambda: convert(sample, "pdf:writer_pdf_Export", stage / "comparison-original.pdf"))
 
     def render_pages():
         directory = stage / "pages"
@@ -337,7 +338,7 @@ def run(stage, office):
             return len(pdf)
 
     def extract():
-        with olefile.OleFileIO(SAMPLE) as original, ZipFile(stage / "converted.docx") as docx:
+        with olefile.OleFileIO(sample) as original, ZipFile(converted) as docx:
             before = Counter(map(digest, native_streams(original)))
             equations = embedded_equations(docx)
             after = Counter(map(digest, equations.values()))
@@ -351,20 +352,28 @@ def run(stage, office):
             return before, after, result
 
     before, after, content = timed("extract", extract)
-    raw = timed("raw_preview_png", lambda: render_previews(content.formulas, office, stage, phase="raw"))
-
-    def clean_previews():
-        changed = clean_docx(converted, cleaned, set(content.preview_parts.values()))
+    def clean_package():
+        changed, invalid = clean_docx(converted, cleaned, set(content.preview_parts.values()))
         with ZipFile(cleaned) as docx:
             if Counter(map(digest, embedded_equations(docx).values())) != after:
                 raise ValueError("Cleaning previews changed Equation Native streams")
-            for item in content.formulas:
-                part = content.preview_parts.get(item["id"])
-                if part in changed:
-                    (stage / item["preview_source"]).write_bytes(docx.read(part))
-        return changed
+        return changed, invalid
 
-    changes = timed("clean_wmf", clean_previews)
+    changes, invalid = timed("clean_wmf", clean_package)
+    invalid_previews = {}
+    for item in content.formulas:
+        part = content.preview_parts.get(item["id"])
+        if part in invalid:
+            item["preview_failure_reason"] = invalid[part]
+            invalid_previews[item["id"]] = invalid[part]
+
+    raw = timed("raw_preview_png", lambda: render_previews(content.formulas, office, stage, phase="raw"))
+    with ZipFile(cleaned) as docx:
+        for item in content.formulas:
+            part = content.preview_parts.get(item["id"])
+            if part in changes:
+                (stage / item["preview_source"]).write_bytes(docx.read(part))
+
     previews = timed("cleaned_preview_png", lambda: render_previews(
         content.formulas, office, stage, phase="cleaned", save_crops=True,
     ))
@@ -372,14 +381,17 @@ def run(stage, office):
     page_count = timed("pdf_to_png", render_pages)
     with pymupdf.open(stage / "comparison-original.pdf") as pdf:
         baseline_pages = len(pdf)
+        baseline_image_draws = sum(len(page.get_image_info()) for page in pdf)
+    with pymupdf.open(stage / "comparison.pdf") as pdf:
+        comparison_image_draws = sum(len(page.get_image_info()) for page in pdf)
     reference_pages = None
-    if SAMPLE.with_suffix(".pdf").is_file():
-        with pymupdf.open(SAMPLE.with_suffix(".pdf")) as reference:
+    if sample.with_suffix(".pdf").is_file():
+        with pymupdf.open(sample.with_suffix(".pdf")) as reference:
             reference_pages = len(reference)
 
     write_json(stage / "content-stream.json", {
         "schema_version": 1,
-        "source": {"filename": SAMPLE.name, "sha256": digest(SAMPLE.read_bytes())},
+        "source": {"filename": sample.name, "sha256": digest(sample.read_bytes())},
         "paragraphs": content.paragraphs,
         "images": content.images,
     })
@@ -398,6 +410,7 @@ def run(stage, office):
                                        for item in content.formulas if item["preview_source"])),
         "wmf_parts_cleaned": len(changes), "wmf_comments_dropped": sum(changes.values()),
         "wmf_previews_cleaned": sum(target in changes for target in content.preview_parts.values()),
+        "wmf_invalid_parts": invalid, "wmf_invalid_previews": invalid_previews,
         "previews_before": {key: len(ids) for key, ids in raw.items()},
         "previews_after": {key: len(ids) for key, ids in previews.items()},
         "previews_restored": len(restored), "preview_ids_restored": restored,
@@ -412,6 +425,8 @@ def run(stage, office):
         "image_placements": dict(Counter(m["placement"] for m in content.images.values())),
         "nonzero_image_crop_rects": sum(any(m["crop"].values()) for m in content.images.values()),
         "comparison_pdf_pages": page_count, "baseline_pdf_pages": baseline_pages,
+        "comparison_pdf_image_draws": comparison_image_draws,
+        "baseline_pdf_image_draws": baseline_image_draws,
         "reference_pdf_pages": reference_pages,
         "dpi": 150, "timings_seconds": timings,
     }
@@ -419,26 +434,33 @@ def run(stage, office):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("sample", type=Path, nargs="?", default=SAMPLE, help="Input .doc file")
+    args = parser.parse_args()
+    sample = args.sample.resolve()
+    if sample.suffix.lower() != ".doc" or not sample.is_file():
+        parser.error(f"Expected an existing .doc file: {sample}")
+
     out = HERE / "out"
     out.mkdir(exist_ok=True)
     office = Office(out)
+    sample_out = out / sample.stem
+    if sample_out.is_symlink():
+        parser.error(f"Output directory is a symbolic link: {sample_out}")
+
     with TemporaryDirectory(dir=out, prefix="word-run-") as directory:
         stage = Path(directory)
-        run(stage, office)
-        (HERE / "results").mkdir(exist_ok=True)
-        (stage / "formulas.csv").replace(HERE / "results" / "formulas.csv")
-        for name in ("converted.docx", "preview-cleaned.docx", "comparison-original.pdf",
-                     "comparison.pdf", "pages", "images", "previews",
-                     "content-stream.json", "metrics.json", "preview-conversion.log"):
-            target = out / name
+        run(sample, stage, office)
+        sample_out.mkdir(exist_ok=True)
+        for source in stage.iterdir():
+            target = sample_out / source.name
             if target.is_dir():
                 shutil.rmtree(target)
-            source = stage / name
-            if source.exists():
-                source.replace(target)
-            elif target.exists():
-                target.unlink()
-    print((out / "metrics.json").read_text(encoding="utf-8"), end="")
+            source.replace(target)
+        results = HERE / "results"
+        results.mkdir(exist_ok=True)
+        shutil.copyfile(sample_out / "formulas.csv", results / f"formulas-{sample.stem}.csv")
+    print((sample_out / "metrics.json").read_text(encoding="utf-8"), end="")
 
 
 if __name__ == "__main__":

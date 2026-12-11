@@ -1,10 +1,11 @@
 """Drop out-of-bounds MFCOMMENT records from MathType WMF previews."""
-from struct import pack_into, unpack_from
+from struct import pack, pack_into, unpack_from
 from zipfile import ZipFile
 
 
 META_ESCAPE = 0x0626
 MFCOMMENT = 0x000F
+EMPTY_WMF = pack("<HHHIHIHIH", 1, 9, 0x0300, 12, 0, 3, 0, 3, 0)
 
 
 def clean_wmf(data):
@@ -52,13 +53,19 @@ def clean_wmf(data):
 
 
 def clean_docx(source, destination, preview_parts):
-    changed = {}
+    changed, invalid = {}, {}
     with ZipFile(source) as original, ZipFile(destination, "w") as cleaned:
         for entry in original.infolist():
             data = original.read(entry)
             if entry.filename in preview_parts and entry.filename.lower().endswith(".wmf"):
-                data, removed = clean_wmf(data)
-                if removed:
-                    changed[entry.filename] = removed
+                try:
+                    data, removed = clean_wmf(data)
+                except ValueError as error:
+                    invalid[entry.filename] = str(error)
+                    # Preserve the relationship and prevent Writer from reading malformed WMF data.
+                    data = EMPTY_WMF
+                else:
+                    if removed:
+                        changed[entry.filename] = removed
             cleaned.writestr(entry, data)
-    return changed
+    return changed, invalid

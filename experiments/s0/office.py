@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from xml.dom import minidom
 from xml.etree import ElementTree as ET
 
 
@@ -24,11 +25,34 @@ class Office:
             executable, f"-env:UserInstallation={(out / 'lo-profile').as_uri()}",
             "--headless", "--norestore",
         ]
+        self.preserve_equation_objects(out / "lo-profile/user/registrymodifications.xcu")
         if sys.platform == "darwin":
             resources = Path(
                 self.env.get("S0_LO_RESOURCES", "/Applications/LibreOffice.app/Contents/Resources")
             ).resolve()
             self.configure_macos(out, resources)
+
+    def preserve_equation_objects(self, config):
+        # Writer otherwise converts older Equation.3 objects to native Math.
+        namespace = "http://openoffice.org/2001/registry"
+        document = (minidom.parse(str(config)) if config.exists()
+                    else minidom.parseString(f'<oor:items xmlns:oor="{namespace}"/>'))
+        setting = "/org.openoffice.Office.Common/Filter/Microsoft/Import"
+        for item in document.getElementsByTagName("item"):
+            if item.getAttributeNS(namespace, "path") == setting:
+                for prop in item.getElementsByTagName("prop"):
+                    if prop.getAttributeNS(namespace, "name") == "MathTypeToMath":
+                        values = prop.getElementsByTagName("value")
+                        if values and values[0].firstChild and values[0].firstChild.nodeValue == "false":
+                            return
+                        prop.parentNode.removeChild(prop)
+        entry = minidom.parseString(
+            f'<item xmlns:oor="{namespace}" oor:path="{setting}">'
+            '<prop oor:name="MathTypeToMath" oor:op="fuse"><value>false</value></prop></item>'
+        )
+        document.documentElement.appendChild(document.importNode(entry.documentElement, deep=True))
+        config.parent.mkdir(parents=True, exist_ok=True)
+        config.write_bytes(document.toxml(encoding="UTF-8"))
 
     def configure_macos(self, out, resources):
         # MacSpellChecker calls AppKit even when Writer uses the headless VCL plugin.

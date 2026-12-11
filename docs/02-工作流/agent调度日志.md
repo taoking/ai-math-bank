@@ -132,3 +132,8 @@
 | 2026-12-12 | reviewer | claude | T017 评审 | 派出 |
 | 2026-12-12 | reviewer | claude | T017 评审 | PASS（必须 0，建议 7，疑问 1；小项并入 T019） |
 | 2026-12-12 | 统筹 | claude | T017 验收合并 | 合并后 main check（240 测试）+ smoke（schema 4）通过，squash 合入 926a726 |
+| 2026-12-12 | frontend-dev | claude | T018 第 2 轮修改 | 完成 927d5bd（313 测试，smoke:editor 17 步通过） |
+| 2026-12-12 | reviewer | claude | T018 第 2 轮评审 | 派出（增量） |
+| 2026-12-12 | reviewer | claude | T018 第 2 轮评审 | PASS（必须 0，建议 3，并入 T019） |
+| 2026-12-12 | 统筹 | claude | T018 验收合并 | 看浅/深色截图；合并后 main check（359 测试）+ smoke + smoke:editor 通过，squash 合入 45ff10c |
+| 2026-12-12 | frontend-dev | codex | T019 S2 题目页面 | 派出（scripts/codex-run.sh 后台运行） |

@@ -45,3 +45,5 @@
 | 2026-12-11 | reviewer | claude | T006 评审 | 派出（离线重算，不调用接口） |
 | 2026-12-11 | reviewer | claude | T006 第 1 轮评审 | CHANGES_REQUESTED（必须 2：失败段仍计分、A 公式一致率按构造满分；建议 5；疑问 1） |
 | 2026-12-11 | app-dev | codex | T006 第 2 轮修改 | prompt 写到 .codex-runs/T006-fix1.md，等产品负责人在 Codex CLI 执行（只离线重算） |
+| 2026-12-11 | app-dev | codex | T006 第 2 轮修改完成（产品负责人在 Codex CLI 手动执行） | test_word/test_llm 通过、无 Key、无八九年级原文；统筹者提交 6c21f3c |
+| 2026-12-11 | reviewer | claude | T006 第 2 轮评审 | 派出（离线重算，不调用接口）；本轮起产品负责人要求暂不使用 Codex，开发改派 Claude 子进程 |

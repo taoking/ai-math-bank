@@ -43,3 +43,5 @@
 | 2026-12-11 | app-dev | codex | T006 S0b 大模型切题 | 建好 worktree、写好 prompt，等产品负责人在 Codex CLI 里执行 |
 | 2026-12-11 | app-dev | codex | T006 完成（产品负责人在 Codex CLI 手动执行） | 255 次调用；统筹者检查无 Key、八九年级产物已忽略后提交 1c80a82 |
 | 2026-12-11 | reviewer | claude | T006 评审 | 派出（离线重算，不调用接口） |
+| 2026-12-11 | reviewer | claude | T006 第 1 轮评审 | CHANGES_REQUESTED（必须 2：失败段仍计分、A 公式一致率按构造满分；建议 5；疑问 1） |
+| 2026-12-11 | app-dev | codex | T006 第 2 轮修改 | prompt 写到 .codex-runs/T006-fix1.md，等产品负责人在 Codex CLI 执行（只离线重算） |

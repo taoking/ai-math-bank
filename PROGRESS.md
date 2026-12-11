@@ -3,26 +3,29 @@
 新会话接手：在本目录启动，先读本文件和 [CLAUDE.md](CLAUDE.md)，再看 `docs/02-工作流/任务看板.md` 和 `git worktree list`。
 
 ## 当前状态
-- 阶段：**S0 技术实验**。G1 原型已通过（2026-12-10）。
+- 阶段：**G2 已通过（2026-12-11），S1 前修订总体设计（T009）**。G1 原型已通过（2026-12-10）。
 - S0a 已全部合并（2026-12-11）：
   - T005 导出链路：常见公式 48/48 转 Word 原生公式，WPS 检查正常；建议 Pandoc + 参考模板。已知问题（≌/⊥/° 符号、选项对齐）见 `docs/03-实验/S0a-导出链路.md`。
   - T004 Word 路线：七年级 715/715 MathType 保留并转 LaTeX，预览 715/715 可读。见 `docs/03-实验/S0a-Word路线.md`。
   - T007 八、九年级：八年级 1058/1058，九年级 959/961（2 个老版本 MTEF 3），七年级不退化；几何符号已支持。八、九年级样本及其公式清单只留本地，不入库（`.gitignore` 已设）。
 - T006 S0b 大模型切题（2026-12-11 合并）：A、B 都推荐 GLM-5.4。A 切题 71/72、公式 412/421；B 切题 65/72，七年级公式全文窗口 292/314，低于本地 MinerU 的 312/314。录下的响应在 `experiments/s0/out/llm/`（本地，不入库），可离线重算。见 `docs/03-实验/S0b-大模型切题.md`。
-- 版面引擎 MinerU / PP-StructureV3 改为以后本地运行（T008，后期）。
+- G2（2026-12-11）：Word 路线可行（附条件）；切题用 GLM-5.4；正式 API 腾讯云 TokenHub 按量；PDF 暂定本地 MinerU + GLM，S6 前由 T008 确认；批准修订总体设计（T009）；S1 前不补实验。见 `docs/03-实验/S0-汇总.md` 和关口记录。
 
 ## 阶段进度
 | 阶段 | 内容 | 状态 |
 |---|---|---|
 | G0 | 总体设计 | ✅ 2026-12-10 |
 | G1 | 前端页面设计（原型） | ✅ 2026-12-10 |
-| S0 | 技术实验 | 🔄 T004～T007 ✅；待 architect 汇总；T008 后期 |
+| S0 | 技术实验 | ✅ 2026-12-11（汇总见 `docs/03-实验/S0-汇总.md`；T008 挪到 S6 前） |
+| G2 | S0 结论 | ✅ 2026-12-11，6 项全按推荐，见关口记录 |
 | S1～S7 | 见总体设计 §13 | 待开始 |
 
 ## 下一步
-1. S0 汇总：architect 写一页报告，交 G2 关口（T008 不阻塞 G2）。
-2. 本轮（2026-12-11 起）产品负责人要求暂不使用 Codex，开发只派 Claude 子进程。
-3. `experiments/s0/.venv` 随 T006 worktree 一起删了，主目录要跑实验时按 `experiments/s0/README.md` 重建。
+1. 派 architect 做 T009（G2 后修订总体设计，详情见任务看板），isolation worktree，分支 `docs/T009-design-revision`；完成后派 reviewer，PASS 后合并。
+2. T009 合并后拆 S1 骨架任务（总体设计 §13 S1：Electron 工程、数据目录、数据库与迁移、任务队列、设置页），写进任务看板，派 app-dev / frontend-dev。S1 开工后在 CLAUDE.md 补"技术栈与命令"。
+3. 本轮（2026-12-11 起）产品负责人要求暂不使用 Codex，开发只派 Claude 子进程。
+4. 产品负责人待办（G2）：S3 前提供新样本、开通腾讯云 TokenHub 按量 API；S6 前准备 Windows 独显机器。
+5. `experiments/s0/.venv` 已删，要跑实验时按 `experiments/s0/README.md` 重建。
 
 ## Codex 使用方式（2026-12-11 起）
 - 统筹者不通过任何脚本或命令调用 Codex。只写 prompt（`.codex-runs/T<编号>-brief.md`，同时贴在对话里），用 `scripts/codex-prep.sh` 建 worktree（只执行 git 操作）。产品负责人在 Codex CLI 里执行，完成后通知；统筹者检查改动，以 `Codex <codex@users.noreply.local>` 为作者提交。

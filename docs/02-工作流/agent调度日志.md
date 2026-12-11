@@ -54,3 +54,5 @@
 | 2026-12-11 | reviewer | claude | S0 汇总评审 | 派出 |
 | 2026-12-11 | reviewer | claude | S0 汇总评审 | CHANGES_REQUESTED（必须 3：说法过头、B 公式漏严格口径、§2/§15 引用不准；建议 8） |
 | 2026-12-11 | architect | claude | S0 汇总第 2 轮修改 | 发回原 architect，建议项全部采纳 |
+| 2026-12-11 | reviewer | claude | S0 汇总第 2 轮评审 | PASS（必须 0，建议 2：试通措辞、macOS 表述，不处理） |
+| 2026-12-11 | 统筹 | claude | S0 汇总验收合并、G2 关口 | squash 合入 main；G2 六项按推荐通过，新增 T009 |

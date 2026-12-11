@@ -148,3 +148,5 @@
 | 2026-12-12 | qa | claude | T020 S2 阶段验收测试 | 派出 |
 | 2026-12-12 | qa | claude | T020 S2 阶段验收测试 | 完成 96177cd（accept:s2 31/31 ×4 次，无缺陷） |
 | 2026-12-12 | reviewer | claude | T020 评审 | 派出 |
+| 2026-12-12 | reviewer | claude | T020 评审 | PASS（必须 0，建议 5） |
+| 2026-12-12 | 统筹 | claude | T020 验收合并 | 看截图；合并后 main check（380 测试）+ accept:s2 31/31 通过，squash 合入 71f725d；S2 任务全部完成，准备 G3 |

@@ -11,3 +11,6 @@ out/
 experiments/s0/out/
 samples/8*
 samples/9*
+
+# local secrets (API keys)
+ai云端.md

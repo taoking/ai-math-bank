@@ -106,3 +106,8 @@
 | 2026-12-11 | reviewer | claude | T012 第 2 轮评审 | 派出 |
 | 2026-12-11 | reviewer | claude | T012 第 2 轮评审 | PASS（必须 0；提示与 T013 的 ctx/README 冲突） |
 | 2026-12-11 | 统筹 | claude | T012 验收合并 | 合并后 main 跑 check（100 测试）+ smoke 通过，squash 合入 |
+| 2026-12-11 | app-dev | claude | T013 第 2 轮修改 + 合入 main | 完成 5f695c2、dee5e7c（182 测试） |
+| 2026-12-11 | reviewer | claude | T013 第 2 轮评审 | 派出 |
+| 2026-12-11 | reviewer | claude | T013 第 2 轮评审 | PASS（必须 0，建议 2） |
+| 2026-12-11 | 统筹 | claude | T013 验收合并 | 合并后 main 跑 check（182 测试）+ smoke（schema 3）通过，squash 合入 |
+| 2026-12-11 | frontend-dev | claude | T015 S1 设置页 | 派出 |

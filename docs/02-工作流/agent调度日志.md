@@ -41,3 +41,5 @@
 | 2026-12-11 | reviewer | claude | T007 评审 | PASS（必须 0，建议 5，疑问 1：八、九年级公式清单是否公开） |
 | 2026-12-11 | 统筹 | claude | T007 验收合并 | 跑 test_word.py 通过；按产品负责人决定去掉八、九年级公式清单后 squash 合入 main |
 | 2026-12-11 | app-dev | codex | T006 S0b 大模型切题 | 建好 worktree、写好 prompt，等产品负责人在 Codex CLI 里执行 |
+| 2026-12-11 | app-dev | codex | T006 完成（产品负责人在 Codex CLI 手动执行） | 255 次调用；统筹者检查无 Key、八九年级产物已忽略后提交 1c80a82 |
+| 2026-12-11 | reviewer | claude | T006 评审 | 派出（离线重算，不调用接口） |

@@ -35,16 +35,46 @@ export class MigrationError extends Error {
   readonly version: number
   readonly migrationName: string
 
+  /** Set when switching foreign keys back on also failed after the rollback. */
+  readonly restoreError: unknown
+
+  constructor(version: number, migrationName: string, cause: unknown, restoreError?: unknown) {
+    super(
+      `Migration ${version} (${migrationName}) failed and was rolled back: ${errorMessage(cause)}` +
+        (restoreError === undefined
+          ? ''
+          : `; switching foreign keys back on also failed: ${errorMessage(restoreError)}`),
+      { cause }
+    )
+    this.version = version
+    this.migrationName = migrationName
+    this.restoreError = restoreError
+  }
+}
+
+/**
+ * A `disableForeignKeys` migration was committed, but foreign key enforcement
+ * could not be switched back on afterwards. The schema change is applied; the
+ * connection must not be used (startup fails).
+ */
+export class ForeignKeyRestoreError extends Error {
+  override name = 'ForeignKeyRestoreError'
+  readonly version: number
+  readonly migrationName: string
+
   constructor(version: number, migrationName: string, cause: unknown) {
     super(
-      `Migration ${version} (${migrationName}) failed and was rolled back: ${
-        cause instanceof Error ? cause.message : String(cause)
-      }`,
+      `Migration ${version} (${migrationName}) was applied, but foreign keys could not be ` +
+        `switched back on: ${errorMessage(cause)}`,
       { cause }
     )
     this.version = version
     this.migrationName = migrationName
   }
+}
+
+function errorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err)
 }
 
 /** The database has migration versions this app does not know (newer app wrote it). */
@@ -142,9 +172,8 @@ function applyOne(db: Database, m: Migration): boolean {
   const record = db.prepare(
     `INSERT INTO ${MIGRATIONS_TABLE} (version, name, applied_at) VALUES (?, ?, ?)`
   )
-  if (m.disableForeignKeys) setForeignKeys(db, false)
-  try {
-    return withTransaction(db, () => {
+  const run = (): boolean =>
+    withTransaction(db, () => {
       const existing = recordedName.get(m.version)
       if (existing !== undefined) {
         const name = String(existing['name'])
@@ -159,9 +188,29 @@ function applyOne(db: Database, m: Migration): boolean {
       record.run(m.version, m.name, new Date().toISOString())
       return true
     })
-  } finally {
-    if (m.disableForeignKeys) setForeignKeys(db, true)
+  if (!m.disableForeignKeys) return run()
+
+  setForeignKeys(db, false)
+  let ran: boolean
+  try {
+    ran = run()
+  } catch (err) {
+    // Switch enforcement back on, but never let a failure there hide `err`.
+    try {
+      setForeignKeys(db, true)
+    } catch (restoreErr) {
+      if (err instanceof MigrationMismatchError) throw err
+      throw new MigrationError(m.version, m.name, err, restoreErr)
+    }
+    throw err
   }
+  try {
+    setForeignKeys(db, true)
+  } catch (restoreErr) {
+    // Committed (or already recorded): not a rollback, so not a MigrationError.
+    throw new ForeignKeyRestoreError(m.version, m.name, restoreErr)
+  }
+  return ran
 }
 
 /**
@@ -197,7 +246,13 @@ export function runMigrations(db: Database, migrations: readonly Migration[]): M
     try {
       ran = applyOne(db, m)
     } catch (err) {
-      if (err instanceof MigrationMismatchError) throw err
+      if (
+        err instanceof MigrationMismatchError ||
+        err instanceof MigrationError ||
+        err instanceof ForeignKeyRestoreError
+      ) {
+        throw err
+      }
       throw new MigrationError(m.version, m.name, err)
     }
     if (ran) applied.push(m.version)

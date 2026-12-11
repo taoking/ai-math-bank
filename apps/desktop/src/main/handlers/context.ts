@@ -1,4 +1,5 @@
 import type { Database } from '../db'
+import type { TaskQueue } from '../tasks'
 
 /**
  * Shared services passed to every domain's handler factory. Resolved once at
@@ -16,4 +17,6 @@ export interface HandlerContext {
    * that must be atomic.
    */
   db: Database
+  /** Persistent task queue (src/main/tasks): enqueue long jobs, list/retry/cancel. */
+  tasks: TaskQueue
 }

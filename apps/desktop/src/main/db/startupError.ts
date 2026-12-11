@@ -1,4 +1,9 @@
-import { MigrationError, MigrationMismatchError, NewerSchemaError } from './migrate'
+import {
+  ForeignKeyRestoreError,
+  MigrationError,
+  MigrationMismatchError,
+  NewerSchemaError
+} from './migrate'
 
 // SQLite primary result codes (https://sqlite.org/rescode.html).
 const SQLITE_BUSY = 5
@@ -21,6 +26,9 @@ function explain(err: unknown): string {
   }
   if (err instanceof MigrationMismatchError) {
     return '题库的结构版本记录与程序不一致（通常只在开发环境出现）。请联系维护人员。'
+  }
+  if (err instanceof ForeignKeyRestoreError) {
+    return '题库结构已升级，但升级后的数据库设置没能恢复。请重新打开程序；如果仍然出错，请把下面的信息发给维护人员。'
   }
   if (err instanceof MigrationError) {
     return '升级题库结构时出错，本次升级已撤销，原有数据没有改动。请把下面的信息发给维护人员。'

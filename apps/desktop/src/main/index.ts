@@ -5,6 +5,7 @@ import { describeStartupError, openAppDatabase, type Database } from './db'
 import { createHandlers } from './handlers'
 import { registerIpcHandlers } from './ipc/register'
 import { createSenderGuard } from './ipc/sender'
+import { createTaskQueue, type TaskQueue } from './tasks'
 import { createNavigationGuard } from './window/navigation'
 
 const RENDERER_INDEX = path.join(__dirname, '../renderer/index.html')
@@ -48,6 +49,7 @@ function createMainWindow(): BrowserWindow {
 }
 
 let db: Database | undefined
+let tasks: TaskQueue | undefined
 
 /** Bring the existing window to the front (another launch was attempted). */
 function focusMainWindow(): void {
@@ -68,15 +70,19 @@ function startApp(): void {
     app.exit(1)
     return
   }
+  tasks = createTaskQueue({ db, dataDir })
   const handlers = createHandlers({
     appVersion: app.getVersion(),
     platform: process.platform,
     dataDir,
-    db
+    db,
+    tasks
   })
   registerIpcHandlers(ipcMain, handlers, {
     isTrustedSender: createSenderGuard({ devUrl: DEV_URL, indexHtmlPath: RENDERER_INDEX })
   })
+  // Marks tasks left running by the previous run as interrupted, then executes queued ones.
+  tasks.start()
   createMainWindow()
 
   app.on('activate', () => {
@@ -95,8 +101,10 @@ if (!app.requestSingleInstanceLock()) {
   void app.whenReady().then(startApp)
 }
 
-// Closing checkpoints the WAL back into bank.sqlite.
+// Stop the task queue first (running tasks -> interrupted), then close the
+// database; closing checkpoints the WAL back into bank.sqlite.
 app.on('will-quit', () => {
+  tasks?.stop()
   if (db?.isOpen) db.close()
 })
 

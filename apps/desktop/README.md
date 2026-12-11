@@ -16,14 +16,14 @@ Electron + TypeScript（strict）+ React，构建用 electron-vite，测试用 V
 | `npm run lint` | ESLint，警告也算失败 |
 | `npm test` | Vitest 单元测试（`tests/`） |
 | `npm run check` | **合并前必须通过** = typecheck + lint + test + build |
-| `npm run smoke` | 构建后启动应用，打开设置页（`#/settings`），等"关于"区显示 `app:getInfo` 结果，打印到终端并截图到 `out/smoke/app-info.png` 后退出（需要图形界面，不在 check 里）。应用是单实例的，smoke 与 dev 共用 userData：`npm run dev` 或应用开着时 smoke 会直接报失败退出，先关掉再跑 |
+| `npm run smoke` | 构建后启动应用，打开设置页（`#/settings`），等"关于"区显示 `app:getInfo` 结果，打印到终端并截图到 `out/smoke/app-info.png`；再检查 `tasks:list`、schema 版本，启动第二个实例确认它直接退出且已有窗口被恢复，最后正常退出（需要图形界面，不在 check 里）。smoke 用自己的 userData（`out/smoke/userData/`，每次启动前清空），不碰 `data-dev/`，`npm run dev` 开着也能跑 |
 
 ## 环境变量
 
 | 变量 | 作用 |
 |---|---|
 | `MATHBANK_DATA_DIR` | 覆盖数据目录（优先级最高）。测试和需要隔离数据时用 |
-| `SMOKE_OUT_DIR` | `npm run smoke` 截图输出目录，默认 `out/smoke/` |
+| `SMOKE_OUT_DIR` | `npm run smoke` 输出目录（截图和 smoke 专用 userData），默认 `out/smoke/` |
 
 ## 数据目录
 
@@ -32,7 +32,8 @@ Electron + TypeScript（strict）+ React，构建用 electron-vite，测试用 V
 | 运行方式 | 数据目录 |
 |---|---|
 | 打包后的正式版 | `<userData>/data/` |
-| 未打包（`npm run dev`、`npm start`、`npm run smoke`） | `<userData>/data-dev/`，不碰正式数据 |
+| 未打包（`npm run dev`、`npm start`） | `<userData>/data-dev/`，不碰正式数据 |
+| `npm run smoke` | `out/smoke/userData/data-dev/`（smoke 自己的 userData） |
 | 设了 `MATHBANK_DATA_DIR` | 该路径（转成绝对路径） |
 
 路径逻辑在 `src/main/dataDir.ts`。启动时（`src/main/db/index.ts` 的 `openAppDatabase`）建好目录结构并打开数据库，已有内容不动：
@@ -45,7 +46,7 @@ Electron + TypeScript（strict）+ React，构建用 electron-vite，测试用 V
 
 数据库打不开或迁移失败时，弹窗报错并退出，不会带着半套表结构运行。对话框先给一句中文说明（如"题库由更新版本创建，请升级""文件损坏，可从 backups/ 恢复"），再附数据目录和英文原始错误（`src/main/db/startupError.ts`）。
 
-应用是单实例的（`app.requestSingleInstanceLock()`，按 userData 区分）：再次启动时不开库、直接退出，已有窗口被拉到前面。
+应用是单实例的（`app.requestSingleInstanceLock()`，按 userData 区分）：再次启动时不开库、直接退出，已有窗口被拉到前面（`npm run smoke` 会验证）。
 
 ## 数据库与迁移
 
@@ -91,7 +92,27 @@ export function up(db: Database): void {
 }
 ```
 
-只加列（`ALTER TABLE ... ADD COLUMN`）或建新表时不需要这个开关。
+只加列（`ALTER TABLE ... ADD COLUMN`）或建新表时不需要这个开关。恢复外键这一步万一出错：迁移本身失败时报原错误（`MigrationError`，附带恢复失败的信息）；迁移已提交时报 `ForeignKeyRestoreError`（不说"已回滚"），两种都会让启动失败。
+
+## 任务队列
+
+长任务（导入识别、AI 补全、导出、备份）走持久化任务队列（设计 §5），代码在 `src/main/tasks/`，表是迁移 `0002-tasks`。
+
+- **状态**：`queued` → `running` → `succeeded` / `failed`；另有 `cancelled`、`interrupted`。每个任务存类型、参数 JSON、结果 JSON、进度（0～1 + 一句说明）、最近一次错误、运行次数 `attempts`、本轮自动重试次数 `retries`、重试上限 `maxRetries`、下次可运行时间 `runAfter` 和各时间戳。
+- **执行**：主进程事件循环里跑，任务体是 async 函数，等 I/O 时 IPC 照常响应；CPU 重活以后再放 worker。并发数默认 2（`TaskQueueOptions.concurrency`，运行中可 `setConcurrency`）；按入队顺序取任务。
+- **失败与重试**：任务体抛错即本次失败，自动重试，默认最多 2 次（共 3 次运行），指数退避 2 s、4 s……上限 60 s。抛 `TaskError(msg, { retryable: false })` 不重试（参数错、文件不存在等）；带 `retryAfterMs`（如 429 的 Retry-After）时至少等这么久。用尽后为 `failed`。
+- **取消**：`queued` / `interrupted` 直接变 `cancelled`；`running` 立即标 `cancelled` 并中止 `signal`，任务体之后上报的进度和结果都被丢弃。任务体返回前仍占一个并发名额（不强制释放，否则不配合的任务体会在后台超出并发上限继续跑）；取消后 30 s 仍未返回会记一条警告日志。
+- **重启**：`start()`（启动时）把上次留下的 `running` 标为 `interrupted`，不自动重跑；`queued` 的照常执行。`stop()`（`will-quit`，关库前）中止正在运行的任务并标为 `interrupted`。`interrupted` 可以手动重试或取消。
+- **手动重试**：`failed` / `cancelled` / `interrupted` → `queued`，自动重试次数清零。
+- **依赖**：队列在 `src/main/index.ts` 启动时用 `createTaskQueue({ db, dataDir })` 创建一次，放进 handler context（`ctx.tasks`）；任务体从 `ctx.deps` 拿数据库、数据目录。S3 需要大模型适配器、设置等时，加到 `TaskDeps`（`src/main/tasks/types.ts`）并在创建队列处传入，测试里可换成假的。
+- **IPC**（`tasks` 域）：`tasks:list({ status?, type?, limit? })`（新的在前，默认 200 条）、`tasks:get(id)`、`tasks:retry(id)`、`tasks:cancel(id)`。界面**轮询**拿进度（如任务页开着时每秒一次 `tasks:list`），不做推送事件。界面不能按类型直接入队，入队由各业务域的命令在主进程里做。
+
+### 新增一种任务
+
+1. 在 `src/main/tasks/`（或业务域自己的目录）写一个 `TaskTypeDef`：`type`（`域:动作`）、`parseParams`（校验参数，入队时和每次运行前都会调用）、`run(ctx)`（async；用 `ctx.params`、`ctx.deps`、`ctx.signal`、`ctx.progress(0.5, '第 3/6 页')`；返回 JSON 结果）、可选 `maxRetries`。参照 `demo.ts`。
+   **硬性约定**：任务体必须响应 `ctx.signal`——步骤之间检查它，并把它传给 fetch 和子进程（如 LibreOffice、MinerU），中止后尽快返回。评审按这条检查。
+2. 在 `src/main/tasks/index.ts` 的 `createDefaultTaskTypes()` 里加一行 `register(...)`。
+3. 主进程里入队：`ctx.tasks.enqueue('import:docx', params)`，返回任务（含 id）给界面。参数和错误信息都会存库并返回给界面，**不要放 API Key 或带 Key 的 URL**（错误信息存库时截到 2000 字）。
 
 ## 目录
 
@@ -100,11 +121,12 @@ src/
   shared/ipc/        IPC 契约（主进程、preload、界面共用，不得引用 Node/Electron）
     index.ts           只做组合：IpcContract、IPC_CHANNELS、MathBankApi
     define.ts          defineChannels 辅助
-    app.ts db.ts tasks.ts settings.ts   每个域一个文件（tasks/settings 目前是空占位，留给 T012/T013）
+    app.ts db.ts tasks.ts settings.ts   每个域一个文件（settings 目前是空占位，留给 T013）
   main/
     index.ts           建窗口、导航防护、注册 IPC
     dataDir.ts         数据目录路径与目录结构
     db/                SQLite 连接、迁移执行器、migrations/（每个迁移一个文件）
+    tasks/             持久化任务队列：queue.ts（执行器）、store.ts（tasks 表读写）、types.ts（任务类型、TaskError）、demo.ts（演示类型 demo:sleep）、index.ts（任务类型注册、createTaskQueue）
     ipc/register.ts    registerIpcHandlers：来源校验 -> 参数校验 -> 处理函数
     ipc/sender.ts      来源校验（只认本应用页面）
     handlers/          每个域一个文件 + context.ts（共享服务）+ index.ts（只做组合）

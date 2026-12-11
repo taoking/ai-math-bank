@@ -6,6 +6,7 @@ import { DATA_SUBDIRS, DB_FILE_NAME, ensureDataDir } from '../src/main/dataDir'
 import { openDatabase, withTransaction, type Database } from '../src/main/db/connection'
 import { openAppDatabase } from '../src/main/db'
 import {
+  ForeignKeyRestoreError,
   getSchemaVersion,
   MigrationError,
   MigrationMismatchError,
@@ -16,6 +17,7 @@ import {
 import { MIGRATIONS, migrationsFromModules } from '../src/main/db/registry'
 import { describeStartupError } from '../src/main/db/startupError'
 import { createDbHandlers } from '../src/main/handlers/db'
+import { createTaskQueue } from '../src/main/tasks'
 
 let tmp: string
 const open: Database[] = []
@@ -289,6 +291,56 @@ describe('runMigrations', () => {
       expect(() => runMigrations(db, [...base, broken])).toThrow(MigrationError)
       expect(fkOn(db)).toEqual({ foreign_keys: 1 })
     })
+
+    // Make `PRAGMA foreign_keys = ON` fail (it practically never does outside a transaction).
+    const breakRestore = (db: Database): void => {
+      const exec = db.exec.bind(db)
+      vi.spyOn(db, 'exec').mockImplementation((sql: string) => {
+        if (sql === 'PRAGMA foreign_keys = ON') throw new Error('restore broke')
+        exec(sql)
+      })
+    }
+
+    it('keeps the original error when restoring enforcement also fails', () => {
+      const db = fileDb()
+      runMigrations(db, base)
+      breakRestore(db)
+      const broken: Migration = {
+        version: 2,
+        name: 'broken',
+        disableForeignKeys: true,
+        up: () => {
+          throw new Error('boom')
+        }
+      }
+      let error: unknown
+      try {
+        runMigrations(db, [...base, broken])
+      } catch (err) {
+        error = err
+      }
+      expect(error).toBeInstanceOf(MigrationError)
+      expect((error as MigrationError).cause).toEqual(new Error('boom'))
+      expect((error as MigrationError).message).toMatch(/boom.*restore broke/)
+      expect((error as MigrationError).restoreError).toEqual(new Error('restore broke'))
+      expect(getSchemaVersion(db)).toBe(1)
+    })
+
+    it('reports a committed migration whose restore failed as applied, not rolled back', () => {
+      const db = fileDb()
+      runMigrations(db, base)
+      breakRestore(db)
+      let error: unknown
+      try {
+        runMigrations(db, [...base, rebuild(true)])
+      } catch (err) {
+        error = err
+      }
+      expect(error).toBeInstanceOf(ForeignKeyRestoreError)
+      expect(error).not.toBeInstanceOf(MigrationError)
+      expect((error as Error).message).toMatch(/was applied/)
+      expect(getSchemaVersion(db)).toBe(2)
+    })
   })
 
   it('rejects duplicate or invalid versions before touching the database', () => {
@@ -417,7 +469,8 @@ describe('db:status', () => {
     const dir = path.join(tmp, 'data')
     const { db } = openAppDatabase(dir)
     track(db)
-    const def = createDbHandlers({ appVersion: '0', platform: 'darwin', dataDir: dir, db })[
+    const tasks = createTaskQueue({ db, dataDir: dir })
+    const def = createDbHandlers({ appVersion: '0', platform: 'darwin', dataDir: dir, db, tasks })[
       'db:status'
     ]
     const status = await def.handle(...def.parseArgs([]))
@@ -441,6 +494,9 @@ describe('describeStartupError', () => {
     expect(describeStartupError(new MigrationError(2, 'x', new Error('boom')), dir)).toMatch(
       /已撤销[\s\S]*boom/
     )
+    const restore = describeStartupError(new ForeignKeyRestoreError(2, 'x', new Error('pragma')), dir)
+    expect(restore).toMatch(/已升级[\s\S]*pragma/)
+    expect(restore).not.toMatch(/已撤销/)
     const eperm = Object.assign(new Error('EPERM: operation not permitted'), { code: 'EPERM' })
     expect(describeStartupError(eperm, dir)).toMatch(/权限/)
     expect(describeStartupError('weird', dir)).toMatch(/打开题库时出错[\s\S]*weird/)

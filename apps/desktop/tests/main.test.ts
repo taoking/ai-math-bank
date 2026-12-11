@@ -4,6 +4,7 @@ import { afterAll, describe, expect, it, vi } from 'vitest'
 import { DATA_DIR_ENV, resolveDataDir } from '../src/main/dataDir'
 import { openDatabase } from '../src/main/db/connection'
 import { createHandlers } from '../src/main/handlers'
+import { createTaskQueue } from '../src/main/tasks'
 import { createSenderGuard } from '../src/main/ipc/sender'
 import { createNavigationGuard, isAllowedExternalUrl } from '../src/main/window/navigation'
 import { IPC_CHANNELS } from '../src/shared/ipc'
@@ -43,7 +44,14 @@ describe('resolveDataDir', () => {
 })
 
 describe('main handlers', () => {
-  const ctx = { appVersion: '0.1.0', platform: 'win32', dataDir: '/x/data', db: openDatabase(':memory:') }
+  const db = openDatabase(':memory:')
+  const ctx = {
+    appVersion: '0.1.0',
+    platform: 'win32',
+    dataDir: '/x/data',
+    db,
+    tasks: createTaskQueue({ db, dataDir: '/x/data' })
+  }
   afterAll(() => ctx.db.close())
 
   it('implements every channel of the contract', () => {

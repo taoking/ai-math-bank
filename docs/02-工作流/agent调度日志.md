@@ -137,3 +137,12 @@
 | 2026-12-12 | reviewer | claude | T018 第 2 轮评审 | PASS（必须 0，建议 3，并入 T019） |
 | 2026-12-12 | 统筹 | claude | T018 验收合并 | 看浅/深色截图；合并后 main check（359 测试）+ smoke + smoke:editor 通过，squash 合入 45ff10c |
 | 2026-12-12 | frontend-dev | codex | T019 S2 题目页面 | 派出（scripts/codex-run.sh 后台运行） |
+| 2026-12-12 | frontend-dev | codex | T019 S2 题目页面 | 脚本运行 23 分钟完成；统筹者复跑 check（372 测试）+ smoke/smoke:editor/smoke:question 通过，以 Codex 作者提交 |
+| 2026-12-12 | reviewer | claude | T019 评审 | 派出 |
+| 2026-12-12 | reviewer | claude | T019 评审 | PASS（必须 0，建议 5，疑问 1）；⌘Q 进程驻留属实 |
+| 2026-12-12 | frontend-dev | codex | T019 第 1 轮修复 | 合并前修 ⌘Q 退出与保存失败离开无提示（.codex-runs/T019-fix1.md） |
+| 2026-12-12 | frontend-dev | codex | T019 第 1 轮修复 | 7 分钟完成；复跑 check（380 测试）+ 3 个 smoke 通过，以 Codex 作者提交 |
+| 2026-12-12 | reviewer | claude | T019 第 2 轮评审 | 派出（增量） |
+| 2026-12-12 | reviewer | claude | T019 第 2 轮评审 | PASS（必须 0，建议 3） |
+| 2026-12-12 | 统筹 | claude | T019 验收合并 | 看详情/编辑页截图；合并后 main check（380 测试）+ smoke + smoke:editor + smoke:question 通过，squash 合入 |
+| 2026-12-12 | qa | claude | T020 S2 阶段验收测试 | 派出 |

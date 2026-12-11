@@ -1,7 +1,8 @@
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { describe, expect, it, vi } from 'vitest'
+import { afterAll, describe, expect, it, vi } from 'vitest'
 import { DATA_DIR_ENV, resolveDataDir } from '../src/main/dataDir'
+import { openDatabase } from '../src/main/db/connection'
 import { createHandlers } from '../src/main/handlers'
 import { createSenderGuard } from '../src/main/ipc/sender'
 import { createNavigationGuard, isAllowedExternalUrl } from '../src/main/window/navigation'
@@ -42,7 +43,8 @@ describe('resolveDataDir', () => {
 })
 
 describe('main handlers', () => {
-  const ctx = { appVersion: '0.1.0', platform: 'win32', dataDir: '/x/data' }
+  const ctx = { appVersion: '0.1.0', platform: 'win32', dataDir: '/x/data', db: openDatabase(':memory:') }
+  afterAll(() => ctx.db.close())
 
   it('implements every channel of the contract', () => {
     expect(Object.keys(createHandlers(ctx)).sort()).toEqual([...IPC_CHANNELS].sort())

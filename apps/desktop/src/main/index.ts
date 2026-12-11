@@ -1,6 +1,7 @@
 import path from 'node:path'
-import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { resolveDataDir } from './dataDir'
+import { describeStartupError, openAppDatabase, type Database } from './db'
 import { createHandlers } from './handlers'
 import { registerIpcHandlers } from './ipc/register'
 import { createSenderGuard } from './ipc/sender'
@@ -46,11 +47,32 @@ function createMainWindow(): BrowserWindow {
   return win
 }
 
-void app.whenReady().then(() => {
+let db: Database | undefined
+
+/** Bring the existing window to the front (another launch was attempted). */
+function focusMainWindow(): void {
+  const win = BrowserWindow.getAllWindows()[0]
+  if (!win) return
+  if (win.isMinimized()) win.restore()
+  win.show()
+  win.focus()
+}
+
+function startApp(): void {
+  const dataDir = resolveDataDir({ userDataPath: app.getPath('userData'), isPackaged: app.isPackaged })
+  try {
+    db = openAppDatabase(dataDir).db
+  } catch (err) {
+    console.error('[db] startup failed:', err)
+    dialog.showErrorBox('MathBank 无法打开题库', describeStartupError(err, dataDir))
+    app.exit(1)
+    return
+  }
   const handlers = createHandlers({
     appVersion: app.getVersion(),
     platform: process.platform,
-    dataDir: resolveDataDir({ userDataPath: app.getPath('userData'), isPackaged: app.isPackaged })
+    dataDir,
+    db
   })
   registerIpcHandlers(ipcMain, handlers, {
     isTrustedSender: createSenderGuard({ devUrl: DEV_URL, indexHtmlPath: RENDERER_INDEX })
@@ -60,6 +82,22 @@ void app.whenReady().then(() => {
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createMainWindow()
   })
+}
+
+// One instance per userData: the main process owns the only database connection
+// (task queue, backups and sources/ writes rely on that). `exit`, not `quit`, so
+// a second instance never reaches startApp and never opens the database.
+if (!app.requestSingleInstanceLock()) {
+  console.error('[main] another MathBank instance is already running; exiting')
+  app.exit(0)
+} else {
+  app.on('second-instance', focusMainWindow)
+  void app.whenReady().then(startApp)
+}
+
+// Closing checkpoints the WAL back into bank.sqlite.
+app.on('will-quit', () => {
+  if (db?.isOpen) db.close()
 })
 
 app.on('window-all-closed', () => {

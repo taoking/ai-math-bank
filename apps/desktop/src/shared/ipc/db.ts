@@ -1,11 +1,20 @@
 import { defineChannels } from './define'
 
-/**
- * Domain `db`: Database (T011 fills this in).
- * Add commands as `'db:<action>': { args: [...]; result: ... }` and list them below.
- */
+/** Domain `db`: database and data directory. */
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- placeholder until T011
-export interface DbIpc {}
+export interface DbStatus {
+  /** Highest applied migration version (0 = empty database). */
+  schemaVersion: number
+  /** Absolute data directory path. */
+  dataDir: string
+  /** Absolute path of bank.sqlite. */
+  dbFile: string
+  /** Size of bank.sqlite plus its WAL file, in bytes. */
+  dbSizeBytes: number
+}
 
-export const DB_CHANNELS = defineChannels<DbIpc>()([])
+export interface DbIpc {
+  'db:status': { args: []; result: DbStatus }
+}
+
+export const DB_CHANNELS = defineChannels<DbIpc>()(['db:status'])

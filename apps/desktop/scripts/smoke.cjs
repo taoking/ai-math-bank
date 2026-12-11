@@ -66,4 +66,10 @@ app.on('browser-window-created', (_event, win) => {
   })
 })
 
-require(path.join(root, 'out', 'main', 'index.js'))
+// The app is single-instance (per userData). If `npm run dev` or the app is
+// running, the main process would just exit 0, which must not count as a pass.
+if (!app.requestSingleInstanceLock()) {
+  fail('another MathBank instance is running (close npm run dev / the app first)')
+} else {
+  require(path.join(root, 'out', 'main', 'index.js'))
+}

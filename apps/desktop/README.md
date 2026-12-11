@@ -16,7 +16,7 @@ Electron + TypeScript（strict）+ React，构建用 electron-vite，测试用 V
 | `npm run lint` | ESLint，警告也算失败 |
 | `npm test` | Vitest 单元测试（`tests/`） |
 | `npm run check` | **合并前必须通过** = typecheck + lint + test + build |
-| `npm run smoke` | 构建后启动应用，打开设置页（`#/settings`），等"关于"区显示 `app:getInfo` 结果，打印到终端并截图到 `out/smoke/app-info.png` 后退出（需要图形界面，不在 check 里） |
+| `npm run smoke` | 构建后启动应用，打开设置页（`#/settings`），等"关于"区显示 `app:getInfo` 结果，打印到终端并截图到 `out/smoke/app-info.png` 后退出（需要图形界面，不在 check 里）。应用是单实例的，smoke 与 dev 共用 userData：`npm run dev` 或应用开着时 smoke 会直接报失败退出，先关掉再跑 |
 
 ## 环境变量
 
@@ -35,7 +35,63 @@ Electron + TypeScript（strict）+ React，构建用 electron-vite，测试用 V
 | 未打包（`npm run dev`、`npm start`、`npm run smoke`） | `<userData>/data-dev/`，不碰正式数据 |
 | 设了 `MATHBANK_DATA_DIR` | 该路径（转成绝对路径） |
 
-逻辑在 `src/main/dataDir.ts`。T010 只算路径，不建目录。
+路径逻辑在 `src/main/dataDir.ts`。启动时（`src/main/db/index.ts` 的 `openAppDatabase`）建好目录结构并打开数据库，已有内容不动：
+
+```
+<数据目录>/
+  bank.sqlite（+ -wal/-shm）  题库数据库
+  sources/  assets/  exports/  backups/
+```
+
+数据库打不开或迁移失败时，弹窗报错并退出，不会带着半套表结构运行。对话框先给一句中文说明（如"题库由更新版本创建，请升级""文件损坏，可从 backups/ 恢复"），再附数据目录和英文原始错误（`src/main/db/startupError.ts`）。
+
+应用是单实例的（`app.requestSingleInstanceLock()`，按 userData 区分）：再次启动时不开库、直接退出，已有窗口被拉到前面。
+
+## 数据库与迁移
+
+- SQLite 用 Node 内置的 `node:sqlite`（`DatabaseSync`，同步 API）。Electron 45 自带 Node 24，**没有原生模块，不需要为 Electron 重编译**；Vitest 在本机 Node 下跑同一套代码。注意两边版本不同（Vitest 用本机 Node，需 ≥ 22.13；应用里是 Electron 自带的 Node 24 和它的 SQLite），`node:sqlite` API 还在演进，升级 Electron 后要重跑 db 测试；需要时可用 `ELECTRON_RUN_AS_NODE=1 npx electron node_modules/vitest/vitest.mjs run` 在 Electron 的 Node 下跑测试。它也带在线备份 `backup()`，留给 S7（设计 §12）。
+- 连接设置：WAL、外键开、`synchronous = NORMAL`、忙等 5 秒（`src/main/db/connection.ts`）。
+- 主进程只有一个连接（单实例保证只有一个进程），启动时打开、退出时关闭。处理函数里用 `ctx.db`（`handlers/context.ts`）；需要原子写入时用 `withTransaction(db, () => ...)`（从 `src/main/db` 导入，不可嵌套）。
+- `schema_migrations` 表记录已执行的迁移（版本、名称、时间）。启动时把还没执行过的迁移按版本号从小到大逐个执行，每个迁移和它的记录在同一个事务里；失败则该迁移整体回滚、后面的不再执行，启动报错。库里有本程序不认识的版本（被更新版本写过），或同一版本号记录的名称和迁移文件名不一致（两个分支用了同一个号）时，拒绝启动。
+- `db:status` IPC：schema 版本、数据目录、库文件路径和大小（库文件 + WAL），供设置页显示。
+
+### 新增一个迁移
+
+只加一个文件，不改其他文件：在 `src/main/db/migrations/` 下新建 `NNNN-名称.ts`（4 位版本号，如 `0002-tasks.ts`），导出 `up(db)`：
+
+```ts
+import type { Database } from '../connection'
+
+export function up(db: Database): void {
+  db.exec(`CREATE TABLE tasks (...) STRICT`)
+}
+```
+
+- 版本号必须唯一，重复时测试和启动都会报错。并行开发的分支先约定好各自的版本号（任务看板里预留）。开发库里已跑过同号的别的迁移时，启动会报名称不一致，删掉 `data-dev/` 或换号即可。
+- 已经发布（或已在别人数据库里跑过）的迁移不要再改，改表就再加一个迁移。
+- `up` 里不要改 `PRAGMA foreign_keys`/`journal_mode`（事务内无效或报错）。每个迁移结束时都会做 `PRAGMA foreign_key_check`，有违反就整体回滚。
+
+### 重建表（改列、改约束）
+
+SQLite 改列或约束要重建表：建新表 → 拷数据 → `DROP TABLE` 旧表 → 改名。**被别的表外键引用的表，重建时必须关外键**，否则 `DROP TABLE` 会触发 `ON DELETE CASCADE`，子表数据被悄悄删光，且不报错（`defer_foreign_keys` 也拦不住）。做法：在迁移文件里导出 `disableForeignKeys`，执行器会在事务外关外键、事务内跑 `up` 和外键检查、结束后（失败也）恢复：
+
+```ts
+import type { Database } from '../connection'
+
+export const disableForeignKeys = true
+
+export function up(db: Database): void {
+  db.exec(`
+    CREATE TABLE questions_new (id TEXT PRIMARY KEY, stem TEXT NOT NULL, grade INTEGER) STRICT;
+    INSERT INTO questions_new (id, stem) SELECT id, stem FROM questions;
+    DROP TABLE questions;
+    ALTER TABLE questions_new RENAME TO questions;
+    -- re-create indexes and triggers of the old table here
+  `)
+}
+```
+
+只加列（`ALTER TABLE ... ADD COLUMN`）或建新表时不需要这个开关。
 
 ## 目录
 
@@ -44,10 +100,11 @@ src/
   shared/ipc/        IPC 契约（主进程、preload、界面共用，不得引用 Node/Electron）
     index.ts           只做组合：IpcContract、IPC_CHANNELS、MathBankApi
     define.ts          defineChannels 辅助
-    app.ts db.ts tasks.ts settings.ts   每个域一个文件（db/tasks/settings 目前是空占位，留给 T011/T012/T013）
+    app.ts db.ts tasks.ts settings.ts   每个域一个文件（tasks/settings 目前是空占位，留给 T012/T013）
   main/
     index.ts           建窗口、导航防护、注册 IPC
-    dataDir.ts         数据目录路径
+    dataDir.ts         数据目录路径与目录结构
+    db/                SQLite 连接、迁移执行器、migrations/（每个迁移一个文件）
     ipc/register.ts    registerIpcHandlers：来源校验 -> 参数校验 -> 处理函数
     ipc/sender.ts      来源校验（只认本应用页面）
     handlers/          每个域一个文件 + context.ts（共享服务）+ index.ts（只做组合）
@@ -89,7 +146,7 @@ docs/screenshots/    界面截图
        }
        return [id]
      },
-     handle: (id) => ctx.db.getQuestion(id)
+     handle: (id) => getQuestion(ctx.db, id)
    }
    ```
 

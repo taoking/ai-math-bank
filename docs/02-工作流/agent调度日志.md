@@ -80,3 +80,7 @@
 | 2026-12-11 | 统筹 | claude | T010 验收合并 | check + smoke 亲测通过，squash 合入 main |
 | 2026-12-11 | app-dev | claude | T011 S1 数据目录与数据库迁移 | 派出 |
 | 2026-12-11 | frontend-dev | claude | T014 S1 界面外壳 | 派出 |
+| 2026-12-11 | app-dev | claude | T011 S1 数据目录与数据库迁移 | 完成 58fce82（node:sqlite，无新依赖） |
+| 2026-12-11 | reviewer | claude | T011 评审 | 派出 |
+| 2026-12-11 | reviewer | claude | T011 评审 | CHANGES_REQUESTED（必须 2：重建父表级联删数据、单实例锁；建议 5） |
+| 2026-12-11 | app-dev | claude | T011 第 2 轮修改 | 发回原 app-dev，建议 1、2、3、5 一并采纳 |

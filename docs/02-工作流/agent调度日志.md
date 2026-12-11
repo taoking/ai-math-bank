@@ -123,3 +123,4 @@
 | 2026-12-12 | 统筹 | claude | 拆 S2 | 任务看板加 T017～T020 与 S2 通用约定（内容格式 v1、字段、版本会话、软删、资源）；产品负责人恢复使用 Codex |
 | 2026-12-12 | app-dev | codex | T017 S2 题目后端 | 派出（prompt `.codex-runs/T017-brief.md`，产品负责人手动执行） |
 | 2026-12-12 | frontend-dev | claude | T018 S2 题目编辑器与只读渲染组件 | 派出 |
+| 2026-12-12 | 统筹 | claude | Codex 运行方式 | 产品负责人授权统筹者用脚本运行 Codex；新增 `scripts/codex-run.sh`，T017 改由脚本后台运行 |

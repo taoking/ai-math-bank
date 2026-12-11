@@ -19,7 +19,7 @@
 
 ## 下一步
 0. 本会话（2026-12-12 起）合并计数从 0 开始，每合完 4 个再提示 `/clear`。
-1. **S2 进行中**：任务和 S2 通用约定见任务看板"S2 题目与编辑器"。T017（Codex，worktree `../ai-math-bank-worktrees/feat-T017-s2-question-core`）等产品负责人说"T017 完成"后检查、以 Codex 作者提交、派评审；T018（Claude frontend-dev，worktree）。两者都合并后派 T019（执行者待定），再 T020。合并时注意 `src/renderer/index.html` CSP 和 `package.json`/`package-lock.json` 可能冲突。
+1. **S2 进行中**：任务和 S2 通用约定见任务看板"S2 题目与编辑器"。T017（Codex，worktree `../ai-math-bank-worktrees/feat-T017-s2-question-core`）由统筹者用 `scripts/codex-run.sh` 后台运行，结束后检查、以 Codex 作者提交、派评审；T018（Claude frontend-dev，worktree）。两者都合并后派 T019（执行者待定），再 T020。合并时注意 `src/renderer/index.html` CSP 和 `package.json`/`package-lock.json` 可能冲突。
 2. S1 遗留（不阻塞，择机处理）：
    - T013：Windows 上 `.exe`→`.com` 只应对 LibreOffice 生效；旧的非本机 http 接入点读出时会静默重置为默认值；`concurrency` 只存不用、S3 接任务队列时处理重试叠加（见 README）；PP-StructureV3 检测与真实钥匙串路径待真机验证；Electron 45 已弃用 safeStorage 同步接口，升级 Electron 大版本前把 `SecretCipher` 改异步（旧密文可直接用新接口解密），届时登记任务。
    - T015：原型 `.flow-table .flow-actions` 未移植（暂无页面用）。
@@ -30,9 +30,9 @@
 6. 产品负责人待办（G2）：S3 前提供新样本、开通腾讯云 TokenHub 按量 API；S6 前准备 Windows 独显机器。
 7. `experiments/s0/.venv` 已删，要跑实验时按 `experiments/s0/README.md` 重建。
 
-## Codex 使用方式（2026-12-11 起）
-- 统筹者不通过任何脚本或命令调用 Codex。只写 prompt（`.codex-runs/T<编号>-brief.md`，同时贴在对话里），用 `scripts/codex-prep.sh` 建 worktree（只执行 git 操作）。产品负责人在 Codex CLI 里执行，完成后通知；统筹者检查改动，以 `Codex <codex@users.noreply.local>` 为作者提交。
-- 返工：统筹者写 `.codex-runs/T<编号>-fix<N>.md` 并贴出来。
+## Codex 使用方式（2026-12-12 起）
+- 统筹者写 prompt（`.codex-runs/T<编号>-brief.md`），用 `scripts/codex-run.sh <T编号> <分支> <brief> [后缀]` 后台运行（GPT-6.2-Sol、xhigh、全权限）。结束后检查改动，以 `Codex <codex@users.noreply.local>` 为作者提交。
+- 返工：写 `.codex-runs/T<编号>-fix<N>.md`，后缀传 `fix<N>`。长时间无进展（events.jsonl 不再增长）时告诉产品负责人。
 
 ## 已定事项（G1 时）
 - 导出时公式转不成 Word 公式：允许导出，以 LaTeX 原文保留并标记。

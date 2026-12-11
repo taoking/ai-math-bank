@@ -94,3 +94,15 @@
 | 2026-12-11 | 统筹 | claude | T011 验收合并 | worktree 与合并后 main 都跑 check + smoke 通过（59 测试），解 README 冲突，squash 合入 |
 | 2026-12-11 | app-dev | claude | T012 S1 持久化任务队列 | 派出 |
 | 2026-12-11 | app-dev | claude | T013 S1 设置后端 | 派出 |
+| 2026-12-11 | app-dev | claude | T012 S1 持久化任务队列 | 完成 9b94593（87 测试，无新依赖） |
+| 2026-12-11 | reviewer | claude | T012 评审 | 派出 |
+| 2026-12-11 | app-dev | claude | T013 S1 设置后端 | 完成 7cc5314（129 测试，safeStorage 加密存 userData/secrets，无新依赖） |
+| 2026-12-11 | reviewer | claude | T012 评审 | CHANGES_REQUESTED（必须 1：pump 两次取 now 丢唤醒；建议 4） |
+| 2026-12-11 | app-dev | claude | T012 第 2 轮修改 | 发回原 app-dev，采纳：丢唤醒修复、显式依赖注入、取消超时只告警、放大测试等待 |
+| 2026-12-11 | reviewer | claude | T013 评审 | 派出 |
+| 2026-12-11 | app-dev | claude | T012 第 2 轮修改 | 完成 31dff14（100 测试，16 次并行重复全过；context.ts 加 tasks 字段） |
+| 2026-12-11 | reviewer | claude | T013 评审 | CHANGES_REQUESTED（必须 1：截断后脱敏会漏半截 Key；建议若干） |
+| 2026-12-11 | app-dev | claude | T013 第 2 轮修改 | 发回原 app-dev，采纳：先脱敏后截断、net.fetch、视觉 Key 不静默回退、非本机禁 http、Windows soffice 版本兜底 |
+| 2026-12-11 | reviewer | claude | T012 第 2 轮评审 | 派出 |
+| 2026-12-11 | reviewer | claude | T012 第 2 轮评审 | PASS（必须 0；提示与 T013 的 ctx/README 冲突） |
+| 2026-12-11 | 统筹 | claude | T012 验收合并 | 合并后 main 跑 check（100 测试）+ smoke 通过，squash 合入 |

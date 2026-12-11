@@ -16,7 +16,7 @@ Electron + TypeScript（strict）+ React，构建用 electron-vite，测试用 V
 | `npm run lint` | ESLint，警告也算失败 |
 | `npm test` | Vitest 单元测试（`tests/`） |
 | `npm run check` | **合并前必须通过** = typecheck + lint + test + build |
-| `npm run smoke` | 构建后启动应用，等界面显示 `app:getInfo` 结果，打印到终端并截图到 `out/smoke/app-info.png` 后退出（需要图形界面，不在 check 里） |
+| `npm run smoke` | 构建后启动应用，打开设置页（`#/settings`），等"关于"区显示 `app:getInfo` 结果，打印到终端并截图到 `out/smoke/app-info.png` 后退出（需要图形界面，不在 check 里） |
 
 ## 环境变量
 
@@ -53,10 +53,24 @@ src/
     handlers/          每个域一个文件 + context.ts（共享服务）+ index.ts（只做组合）
     window/navigation.ts  禁止页面跳转和新窗口；外链白名单（目前为空，全部拒绝）
   preload/           contextBridge 暴露 window.mathBank（只放行契约里的命令）
-  renderer/          界面（React）
+  renderer/src/      界面（React）
+    App.tsx            路由（HashRouter，见下）
+    nav.ts             侧栏 7 项：路径、标题、图标
+    theme.ts           浅/深色读写（暂存 localStorage，T013 后改存设置）
+    components/        AppShell（侧栏 + 顶栏 + 页面）、Sidebar、Topbar、Icon、ThemeProvider
+    pages/             各页面；未实现的页面用 PlaceholderPage
+    styles/            tokens.css（颜色等变量，唯一可写颜色值的地方）、base.css、shell.css
 tests/               Vitest 测试；helpers/ipc.ts 有假 ipcMain 和 stubHandlers
 scripts/smoke.cjs    构建后启动验证
+docs/screenshots/    界面截图
 ```
+
+## 界面约定
+
+- 视觉规范从原型 `design/prototype/assets/tokens.css`、`base.css` 移植，类名沿用原型，后续页面可直接照原型写结构。
+- 页面和组件里不写颜色值，只用 `var(--c-*)`；`tests/renderer-shell.test.ts` 会扫描 `src/renderer/src`，在 `tokens.css` 之外发现颜色字面量即失败。
+- 路由只用 hash（`#/bank`、`#/settings` …）。主进程来源校验只认 `index.html`，BrowserRouter 打包后 IPC 会全部被拒。
+- 主题：`<html data-theme="light|dark">`，启动时在首次渲染前设置，避免闪烁。
 
 ## 新增一个 IPC 命令
 

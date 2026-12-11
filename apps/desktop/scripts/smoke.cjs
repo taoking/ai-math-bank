@@ -4,8 +4,9 @@
  * Usage: npm run smoke            (builds first)
  *        electron scripts/smoke.cjs
  *
- * Loads the built main process (out/main/index.js) unchanged, waits for the
- * renderer to show the `app:getInfo` result, prints it as JSON, saves a
+ * Loads the built main process (out/main/index.js) unchanged, opens the
+ * settings page (#/settings), waits for it to show the `app:getInfo` result
+ * (the "关于" panel), prints it as JSON, saves a
  * screenshot to $SMOKE_OUT_DIR (default: out/smoke/) and exits.
  * Exit code 0 = page rendered app info; 1 = timeout or error.
  */
@@ -35,7 +36,11 @@ app.on('browser-window-created', (_event, win) => {
   })
   win.webContents.once('did-finish-load', async () => {
     try {
+      // The app:getInfo result is shown on the settings page (hash route). Keep
+      // re-setting the hash until it sticks: the router may still redirect the
+      // empty start route to #/bank after did-finish-load.
       const read = `(() => {
+        if (location.hash !== '#/settings') { location.hash = '#/settings'; return null; }
         const dl = document.querySelector('[data-testid="app-info"]');
         if (!dl) return null;
         const pick = (f) => dl.querySelector('[data-field="' + f + '"]')?.textContent ?? null;

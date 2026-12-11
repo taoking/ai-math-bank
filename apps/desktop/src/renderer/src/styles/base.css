@@ -1,0 +1,114 @@
+/*
+ * Shared base styles, ported from design/prototype/assets/base.css (T014).
+ * Colors only via tokens.css. Class names follow the prototype so later pages
+ * can port their markup directly.
+ * Sections: reset, controls, states, "later" placeholder, panels + property list.
+ * Shell layout (sidebar, topbar) lives in shell.css.
+ * Not ported yet (add with the task that needs them): chips/tags, question sheet,
+ * popover, basket drawer, modal/toast, filters, chapter tree, question card,
+ * editor, formula popover.
+ */
+
+/* ---------- Reset ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; }
+body {
+  font-family: var(--f-ui);
+  font-size: var(--fs-md);
+  line-height: var(--lh-ui);
+  color: var(--c-ink);
+  background: var(--c-desk);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+a { color: var(--c-primary); text-decoration: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--c-primary-line); outline-offset: 2px; }
+.icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Controls ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 32px; padding: 0 var(--s-3);
+  border-radius: var(--r-sm); border: 1px solid var(--c-rule);
+  background: var(--c-paper); color: var(--c-ink);
+  font-size: var(--fs-sm); cursor: pointer; white-space: nowrap;
+}
+.btn:hover { border-color: var(--c-ink-3); }
+.btn:disabled, .btn.is-disabled { color: var(--c-ink-4); border-color: var(--c-rule-soft); cursor: not-allowed; pointer-events: none; }
+.btn .icon { width: 16px; height: 16px; }
+.btn-primary { background: var(--c-primary); border-color: var(--c-primary); color: var(--c-primary-fg); }
+.btn-primary:hover { background: var(--c-primary-hover); border-color: var(--c-primary-hover); }
+.btn-primary.is-disabled { background: var(--c-paper-sunk); }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--c-ink-2); }
+.btn-ghost:hover { background: var(--c-paper-sunk); border-color: transparent; color: var(--c-ink); }
+.btn-danger { background: var(--c-danger); border-color: var(--c-danger); color: var(--c-paper); }
+.btn-danger-text { color: var(--c-danger); }
+.btn-pen { border-color: var(--c-pen); color: var(--c-pen); background: var(--c-paper); }
+.btn-pen:hover { background: var(--c-pen-tint); border-color: var(--c-pen); }
+.btn-pen.is-on { background: var(--c-pen-tint); }
+
+.icon-btn {
+  display: inline-grid; place-items: center; width: 32px; height: 32px;
+  border: 0; border-radius: var(--r-sm); background: transparent; color: var(--c-ink-3); cursor: pointer;
+}
+.icon-btn:hover { background: var(--c-paper-sunk); color: var(--c-ink); }
+.icon-btn:disabled { color: var(--c-ink-4); background: none; cursor: default; }
+.icon-btn.sm { width: 26px; height: 26px; }
+.icon-btn.sm .icon { width: 15px; height: 15px; }
+
+.input, .select {
+  height: 34px; padding: 0 var(--s-3);
+  border: 1px solid var(--c-rule); border-radius: var(--r-sm);
+  background: var(--c-paper); color: var(--c-ink);
+}
+.input::placeholder { color: var(--c-ink-3); }
+.input:focus, .select:focus { outline: none; border-color: var(--c-primary-line); box-shadow: 0 0 0 3px var(--c-primary-tint); }
+.select.sm { height: 28px; font-size: var(--fs-sm); padding: 0 var(--s-2); }
+
+.check { width: 16px; height: 16px; accent-color: var(--c-primary); cursor: pointer; margin: 0; }
+
+.segmented { display: inline-flex; border: 1px solid var(--c-rule); border-radius: var(--r-sm); padding: 2px; background: var(--c-paper-sunk); }
+.segmented button { border: 0; background: none; height: 24px; padding: 0 var(--s-2); font-size: var(--fs-xs); color: var(--c-ink-2); border-radius: var(--r-xs); cursor: pointer; }
+.segmented button[aria-pressed="true"] { background: var(--c-paper); color: var(--c-ink); box-shadow: 0 0 0 1px var(--c-rule); }
+
+/* ---------- States ---------- */
+.state { margin: var(--s-10) auto; max-width: 440px; text-align: center; }
+.state-mark { width: 64px; height: 64px; margin: 0 auto var(--s-4); color: var(--c-ink-4); }
+.state-mark .icon { width: 100%; height: 100%; stroke-width: 1; }
+.empty-title { font-size: var(--fs-lg); font-weight: var(--fw-bold); color: var(--c-ink); margin-bottom: var(--s-2); }
+.empty-text { color: var(--c-ink-2); font-size: var(--fs-sm); }
+.state-actions { display: flex; justify-content: center; gap: var(--s-2); margin-top: var(--s-5); }
+.skeleton { background: linear-gradient(90deg, var(--c-skeleton) 0%, var(--c-skeleton-hi) 50%, var(--c-skeleton) 100%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: var(--r-xs); }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- "Later version" placeholder ---------- */
+.later { border: 1px dashed var(--c-rule); border-radius: var(--r-md); padding: var(--s-4) var(--s-5); background: var(--c-paper-sunk); color: var(--c-ink-3); }
+.later-title { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--c-ink-3); }
+.later-title .pill { font-size: 11px; font-weight: var(--fw-regular); padding: 1px 6px; border-radius: 9px; border: 1px solid var(--c-ink-4); }
+.later p { font-size: var(--fs-sm); margin-top: 4px; }
+.state .later { margin-top: var(--s-5); text-align: left; }
+
+/* ---------- Workflow panels (settings-style pages) ---------- */
+.flow-page { display: block; overflow: auto; padding: var(--s-5) var(--s-6) var(--s-10); }
+.flow-stack { display: grid; align-content: start; gap: var(--s-4); min-width: 0; }
+.flow-panel { min-width: 0; background: var(--c-paper); border: 1px solid var(--c-rule); border-radius: var(--r-md); }
+.flow-pad { padding: var(--s-4); }
+.flow-head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+  padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--c-rule-soft);
+}
+.flow-head h2 { font-size: var(--fs-lg); font-weight: var(--fw-bold); }
+.flow-muted { color: var(--c-ink-3); font-size: var(--fs-sm); }
+
+/* ---------- Property list ---------- */
+.props { display: grid; grid-template-columns: 68px minmax(0, 1fr); column-gap: var(--s-3); row-gap: 10px; margin: 0; font-size: var(--fs-sm); align-items: start; }
+.props dt { color: var(--c-ink-3); line-height: 24px; }
+.props dd { margin: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-height: 24px; color: var(--c-ink); overflow-wrap: anywhere; }
+.props .muted { color: var(--c-ink-3); }

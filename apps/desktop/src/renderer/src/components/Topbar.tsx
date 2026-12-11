@@ -1,0 +1,33 @@
+import { Icon } from './Icon'
+
+export interface TopbarProps {
+  title: string
+  /** Number of questions in the basket. The basket itself arrives in S4/S5. */
+  basketCount?: number
+  /** Opens the basket drawer. Not wired yet (S4/S5). */
+  onOpenBasket?: () => void
+  /** Page-specific controls in the middle of the bar (e.g. search). */
+  children?: React.ReactNode
+}
+
+export function Topbar({ title, basketCount = 0, onOpenBasket, children }: TopbarProps): React.JSX.Element {
+  return (
+    <header className="topbar">
+      <h1 className="page-title">{title}</h1>
+      <div className="topbar-slot">{children}</div>
+      <button
+        type="button"
+        className="basket-btn"
+        aria-haspopup={onOpenBasket ? 'dialog' : undefined}
+        onClick={onOpenBasket}
+        title={onOpenBasket ? undefined : '选题篮在后续版本开放'}
+      >
+        <Icon name="basket" />
+        <span>选题篮</span>
+        <span className={basketCount === 0 ? 'basket-count is-zero' : 'basket-count'} aria-live="polite">
+          {basketCount}
+        </span>
+      </button>
+    </header>
+  )
+}

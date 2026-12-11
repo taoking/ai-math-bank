@@ -1,0 +1,15 @@
+/* Hidden developer pages (#/dev/...). */
+.dev-page { height: 100%; display: flex; flex-direction: column; background: var(--c-desk); }
+.dev-head { flex: none; display: flex; align-items: center; gap: var(--s-3); height: var(--topbar-h); padding: 0 var(--s-6); border-bottom: 1px solid var(--c-rule); background: var(--c-paper); }
+.dev-head .page-title { font-size: var(--fs-xl); font-weight: var(--fw-bold); }
+.dev-spacer { flex: 1; }
+.dev-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); gap: var(--s-4); padding: var(--s-4) var(--s-6); }
+.dev-card { min-width: 0; background: var(--c-paper); border: 1px solid var(--c-rule); border-radius: var(--r-md); overflow: hidden; }
+.dev-editor { display: flex; flex-direction: column; min-height: 0; }
+.dev-editor > .qed { flex: 1; }
+.dev-side { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--s-4); }
+.dev-side > .dev-card { flex: none; }
+.dev-side .flow-head h2 { font-size: var(--fs-md); }
+.dev-view { padding: var(--s-4) var(--s-5); }
+.dev-json { margin: 0; padding: var(--s-3) var(--s-4); max-height: 420px; overflow: auto; font: 12px/1.5 ui-monospace, Menlo, monospace; color: var(--c-ink-2); background: var(--c-paper-sunk); }
+.dev-loading { margin: var(--s-10) auto; color: var(--c-ink-3); }

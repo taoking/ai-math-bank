@@ -11,6 +11,10 @@ export default defineConfig({
   preload: {},
   renderer: {
     root: resolve(__dirname, 'src/renderer'),
-    plugins: [react()]
+    plugins: [react()],
+    build: {
+      // Keep fonts (KaTeX) as files: inlined data: URLs would need font-src data: in the CSP.
+      assetsInlineLimit: (file) => (/\.(woff2?|ttf)$/.test(file) ? false : undefined)
+    }
   }
 })

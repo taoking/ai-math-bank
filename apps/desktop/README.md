@@ -17,6 +17,7 @@ Electron + TypeScript（strict）+ React，构建用 electron-vite，测试用 V
 | `npm test` | Vitest 单元测试（`tests/`） |
 | `npm run check` | **合并前必须通过** = typecheck + lint + test + build |
 | `npm run smoke` | 构建后启动应用，打开设置页（`#/settings`），等"关于"区显示 `app:getInfo` 结果，打印到终端并截图到 `out/smoke/app-info.png`；再检查 `tasks:list`、schema 版本，启动第二个实例确认它直接退出且已有窗口被恢复，最后正常退出（需要图形界面，不在 check 里）。smoke 用自己的 userData（`out/smoke/userData/`，每次启动前清空），不碰 `data-dev/`，`npm run dev` 开着也能跑 |
+| `npm run smoke:editor` | 构建后启动应用，打开编辑器演示页（`#/dev/editor`），逐项操作表格、选项组、填空横线、小问、撤销、粘贴截图、缩放、裁剪、公式浮层（MathLive）并核对内容 JSON，打印 MathLive 对 §8.4 符号的写法，截图到 `out/smoke/editor-light.png`、`editor-dark.png`；界面有任何 console error（含 CSP 拦截）即失败。用 `out/smoke/userData-editor/` |
 
 ## 环境变量
 
@@ -207,11 +208,90 @@ src/
     components/        AppShell（侧栏 + 顶栏 + 页面）、Sidebar、Topbar、Icon、ThemeProvider
     pages/             各页面；未实现的页面用 PlaceholderPage
     pages/settings/    设置页（P10）：SettingsPage（分区列表 SECTIONS + 右侧目录）、LlmSection、KeyField、ToolsSection、sections（PDF 引擎/数据/外观/关于）、form.ts（纯逻辑，tests/settings-page.test.ts）
+    pages/dev/         隐藏的开发页：EditorDemoPage（#/dev/editor，题目编辑器演示）
+    question/         题目编辑器与只读渲染（见"题目编辑器"）
     styles/            tokens.css（颜色等变量，唯一可写颜色值的地方）、base.css、shell.css
-tests/               Vitest 测试；helpers/ipc.ts 有假 ipcMain 和 stubHandlers
+tests/               Vitest 测试；helpers/ipc.ts 有假 ipcMain 和 stubHandlers；renderer/ 是界面测试（tsconfig.web 检查，需要 DOM 的文件用 jsdom）
 scripts/smoke.cjs    构建后启动验证
+scripts/editor-demo.cjs  编辑器演示页操作检查与截图（npm run smoke:editor）
 docs/screenshots/    界面截图
 ```
+
+## 题目编辑器
+
+代码在 `src/renderer/src/question/`，从 `question/index.ts` 导入。内容格式见任务看板"题目内容格式 v1"（类型暂在 `question/content.ts`，T019 换成 `src/shared/question/` 的）。
+
+### 组件
+
+| 组件 | 用途 | 主要参数 |
+|---|---|---|
+| `QuestionEditor` | 题目富文本编辑（P3）。Tiptap（ProseMirror） | `value`、`onChange`（都是 `{ schema: 1, doc }`）、`assets: AssetPort`、`label`（编辑区无障碍名称，如"题干"）、`compact`、`autoFocus` |
+| `QuestionView` | 只读渲染（详情页，以后列表、审核台）。不建编辑器实例，直接按 JSON 渲染，KaTeX 结果有缓存 | `value`、`assets?: { url }`（不给则图片显示"图片缺失"） |
+
+- `onChange` 每次改动都调用，传新对象。`value` 换成另一个对象（如恢复历史版本）时编辑器整体重载内容，光标回到开头；把 `onChange` 收到的对象原样传回 `value` 不会重载。
+- 编辑器布局：工具栏（撤销/重做、加粗/斜体/下划线/上标/下标、行内公式、独立公式、图片菜单、表格、选项组、填空横线、小问）+ 上下文栏（按当前选中显示：图片的替换/裁剪/宽度/原始大小/删除，公式的编辑/删除，横线长短，表格增删行列，选项增删，小问增删）+ 编辑区。父容器给定高度时编辑区内部滚动，工具栏不动。
+- 快捷键：⌘Z / ⇧⌘Z（Ctrl 同），⌘B / ⌘I / ⌘U，⌘. 上标、⌘, 下标；选中公式按回车打开公式浮层。Markdown 式输入规则全部关闭（避免 `_x_` 变斜体）。
+- 公式浮层（`FormulaPopover`）：可视化（MathLive，首次打开时按需加载，单独打包成 `mathlive` 分块）/ LaTeX 源码两种方式，LaTeX 源码模式下 KaTeX 实时预览，确定前用 KaTeX 校验，渲染不了的不让保存。MathLive 的菜单、虚拟键盘、声音都关掉，用浮层里自己的按键（与原型一致）。MathLive 启动失败时退回 LaTeX 源码模式。
+- 选项组 4/2/1 列：`choiceLayout.ts` 把各选项复制到屏幕外量自然宽度（不动编辑器 DOM），按 §6.5 规则在外层写 `data-cols`；窗口或面板宽度变化、内容变化、字体加载后重算。字母 A/B/C 和小问编号 (1)(2) 用 CSS 计数器生成，不在内容里。
+- 样式在 `question/question.css`（类名沿用原型 `.q-*`、`.qed-*`、`.fx-*`），颜色全部来自 tokens。KaTeX 样式和字体从 `katex` 包打包进来（字体保持独立文件，不内联成 data: URL，所以 CSP 不用加 `font-src data:`）；MathLive 用同一套 KaTeX 字体，不另外加载。
+
+### AssetPort
+
+组件不直接调 IPC，图片都经由传入的接口（`question/assets.ts`）：
+
+```ts
+interface AssetPort {
+  pickFile(): Promise<string | null>                                              // 选文件并导入，返回 assetId；取消返回 null
+  importBytes(bytes: Uint8Array, mime: string, derivedFrom?: string): Promise<string> // 粘贴、拖入、裁剪结果；裁剪时 derivedFrom = 原图 assetId
+  url(assetId: string): string                                                    // 同步返回 <img> 可用的地址
+}
+```
+
+- assetId = 字节的 sha256（64 位小写十六进制）。接受 png/jpeg/gif/webp/bmp，其他格式的粘贴和拖入会提示不支持。
+- `createMemoryAssetPort()`（`question/memoryAssets.ts`）：内存实现，data URL，相同字节只存一份，记录 `derivedFrom`；演示页和测试用。
+- T019 的真实实现：`pickFile` → `assets:importFile`，`importBytes` → `assets:importBytes`，`url` → `mathbank-asset://<assetId>`。**裁剪**是在画布上把 `url()` 的图画出来再导出 PNG：自定义协议的图片要能被画布读取（协议注册时开 `corsEnabled`，响应带 `Access-Control-Allow-Origin`；代码里已设 `img.crossOrigin = 'anonymous'`），否则画布被污染、裁剪失败（界面会提示错误）。
+
+### 节点清单（与格式 v1 一致）
+
+| 节点 / mark | 编辑器里 | 只读渲染 |
+|---|---|---|
+| `paragraph`、`text`、`hardBreak`（⇧回车） | 直接输入 | `<p>`、`<br>` |
+| mark `bold` `italic` `underline` `superscript` `subscript` | 工具栏按钮、快捷键 | `<b>` `<i>` `<u>` `<sup>` `<sub>`。JSON 里 marks 的顺序固定为这个顺序 |
+| `mathInline`、`mathBlock`（attrs `latex`） | 点击打开公式浮层；KaTeX 渲染失败标黄并显示源码 | KaTeX；失败同样标黄 |
+| `blank`（attrs `length` 2～20，默认 6，单位 em） | 工具栏插入，选中后在上下文栏调长短 | 下划线空 |
+| `image`（attrs `assetId`、`width` 像素或 null） | 插入/替换（选文件）、粘贴截图或拖入、右下角拖动缩放、裁剪（生成新资源）、宽度输入、原始大小 | `<img>`，宽度按 `width`，最大不超过容器 |
+| `table` > `tableRow` > `tableCell`（cell 只放段落；`colspan`/`rowspan` 恒为 1，`colwidth` 为 null） | 插入 2×3，上下文栏增删行列、删除表格；不合并单元格 | 细线表格 |
+| `choices` > `choice`（2～8 个；choice 里可放段落、图片、独立公式） | 插入 A～D 四项，上下文栏在当前项后加一项、删当前项、移除整组 | 自动 4/2/1 列 |
+| `subQuestions` > `subQuestion`（不嵌套，不含未识别块） | 光标在小问里时在其后加，否则加到最后一组末尾，没有就在文末新建；删到最后一问时整组删除 | (1)(2)… |
+| `unrecognized`（attrs `assetId` 或 null、`note`） | 显示（黄色虚线框 + 原图 + 说明），可选中删除，不能编辑 | 同左 |
+
+### 格式保护
+
+- 只有 `text` 能带 mark：整行加粗、粘贴 `<b>` 包着公式的 HTML 时，ProseMirror 会给公式、横线、换行也加上 mark（schema 拦不住），`TextOnlyMarks` 插件在每次改动后把它们去掉。
+- 粘贴：剪贴板里有文字（`text/plain`，或 `text/html` 里除 `<img>` 外还有内容）时按文字粘贴，Word、Excel 复制时附带的图片不会变成截图；只有纯图片时才导入为图片（`clipboard.ts`）。从 HTML 解析的 `image` / `unrecognized` 的 `assetId` 必须是 64 位小写十六进制，否则丢掉该节点；`width` 限制在 24～2000。
+- 加载检查：`value` 不合格式（版本不是 1、未知节点/mark/属性/字段、非 text 节点带 mark、违反内容规则）时，编辑器不加载它（Tiptap 默认会当成空文档加载），显示错误说明，不调用 `onChange`，并通过 `onContentError(problem)` 通知页面（T019 据此停掉自动保存）。`contentProblem(schema, value)` 在 `schema.ts`。
+- 公式浮层里没改动就点"确定"，保存原来的 LaTeX，不用 MathLive 重新输出的写法。
+
+### MathLive 与 §8.4 写法不一致（S3 规范化时处理）
+
+`npm run smoke:editor` 在构建版里实测（MathLive 0.111.4）。"输入"指在可视化编辑框里打出的字符；直接写 LaTeX 源码时原样保存，不经过 MathLive。
+
+| 输入 | MathLive 输出 | §8.4 写法 | 说明 |
+|---|---|---|---|
+| ° | `\degree` | `^{\circ}` | KaTeX 能显示，但写法不同 |
+| ⊥ | `\bot` | `\perp` | 符号相同，命令不同 |
+| ∥ | `\Vert` | `\parallel` | `\Vert` 是双竖线 ‖，导出 Word 时字符也不对 |
+| ≌ | `≌`（Unicode 原样） | `\cong` | |
+| ≅ | `\cong` | `\cong` | 一致 |
+| ∠ / △ / ∽ | `\angle` / `\triangle` / `\backsim` | 同左 | 一致 |
+| `\dfrac{1}{2}`（打开已有公式后再编辑） | `\dfrac12` | `\dfrac{1}{2}` | 单字符参数的花括号被去掉；`\frac12` 同样保持无括号。未改动直接确定时保存原文，不受影响 |
+| `\overset{\frown}{AB}`、`\left\|a\right\|`、`30^{\circ}` | 原样 | 同左 | 一致 |
+
+### 开发演示页与检查
+
+- `#/dev/editor`（不在侧栏）：左边编辑器，右边同一内容的只读渲染和 JSON；预置一道用到全部节点的题（`question/sample.ts`，配图是运行时画的数轴 PNG），可切浅/深色、恢复示例题。资源只在内存里，不保存。
+- 测试（`tests/renderer/`）：每种节点和 mark 的 JSON 往返（纯 schema 与带节点视图的编辑器各一遍，加 HTML 往返）、内容规则（选项数、小问不嵌套、单元格只放段落、未知节点/mark 拒绝）、编辑操作（插入位置、选项增删上限、小问增删、横线长度、撤销）、4/2/1 列规则、内存资源端口、只读渲染输出。
+- `npm run smoke:editor`：在构建版里实际操作一遍并截图（见"命令"）。截图见 `docs/screenshots/editor-light.jpg`（公式浮层打开）、`editor-dark.jpg`（选中配图）。
 
 ## 界面约定
 

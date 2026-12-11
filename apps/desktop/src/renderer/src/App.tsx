@@ -2,6 +2,7 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router'
 import { AppShell } from './components/AppShell'
 import { ThemeProvider } from './components/ThemeProvider'
 import { DEFAULT_PATH, NAV_ITEMS } from './nav'
+import { EditorDemoPage } from './pages/dev/EditorDemoPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import { SettingsPage } from './pages/settings/SettingsPage'
 
@@ -14,6 +15,8 @@ export function App(): React.JSX.Element {
     <ThemeProvider>
       <HashRouter>
         <Routes>
+          {/* Hidden developer page, not in the sidebar. */}
+          <Route path="/dev/editor" element={<EditorDemoPage />} />
           <Route element={<AppShell />}>
             <Route index element={<Navigate to={DEFAULT_PATH} replace />} />
             {NAV_ITEMS.map((item) => (

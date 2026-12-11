@@ -47,4 +47,8 @@
 - 单次请求内容不超过 5 MB：样本文件、图片不要整读进上下文，用脚本抽取或先压缩。
 
 ## 技术栈与命令
-（S1 骨架完成后补充。）当前只有 `design/prototype/` 静态原型：直接用浏览器打开 `design/prototype/index.html`。
+- 桌面应用在 `apps/desktop/`：Electron + TypeScript strict + React，electron-vite 构建，Vitest 测试，npm。详见 `apps/desktop/README.md`。
+- 合并前检查：`cd apps/desktop && npm run check`（typecheck + lint + test + build）。窗口验证：`npm run smoke`（启动构建版并截图到 `out/smoke/`，截图读前先压缩）。
+- IPC 按域分文件：`src/shared/ipc/<domain>.ts` + `src/main/handlers/<domain>.ts`，每次调用走 来源校验 → `parseArgs` → `handle`。
+- 数据目录：`userData/data/`（开发模式 `data-dev/`），`MATHBANK_DATA_DIR` 覆盖。
+- 原型：浏览器打开 `design/prototype/index.html`。

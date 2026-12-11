@@ -75,3 +75,8 @@
 | 2026-12-11 | reviewer | claude | T010 评审 | 派出 |
 | 2026-12-11 | reviewer | claude | T010 评审 | PASS（必须 0，建议若干） |
 | 2026-12-11 | app-dev | claude | T010 第 2 轮：采纳数据目录 data/、IPC 按域拆分、测试辅助函数、开发模式独立目录、will-navigate、ESLint 限制 | 发回原 app-dev |
+| 2026-12-11 | reviewer | claude | T010 第 2 轮评审 | 派出 |
+| 2026-12-11 | reviewer | claude | T010 第 2 轮评审 | PASS（必须 0） |
+| 2026-12-11 | 统筹 | claude | T010 验收合并 | check + smoke 亲测通过，squash 合入 main |
+| 2026-12-11 | app-dev | claude | T011 S1 数据目录与数据库迁移 | 派出 |
+| 2026-12-11 | frontend-dev | claude | T014 S1 界面外壳 | 派出 |

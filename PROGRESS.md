@@ -4,26 +4,28 @@
 
 ## 当前状态
 - 阶段：**S0 技术实验**。G1 原型已通过（2026-12-10）。
-- S0a 两项已合并（2026-12-11）：
+- S0a 已全部合并（2026-12-11）：
   - T005 导出链路：常见公式 48/48 转 Word 原生公式，WPS 检查正常；建议 Pandoc + 参考模板。已知问题（≌/⊥/° 符号、选项对齐）见 `docs/03-实验/S0a-导出链路.md`。
-  - T004 Word 路线：七年级样本 715/715 MathType 保留并转 LaTeX（评审独立核实 714/715 字形一致，唯一例外是预览配错）；清洗 WMF 后预览 715/715 可读、对照 PDF 公式完整。100% 只适用于该样本与当前白名单。见 `docs/03-实验/S0a-Word路线.md`。
-- 产品负责人已补八、九年级样本（`samples/8…`、`samples/9…`，不入库、只在本地），含 ≌ ⊥ ° ∠ △ ∥。
+  - T004 Word 路线：七年级 715/715 MathType 保留并转 LaTeX，预览 715/715 可读。见 `docs/03-实验/S0a-Word路线.md`。
+  - T007 八、九年级：八年级 1058/1058，九年级 959/961（2 个老版本 MTEF 3），七年级不退化；几何符号已支持。八、九年级样本及其公式清单只留本地，不入库（`.gitignore` 已设）。
+- T006（S0b 大模型切题）已细化，等派给 Codex：用腾讯云 Token Plan（Key 在主目录 `ai云端.md`，已忽略不入库；产品负责人知悉条款禁止脚本调用，自担风险，后续换正式 API）；对比 deepseek-v4.1-flash-1017、hy4、glm-5.4；PDF 路线先用多模态模型直读页面图。
+- 版面引擎 MinerU / PP-StructureV3 改为以后本地运行（T008，后期）。
 
 ## 阶段进度
 | 阶段 | 内容 | 状态 |
 |---|---|---|
 | G0 | 总体设计 | ✅ 2026-12-10 |
 | G1 | 前端页面设计（原型） | ✅ 2026-12-10 |
-| S0 | 技术实验 | 🔄 T004、T005 ✅；T007 待派；T006（S0b）等 Key |
+| S0 | 技术实验 | 🔄 T004、T005、T007 ✅；T006 待执行；T008 后期 |
 | S1～S7 | 见总体设计 §13 | 待开始 |
 
 ## 下一步
-1. 派 T007（Codex）：`CODEX_NETWORK=1 scripts/codex-dev.sh T007 feat/T007-s0-geometry-samples .codex-runs/T007-brief.md`（说明已写好）。
-2. T006 等产品负责人准备 API Key 后细化。S0 全部完成后 architect 汇总一页报告，交 G2。
+1. T006：worktree 已建（`../ai-math-bank-worktrees/feat-T006-s0-llm-slicing`），prompt 在 `.codex-runs/T006-brief.md`。等产品负责人在 Codex CLI 里执行（要开网络权限），完成后说"T006 完成"，统筹者提交并派评审。
+2. S0 完成后 architect 汇总一页报告，交 G2（T008 不阻塞 G2）。
 
-## Codex 使用经验
-- 网络不稳时 Codex 会很慢（"failed to refresh available models" 反复超时）。卡住时可停掉 `codex exec` 进程，在 worktree 里用 `codex exec resume <thread_id> -c sandbox_mode='"workspace-write"' -c sandbox_workspace_write.network_access=true --json -o <last-msg> "<续做说明>"` 续跑（thread_id 在 events.jsonl 第一行），之后由统筹者手动提交（作者 `Codex <codex@users.noreply.local>`）。
-- 评审员为重跑会把 Codex 产物挪到会话暂存区，worktree 里是复跑产物，合并不受影响。
+## Codex 使用方式（2026-12-11 起）
+- 统筹者不通过任何脚本或命令调用 Codex。只写 prompt（`.codex-runs/T<编号>-brief.md`，同时贴在对话里），用 `scripts/codex-prep.sh` 建 worktree（只执行 git 操作）。产品负责人在 Codex CLI 里执行，完成后通知；统筹者检查改动，以 `Codex <codex@users.noreply.local>` 为作者提交。
+- 返工：统筹者写 `.codex-runs/T<编号>-fix<N>.md` 并贴出来。
 
 ## 已定事项（G1 时）
 - 导出时公式转不成 Word 公式：允许导出，以 LaTeX 原文保留并标记。

@@ -37,3 +37,6 @@
 | 2026-12-11 | reviewer | claude | T004 第 2 轮评审 | PASS（必须 0，建议 3） |
 | 2026-12-11 | 统筹 | claude | T004 验收合并 | 核对 metrics、亲看对照 PDF 第 23 页公式已恢复；squash 合入 main（Codex 2 轮含 1 次 resume，评审 2 轮）；写好 T007 说明 |
 | 2026-12-11 | app-dev | codex | T007 八、九年级样本跑 Word 路线 | 派出（CODEX_NETWORK=1） |
+| 2026-12-11 | app-dev | codex | T007 Codex 自动运行 | 计划项全部完成后卡在最后总结（约 3 小时），统筹者停掉进程代为提交 feb3b07；此后 Codex 改为产品负责人在 CLI 手动执行 |
+| 2026-12-11 | reviewer | claude | T007 评审 | PASS（必须 0，建议 5，疑问 1：八、九年级公式清单是否公开） |
+| 2026-12-11 | 统筹 | claude | T007 验收合并 | 跑 test_word.py 通过；按产品负责人决定去掉八、九年级公式清单后 squash 合入 main |

@@ -14,5 +14,6 @@ samples/9*
 
 # local secrets (API keys)
 ai云端.md
-experiments/s0/results/formulas-8*
-experiments/s0/results/formulas-9*
+# grade 8-9 samples are local only (product owner 2026-12-11): no derived content either
+experiments/s0/results/*8期中药卷*
+experiments/s0/results/*9期中药卷*

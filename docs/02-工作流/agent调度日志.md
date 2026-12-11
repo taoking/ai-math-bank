@@ -57,3 +57,11 @@
 | 2026-12-11 | reviewer | claude | S0 汇总第 2 轮评审 | PASS（必须 0，建议 2：试通措辞、macOS 表述，不处理） |
 | 2026-12-11 | 统筹 | claude | S0 汇总验收合并、G2 关口 | squash 合入 main；G2 六项按推荐通过，新增 T009 |
 | 2026-12-11 | architect | claude | T009 G2 后修订总体设计 | 派出 |
+| 2026-12-11 | architect | claude | T009 G2 后修订总体设计 | 完成，提交 28b6674 |
+| 2026-12-11 | reviewer | claude | T009 评审 | 派出 |
+| 2026-12-11 | reviewer | claude | T009 评审 | PASS（必须 0，建议 5） |
+| 2026-12-11 | architect | claude | T009 第 2 轮：采纳建议 1～4 | 发回原 architect，建议 5 不处理 |
+| 2026-12-11 | reviewer | claude | T009 第 2 轮评审 | 派出 |
+| 2026-12-11 | reviewer | claude | T009 第 2 轮评审 | PASS（新增建议 1：§6.1 原生 .docx 也要清洗 WMF，记入 S3 注意事项） |
+| 2026-12-11 | 统筹 | claude | T009 验收合并 | squash 合入 main |
+| 2026-12-11 | app-dev | claude | T010 S1 工程骨架 | 派出 |

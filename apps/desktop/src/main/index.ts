@@ -1,5 +1,7 @@
 import path from 'node:path'
-import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, protocol, shell } from 'electron'
+import { ASSET_SCHEME, createAssetProtocolHandler } from './assets/protocol'
+import { AssetService } from './assets/service'
 import { resolveDataDir } from './dataDir'
 import { describeStartupError, openAppDatabase, type Database } from './db'
 import { createHandlers } from './handlers'
@@ -10,6 +12,11 @@ import { createNavigationGuard } from './window/navigation'
 
 const RENDERER_INDEX = path.join(__dirname, '../renderer/index.html')
 const DEV_URL = !app.isPackaged ? process.env['ELECTRON_RENDERER_URL'] : undefined
+
+// A standard scheme canonicalizes hosts to lowercase before the handler can validate the id.
+protocol.registerSchemesAsPrivileged([
+  { scheme: ASSET_SCHEME, privileges: { secure: true, corsEnabled: true } }
+])
 
 const navigationGuard = createNavigationGuard({
   openExternal: (url) => void shell.openExternal(url)
@@ -71,6 +78,10 @@ function startApp(): void {
     return
   }
   tasks = createTaskQueue({ db, dataDir })
+  const assets = new AssetService(db, dataDir)
+  protocol.handle(ASSET_SCHEME, createAssetProtocolHandler(
+    dataDir, (id) => assets.getInfo(id), DEV_URL ? new URL(DEV_URL).origin : undefined
+  ))
   const handlers = createHandlers({
     appVersion: app.getVersion(),
     platform: process.platform,

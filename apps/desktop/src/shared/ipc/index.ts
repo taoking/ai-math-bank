@@ -1,7 +1,7 @@
 /**
  * Typed IPC contract shared by main, preload and renderer: composition only.
  *
- * Each domain lives in its own file (`app.ts`, `db.ts`, `tasks.ts`, `settings.ts`)
+ * Each domain lives in its own file
  * exporting `<Domain>Ipc` (channel -> args/result) and `<DOMAIN>_CHANNELS`.
  * Adding a command normally touches only that domain's file here plus
  * `src/main/handlers/<domain>.ts`. A new domain adds one line to each list below.
@@ -9,19 +9,23 @@
  * This folder must stay free of Node/Electron imports so the renderer can use it.
  */
 import { APP_CHANNELS, type AppIpc } from './app'
+import { ASSETS_CHANNELS, type AssetsIpc } from './assets'
 import { DB_CHANNELS, type DbIpc } from './db'
+import { QUESTIONS_CHANNELS, type QuestionsIpc } from './questions'
 import { SETTINGS_CHANNELS, type SettingsIpc } from './settings'
 import { TASKS_CHANNELS, type TasksIpc } from './tasks'
 
 export type { AppInfo } from './app'
 
-export type IpcContract = AppIpc & DbIpc & TasksIpc & SettingsIpc
+export type IpcContract = AppIpc & DbIpc & TasksIpc & SettingsIpc & QuestionsIpc & AssetsIpc
 
 export const IPC_CHANNELS = [
   ...APP_CHANNELS,
   ...DB_CHANNELS,
   ...TASKS_CHANNELS,
-  ...SETTINGS_CHANNELS
+  ...SETTINGS_CHANNELS,
+  ...QUESTIONS_CHANNELS,
+  ...ASSETS_CHANNELS
 ] as const
 
 export type IpcChannel = keyof IpcContract & string

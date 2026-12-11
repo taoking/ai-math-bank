@@ -1,7 +1,9 @@
 import type { IpcHandlers } from '../ipc/register'
 import { createAppHandlers } from './app'
+import { createAssetsHandlers } from './assets'
 import type { HandlerContext } from './context'
 import { createDbHandlers } from './db'
+import { createQuestionsHandlers } from './questions'
 import { createSettingsHandlers } from './settings'
 import { createTasksHandlers } from './tasks'
 
@@ -14,6 +16,8 @@ export function createHandlers(ctx: HandlerContext): IpcHandlers {
     ...createAppHandlers(ctx),
     ...createDbHandlers(ctx),
     ...createTasksHandlers(ctx),
-    ...createSettingsHandlers(ctx)
+    ...createSettingsHandlers(ctx),
+    ...createQuestionsHandlers(ctx),
+    ...createAssetsHandlers(ctx)
   }
 }

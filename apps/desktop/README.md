@@ -138,6 +138,42 @@ IPC（类型见 `src/shared/ipc/settings.ts`）：
 
 服务商预设和"一键配置推荐"的值在 `src/shared/llmPresets.ts`（`LLM_PRESETS`、`applyLlmPreset`），界面直接 import。智谱官方、TokenHub 按量的接入点和推理档位写法待 S3 核实（预设里 `unverified: true`）。
 
+## 题目与资源
+
+`src/shared/question/` 提供内容格式 v1 的类型、`validateQuestionContent`、`collectAssetIds` 和 `EXAMPLE_QUESTION`。示例题涵盖全部节点和 mark，使用前把 `EXAMPLE_IMAGE_BASE64` 解码为 `Uint8Array`，通过 `assets:importBytes` 导入，返回 id 应为 `EXAMPLE_ASSET_ID`。题干、答案、解析各存 `{ schema: 1, doc }`，单字段上限为紧凑 JSON 的 2 MiB（UTF-8），最大 JSON 深度 32，根为第 1 层。校验失败返回首个错误的 JSON 路径和说明。`blank.attrs.length` 省略时按 6 em 解释，公式保留 LaTeX 原文。创建手工题时题型默认 `other`、答案状态默认 `none`、审核状态为 `accepted`，答案和解析默认为 `null`。来源文件 id、页码和审核状态由后续导入、审核阶段写入。教师备注上限 20,000 个 UTF-16 代码单元，来源标记上限 500。标签每题最多 50 个，每个最多 100 个代码单元，去掉首尾空白后按首次出现顺序去重。年级也按首次出现顺序去重。
+
+迁移 `0004-questions` 新增以下表。
+
+| 表 | 内容与索引 |
+|---|---|
+| `questions` | 整数主键、三个内容 JSON、备注、年级 JSON、题型、难度、默认分值、来源标记、来源文件 id 和页码、答案与审核状态、`revision`、时间戳和 `deleted_at`。活动题目有 `(updated_at DESC, id DESC)` 部分索引 |
+| `tags`、`question_tags` | 唯一标签名、题目与标签的多对多关联及题内顺序，关联表按题目和标签双向索引 |
+| `question_versions` | 题目 id、会话、保存原因、原 revision、完整题目 JSON 快照、时间；每题按版本 id 倒序索引，编辑快照的题目 id 和会话组合唯一 |
+| `assets` | SHA-256 id、MIME、字节数、像素宽高、可空的 `derived_from` 外键、导入时间；磁盘路径由 id 和 MIME 推导 |
+
+所有命令沿用来源校验、`parseArgs`、`handle`。参数错误使用 `IpcValidationError`，内容错误会带字段路径。业务错误的消息含稳定前缀，界面可据此前缀处理 Electron IPC 拒绝。例如 `QuestionRevisionConflictError:` 表示应重新读取题目 revision，`AssetNotFoundError:` 表示图片引用或裁剪来源尚未入库。题目 id、版本 id 和 revision 均为正安全整数。
+
+| IPC | 参数和结果 |
+|---|---|
+| `questions:create(input)` | `stem` 必填，可传编辑字段 `answer`、`analysis`、`note`、`grades`、`type`、`difficulty`、`tags`、`defaultScore`、`sourceLabel`、`answerStatus`。返回完整题目，初始 `revision = 1` |
+| `questions:get(id)` | 完整题目，找不到返回 `null` |
+| `questions:update(id, { patch, editSession, expectedRevision })` | `patch` 部分更新上述编辑字段。会话可用 `crypto.randomUUID()`，接受 1～128 位 ASCII 字母、数字、下划线与连字符。返回保存后的完整题目 |
+| `questions:list({ limit?, offset? }?)` | `{ items, nextOffset }`，默认每页 20 条，最多 50 条，`offset` 默认 0。按更新时间、id 倒序。摘要含题干及属性，省略答案、解析和教师备注，`nextOffset` 为 `null` 时已到末页 |
+| `questions:delete(id)` | 软删除，成功返回 `true`，已删除或找不到返回 `false` |
+| `questions:listVersions(id)` | 快照元数据 `{ id, revision, reason, createdAt }`，最新在前，题目不存在时返回 `[]` |
+| `questions:getVersion(id, versionId)` | 元数据和完整 `snapshot`，找不到返回 `null` |
+| `questions:restoreVersion(id, versionId, expectedRevision)` | 恢复快照中的内容、属性及标签，返回新 revision 的完整题目 |
+| `questions:listTags()` | 活动题目使用的标签名，按名称排序 |
+| `assets:importFile()` | 主进程弹图片选择框，取消返回 `null`，选中后返回资源信息 |
+| `assets:importBytes(bytes, { derivedFrom? }?)` | `bytes` 为 `Uint8Array`，最大 20 MiB。可传已入库的裁剪来源 id。返回 `{ id, mime, size, width, height, derivedFrom }` |
+| `assets:getInfo(id)` | 资源信息，找不到返回 `null` |
+
+每次打开编辑页生成一个新 `editSession`，保存成功后用返回的 revision 作为下一次的 `expectedRevision`。同一题、同一会话仅在首次保存前留一份快照。恢复先留当前快照，再写入目标版本内容，保留题目身份和创建时间。更新和恢复每次成功都递增 revision，冲突时整次写入失败。题目、标签与版本事务提交，所有快照保留。软删后题目与版本查询都隐藏这道题，历史快照、标签关联及资源仍在磁盘上。保存和恢复时校验题干、答案及解析中引用的资源均已入库。
+
+导入按文件头识别 PNG、JPEG、GIF、WebP、BMP 并读取尺寸，文件选择和粘贴均限制为 20 MiB。原件写入 `assets/{id 前两位}/{id}.{扩展名}`，JPEG 使用 `.jpg`。同一内容只写一次，裁剪字节不同则生成新 id 并记录来源。重复导入沿用首条资源元数据。中断后重新导入可复用已经完整写入的同名原件。[WebP 容器规范](https://developers.google.com/speed/webp/docs/riff_container)
+
+界面用 `mathbank-asset://<64 位小写十六进制 id>` 加载图片，CSP 在 `img-src` 放行。协议在 Electron ready 前注册 `secure` 和 `corsEnabled`，保留 URL 中 id 的原始大小写供校验，ready 后绑定 GET 处理器。只按库中存在的 id 和 MIME 推导文件名，校验目录、文件大小和哈希，返回匹配的 `Content-Type`。本应用页面可用 `Image.crossOrigin = 'anonymous'` 加载供裁剪画布读取。[Electron 协议文档](https://raw.githubusercontent.com/electron/electron/main/docs/api/protocol.md)
+
 ## 目录
 
 ```
@@ -145,7 +181,8 @@ src/
   shared/ipc/        IPC 契约（主进程、preload、界面共用，不得引用 Node/Electron）
     index.ts           只做组合：IpcContract、IPC_CHANNELS、MathBankApi
     define.ts          defineChannels 辅助
-    app.ts db.ts tasks.ts settings.ts   每个域一个文件
+    app.ts db.ts tasks.ts settings.ts questions.ts assets.ts   每个域一个文件
+  shared/question/   内容格式 v1、校验、资源引用收集、示例题
   shared/llmPresets.ts 大模型服务商预设、默认值、一键推荐（主进程和界面共用）
   main/
     index.ts           建窗口、导航防护、注册 IPC
@@ -157,6 +194,8 @@ src/
     handlers/          每个域一个文件 + context.ts（共享服务）+ index.ts（只做组合）
     window/navigation.ts  禁止页面跳转和新窗口；外链白名单（目前为空，全部拒绝）
     settings/          设置服务（store 键值表、validate 参数校验、service、electronPlatform 懒加载的 Electron 部分）
+    questions/         题目、标签、版本服务与入参校验
+    assets/            原图存储、图片文件头和只读资源协议
     secrets/keyStore.ts  API Key 加密存储、掩码、脱敏
     llm/               OpenAI 兼容适配器（client）、按设置选端点并记调用（service）、调用记录（callLog）
     tools/detect.ts    外部工具检测

@@ -66,3 +66,6 @@
 | 2026-12-11 | 统筹 | claude | T009 验收合并 | squash 合入 main |
 | 2026-12-11 | app-dev | claude | T010 S1 工程骨架 | 派出 |
 | 2026-12-11 | architect | claude | T016 按 §15 决定修订设计与 P10 | 派出 |
+| 2026-12-11 | architect | claude | T016 按 §15 决定修订设计与 P10 | 完成 d353f7f；统筹者补两点发回 |
+| 2026-12-11 | 统筹 | claude | §15 新增③统筹者直接定：MinerU 在 Windows 不可用时由 T008 比 PP-StructureV3 与 GLM 直读选效果好的作默认 | 记关口记录 |
+| 2026-12-11 | reviewer | claude | T016 评审 | 派出 |

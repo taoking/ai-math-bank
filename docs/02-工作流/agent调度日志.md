@@ -84,3 +84,10 @@
 | 2026-12-11 | reviewer | claude | T011 评审 | 派出 |
 | 2026-12-11 | reviewer | claude | T011 评审 | CHANGES_REQUESTED（必须 2：重建父表级联删数据、单实例锁；建议 5） |
 | 2026-12-11 | app-dev | claude | T011 第 2 轮修改 | 发回原 app-dev，建议 1、2、3、5 一并采纳 |
+| 2026-12-11 | frontend-dev | claude | T014 S1 界面外壳 | 完成 faab780（新增 react-router） |
+| 2026-12-11 | reviewer | claude | T014 评审 | 派出 |
+| 2026-12-11 | app-dev | claude | T011 第 2 轮修改 | 完成 5f80763（50 测试通过） |
+| 2026-12-11 | reviewer | claude | T014 评审 | PASS（必须 0，建议 3） |
+| 2026-12-11 | reviewer | claude | T011 第 2 轮评审 | 派出 |
+| 2026-12-11 | 统筹 | claude | T014 验收合并 | 看过浅/深色截图与原型一致，squash 合入 main |
+| 2026-12-11 | reviewer | claude | T011 第 2 轮评审 | PASS（必须 0，建议 2：smoke 用临时 userData；finally 恢复外键出错会盖原错误） |

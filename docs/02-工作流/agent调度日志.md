@@ -65,3 +65,4 @@
 | 2026-12-11 | reviewer | claude | T009 第 2 轮评审 | PASS（新增建议 1：§6.1 原生 .docx 也要清洗 WMF，记入 S3 注意事项） |
 | 2026-12-11 | 统筹 | claude | T009 验收合并 | squash 合入 main |
 | 2026-12-11 | app-dev | claude | T010 S1 工程骨架 | 派出 |
+| 2026-12-11 | architect | claude | T016 按 §15 决定修订设计与 P10 | 派出 |

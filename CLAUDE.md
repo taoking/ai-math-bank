@@ -15,7 +15,7 @@
 - 主会话负责：拆任务、写任务说明、派开发（Claude 子进程或 Codex）、派评审、验收、合并、维护 `PROGRESS.md` 和记录。**原则上不写业务代码**；集成、冲突处理、脚手架可以自己做。
 - 开发角色两种，按任务指派：
   - **Claude 子进程**：项目 agent `frontend-dev`、`app-dev`，调用时传 `isolation: "worktree"`。
-  - **Codex（产品负责人手动运行）**：任务说明写到 `.codex-runs/T<编号>-brief.md`，`scripts/codex-prep.sh <任务号> <分支名> <说明文件>` 建 worktree，把路径告诉产品负责人；对方跑完说"T<编号> 完成"后，统筹者检查改动并以 `Codex <codex@users.noreply.local>` 为作者提交。不再用 `codex-dev.sh` 自动调用（容易卡住）。
+  - **Codex（产品负责人在 Codex CLI 里手动执行）**：统筹者只提供 prompt（写到 `.codex-runs/T<编号>-brief.md`，同时贴在对话里），用 `scripts/codex-prep.sh` 建 worktree（只执行 git 操作），把目录路径告诉产品负责人。对方说"T<编号> 完成"后，统筹者检查改动并以 `Codex <codex@users.noreply.local>` 为作者提交。统筹者不用任何脚本或命令调用 Codex。
 - 评审用 `reviewer`，测试用 `qa`，设计文档/方案用 `architect`。
 - 同时最多 2 个开发（Claude 与 Codex 合计）+ 1 个评审。
 - 每次派活在 `docs/02-工作流/agent调度日志.md` 记一行；关口决策记到 `docs/02-工作流/关口记录.md`。

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Prepare a Codex task for the product owner to run by hand.
-# Creates the local worktree + branch and prints what to run.
+# Prepare a Codex task that the product owner runs by hand in Codex CLI.
+# Only runs git: creates the local worktree + branch. Never invokes codex.
 # Usage: scripts/codex-prep.sh <task-id, e.g. T008> <branch-name> <brief-file>
 set -euo pipefail
 
@@ -22,13 +22,8 @@ cat <<EOF
 
 ${TASK} ready.
   Worktree: ${WT}
-  Brief:    ${BRIEF_ABS}
+  Prompt:   ${BRIEF_ABS}
 
-Run (interactive, paste the brief as the first message):
-  cd "${WT}" && codex
-
-Or non-interactive:
-  cd "${WT}" && codex exec -s workspace-write - < "${BRIEF_ABS}"
-
+Open Codex CLI in the worktree and paste the prompt.
 When Codex finishes, tell the coordinator "${TASK} 完成". Do not commit; the coordinator commits.
 EOF

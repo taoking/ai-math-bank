@@ -21,7 +21,8 @@
 | S1～S7 | 见总体设计 §13 | 待开始 |
 
 ## 下一步
-1. 派 architect 做 T009（G2 后修订总体设计，详情见任务看板），isolation worktree，分支 `docs/T009-design-revision`；完成后派 reviewer，PASS 后合并。
+0. 本会话（2026-12-11 起）已合并 0 个任务；每合完 4 个再提示 `/clear`。
+1. T009（G2 后修订总体设计）已派 architect（2026-12-11），分支 `docs/T009-design-revision`；完成后派 reviewer，PASS 后合并。
 2. T009 合并后拆 S1 骨架任务（总体设计 §13 S1：Electron 工程、数据目录、数据库与迁移、任务队列、设置页），写进任务看板，派 app-dev / frontend-dev。S1 开工后在 CLAUDE.md 补"技术栈与命令"。
 3. 本轮（2026-12-11 起）产品负责人要求暂不使用 Codex，开发只派 Claude 子进程。
 4. 产品负责人待办（G2）：S3 前提供新样本、开通腾讯云 TokenHub 按量 API；S6 前准备 Windows 独显机器。

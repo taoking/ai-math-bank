@@ -56,3 +56,4 @@
 | 2026-12-11 | architect | claude | S0 汇总第 2 轮修改 | 发回原 architect，建议项全部采纳 |
 | 2026-12-11 | reviewer | claude | S0 汇总第 2 轮评审 | PASS（必须 0，建议 2：试通措辞、macOS 表述，不处理） |
 | 2026-12-11 | 统筹 | claude | S0 汇总验收合并、G2 关口 | squash 合入 main；G2 六项按推荐通过，新增 T009 |
+| 2026-12-11 | architect | claude | T009 G2 后修订总体设计 | 派出 |

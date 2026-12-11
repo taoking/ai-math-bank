@@ -38,7 +38,7 @@
 3. 统筹者验收：对照验收标准亲自核对（UI 类要实际打开看）。
 4. `git switch main && git merge --squash <分支> && git commit`（提交信息用 Conventional Commits，结尾 `(T<编号>)`），然后 `git branch -D <分支>`。
 5. 清理 worktree：`git worktree list` → `git worktree remove <路径>`。
-6. 更新任务看板、`PROGRESS.md`、调度日志，提交后 `git push origin main`（推送失败就重试一次，仍失败则记入 PROGRESS 并告知产品负责人）。**每合完 2 个任务**：写好 PROGRESS 后停下，提示产品负责人 `/clear` 后发"读 PROGRESS.md 继续"。
+6. 更新任务看板、`PROGRESS.md`、调度日志，提交后 `git push origin main`（推送失败就重试一次，仍失败则记入 PROGRESS 并告知产品负责人）。**每合完 4 个任务**：写好 PROGRESS 后停下，提示产品负责人 `/clear` 后发"读 PROGRESS.md 继续"。
 
 ## 约定
 - 文档中文，简洁直白；代码注释、标识符英文。

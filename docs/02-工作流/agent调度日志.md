@@ -71,3 +71,7 @@
 | 2026-12-11 | reviewer | claude | T016 评审 | 派出 |
 | 2026-12-11 | reviewer | claude | T016 评审 | PASS（必须 0，建议 3+若干小项，记入 PROGRESS 待下次改设计时一并处理） |
 | 2026-12-11 | 统筹 | claude | T016 验收合并 | squash 合入 main |
+| 2026-12-11 | app-dev | claude | T010 S1 工程骨架 | 完成 30685be，check 通过，smoke 验证窗口 |
+| 2026-12-11 | reviewer | claude | T010 评审 | 派出 |
+| 2026-12-11 | reviewer | claude | T010 评审 | PASS（必须 0，建议若干） |
+| 2026-12-11 | app-dev | claude | T010 第 2 轮：采纳数据目录 data/、IPC 按域拆分、测试辅助函数、开发模式独立目录、will-navigate、ESLint 限制 | 发回原 app-dev |

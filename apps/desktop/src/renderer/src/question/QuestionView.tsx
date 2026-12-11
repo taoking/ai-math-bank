@@ -3,7 +3,8 @@ import 'katex/dist/katex.min.css'
 import './question.css'
 import type { AssetUrlPort } from './assets'
 import { layoutChoices } from './choiceLayout'
-import type { BlockNode, ChoiceNode, InlineNode, MarkType, ParagraphNode, QuestionContent, TableNode } from './content'
+import type { BlockNode, ChoiceNode, InlineNode, ParagraphNode, QuestionContent, TableNode, TextMark } from '../../../shared/question'
+import { BLANK_LENGTH } from './content'
 import { renderTex, type TexResult } from './tex'
 
 export interface QuestionViewProps {
@@ -41,7 +42,7 @@ function Tex({ latex, display }: { latex: string; display: boolean }): React.JSX
   return <Tag className={cls} dangerouslySetInnerHTML={{ __html: r.html }} />
 }
 
-const MARK_TAGS: Record<MarkType, 'b' | 'i' | 'u' | 'sup' | 'sub'> = {
+const MARK_TAGS: Record<TextMark['type'], 'b' | 'i' | 'u' | 'sup' | 'sub'> = {
   bold: 'b',
   italic: 'i',
   underline: 'u',
@@ -62,7 +63,7 @@ function Inline({ node }: { node: InlineNode }): React.JSX.Element | null {
     case 'mathInline':
       return <Tex latex={node.attrs.latex} display={false} />
     case 'blank':
-      return <span className="blank" style={{ width: `${node.attrs.length}em` }} aria-label="填空" />
+      return <span className="blank" style={{ width: `${node.attrs?.length ?? BLANK_LENGTH.default}em` }} aria-label="填空" />
     case 'hardBreak':
       return <br />
     default:

@@ -1,5 +1,5 @@
-import { NavLink } from 'react-router'
-import { NAV_ITEMS, type NavKey } from '../nav'
+import { Link, useLocation } from 'react-router'
+import { findNavItem, NAV_ITEMS, type NavKey } from '../nav'
 import { Icon, PenTick } from './Icon'
 import { useTheme } from './ThemeProvider'
 
@@ -17,6 +17,7 @@ export interface SidebarProps {
 }
 
 export function Sidebar({ badges = {} }: SidebarProps): React.JSX.Element {
+  const active = findNavItem(useLocation().pathname)?.key
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -27,8 +28,7 @@ export function Sidebar({ badges = {} }: SidebarProps): React.JSX.Element {
         {NAV_ITEMS.map((item) => {
           const badge = badges[item.key]
           return (
-            // NavLink sets aria-current="page" on the active item; the CSS keys off it.
-            <NavLink key={item.key} to={item.path} className="nav-item">
+            <Link key={item.key} to={item.path} className="nav-item" aria-current={item.key === active ? 'page' : undefined}>
               <Icon name={item.icon} />
               <span className="nav-label">{item.label}</span>
               {badge && badge.count > 0 && (
@@ -36,7 +36,7 @@ export function Sidebar({ badges = {} }: SidebarProps): React.JSX.Element {
                   {badge.count}
                 </span>
               )}
-            </NavLink>
+            </Link>
           )
         })}
       </nav>

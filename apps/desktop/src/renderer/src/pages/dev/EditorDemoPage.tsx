@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
+import type { QuestionContent } from '../../../../shared/question'
 import { useTheme } from '../../components/ThemeProvider'
-import { createMemoryAssetPort, QuestionEditor, QuestionView, type QuestionContent } from '../../question'
+import { createMemoryAssetPort, QuestionEditor, QuestionView } from '../../question'
 import { sampleQuestion } from '../../question/sample'
 import { drawNumberLinePng } from './demoFigure'
 import './dev.css'

@@ -1,4 +1,4 @@
-import { CONTENT_SCHEMA_VERSION, type InlineNode, type ParagraphNode, type QuestionContent } from './content'
+import type { InlineNode, ParagraphNode, QuestionContent } from '../../../shared/question'
 
 const t = (text: string, ...marks: ('bold' | 'italic' | 'underline' | 'superscript' | 'subscript')[]): InlineNode =>
   marks.length ? { type: 'text', text, marks: marks.map((type) => ({ type })) } : { type: 'text', text }
@@ -18,7 +18,7 @@ const cell = (...content: InlineNode[]) => ({
  */
 export function sampleQuestion(figureId: string): QuestionContent {
   return {
-    schema: CONTENT_SCHEMA_VERSION,
+    schema: 1,
     doc: {
       type: 'doc',
       content: [

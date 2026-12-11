@@ -25,7 +25,8 @@ import type { Node as PMNode, Schema } from '@tiptap/pm/model'
 import { NodeSelection, Plugin, PluginKey, type Transaction } from '@tiptap/pm/state'
 import { Decoration, DecorationSet, type NodeView } from '@tiptap/pm/view'
 import { ASSET_ID_PATTERN } from './assets'
-import { BLANK_LENGTH, CHOICE_COUNT, CONTENT_SCHEMA_VERSION, IMAGE_WIDTH } from './content'
+import { validateQuestionContent } from '../../../shared/question'
+import { BLANK_LENGTH, CHOICE_COUNT, IMAGE_WIDTH } from './content'
 import { layoutChoices } from './choiceLayout'
 import { paintTex } from './tex'
 
@@ -602,8 +603,8 @@ export function createQuestionExtensions(options: QuestionExtensionOptions = {})
     Bold,
     Italic,
     Underline,
-    Superscript,
-    Subscript,
+    Superscript.extend({ excludes: 'superscript subscript' }),
+    Subscript.extend({ excludes: 'subscript superscript' }),
     TextOnlyMarks
   ]
   if (!ui) return schema
@@ -617,40 +618,12 @@ export function createQuestionExtensions(options: QuestionExtensionOptions = {})
  * autosave would overwrite the question with it.
  */
 export function contentProblem(schema: Schema, value: unknown): string | null {
-  if (!value || typeof value !== 'object') return 'content is not an object'
-  const { schema: version, doc } = value as { schema?: unknown; doc?: unknown }
-  if (version !== CONTENT_SCHEMA_VERSION) return `unsupported content schema version: ${String(version)}`
+  const result = validateQuestionContent(value)
+  if (!result.ok) return `${result.error.path}: ${result.error.message}`
   try {
-    const node = schema.nodeFromJSON(doc)
-    if (node.type.name !== 'doc') return `top node is ${node.type.name}, expected doc`
-    node.check()
+    schema.nodeFromJSON(result.value.doc).check()
+    return null
   } catch (err) {
     return err instanceof Error ? err.message : String(err)
   }
-  return extraFields(schema, doc, 'doc')
-}
-
-const NODE_KEYS = new Set(['type', 'attrs', 'content', 'marks', 'text'])
-
-/** What ProseMirror lets through silently: extra keys and attributes, marks on non-text nodes. */
-function extraFields(schema: Schema, raw: unknown, path: string): string | null {
-  const node = raw as { type: string; attrs?: Record<string, unknown>; content?: unknown[]; marks?: { type: string; attrs?: object }[] }
-  for (const key of Object.keys(node)) {
-    if (!NODE_KEYS.has(key)) return `${path}: unknown field "${key}"`
-  }
-  const known = Object.keys(schema.nodes[node.type]?.spec.attrs ?? {})
-  for (const key of Object.keys(node.attrs ?? {})) {
-    if (!known.includes(key)) return `${path}: unknown attribute "${key}" on ${node.type}`
-  }
-  if (node.marks?.length && node.type !== 'text') return `${path}: only text may have marks`
-  for (const mark of node.marks ?? []) {
-    const markAttrs = Object.keys(schema.marks[mark.type]?.spec.attrs ?? {})
-    const extra = Object.keys(mark.attrs ?? {}).find((k) => !markAttrs.includes(k))
-    if (extra) return `${path}: unknown attribute "${extra}" on mark ${mark.type}`
-  }
-  for (const [i, child] of (node.content ?? []).entries()) {
-    const problem = extraFields(schema, child, `${path}.content[${i}]`)
-    if (problem) return problem
-  }
-  return null
 }

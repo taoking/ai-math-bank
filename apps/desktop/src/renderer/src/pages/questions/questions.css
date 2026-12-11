@@ -1,0 +1,51 @@
+.question-page { padding: var(--s-5) var(--s-6) var(--s-8); gap: var(--s-4); }
+.question-bank { width: min(100%, 1120px); margin-inline: auto; display: grid; gap: var(--s-4); }
+.question-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.question-columns { display: grid; grid-template-columns: minmax(0, 1fr) clamp(250px, 28%, 328px); gap: var(--s-4); align-items: start; }
+.question-columns > * { min-width: 0; }
+.question-sheet { padding: var(--s-5) var(--s-6); min-height: 88px; }
+.question-card-meta, .question-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.question-source { color: var(--c-ink-3); font-size: var(--fs-sm); overflow-wrap: anywhere; margin-left: auto; }
+.question-cards, .question-chips { padding: 0; margin: 0; list-style: none; }
+.question-cards { display: grid; gap: var(--s-4); }
+.question-card-meta { padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--c-rule-soft); }
+.question-card-stem { display: block; padding: var(--s-3) var(--s-4); min-height: 64px; color: var(--c-ink); }
+.question-card-stem .q-body img { max-height: 160px; object-fit: contain; object-position: left center; }
+.question-card-stem:hover { background: var(--c-paper-sunk); }
+.question-card-actions { justify-content: flex-end; padding: var(--s-2) var(--s-4); border-top: 1px solid var(--c-rule-soft); }
+.question-load-more { justify-self: center; }
+.btn.question-later-action:disabled { font-size: var(--fs-xs); color: var(--c-ink-3); background: var(--c-paper-sunk); }
+.question-error { color: var(--c-danger); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.question-note-read { white-space: pre-wrap; }
+.question-properties .props .btn { height: 26px; }
+
+.question-history li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2); padding: var(--s-2) var(--s-4); }
+.question-history time { font-size: var(--fs-sm); }
+.question-dialog { width: min(440px, calc(100vw - var(--s-8))); max-height: calc(100vh - var(--s-8)); padding: 0; color: var(--c-ink); }
+.question-dialog:has(.question-version-preview) { width: min(820px, calc(100vw - var(--s-8))); }
+.question-dialog::backdrop { background: var(--c-scrim); }
+.question-dialog-actions { justify-content: flex-end; }
+.question-version-preview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(235px, 35%); gap: var(--s-4); align-items: start; }
+
+.question-edit-page { overflow: hidden; }
+.question-edit-page > .question-actions { padding: var(--s-3) var(--s-6); flex: none; }
+.question-edit-columns { flex: 1; min-height: 0; align-items: stretch; padding: 0 var(--s-6) var(--s-4); }
+.question-edit-main { display: flex; flex-direction: column; gap: var(--s-3); min-height: 0; }
+.question-edit-main > .later { flex: none; }
+.question-editor-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.question-editor-panel > .qed { flex: 1; min-height: 0; border: 0; border-radius: inherit; }
+.question-edit-columns > .question-properties { overflow: auto; align-self: start; max-height: 100%; }
+.question-properties .question-fields { display: grid; gap: var(--s-3); padding: var(--s-4); }
+.question-grades { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.question-grades .choice { height: 26px; padding-inline: var(--s-2); gap: var(--s-1); }
+.question-fields textarea.input { font: inherit; padding: var(--s-2) var(--s-3); resize: vertical; height: auto; }
+.question-chips { gap: var(--s-1); margin-bottom: var(--s-2); }
+.question-chips .meta-chip { height: auto; min-height: 24px; white-space: normal; overflow-wrap: anywhere; }
+.question-chips button { border: 0; background: transparent; color: var(--c-ink-2); font: inherit; cursor: pointer; padding-inline: var(--s-1); }
+.question-tag-input { display: flex; gap: var(--s-2); align-items: center; }
+.question-tag-input input { flex: 1; min-width: 0; }
+.question-save-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-2) var(--s-6); border-top: 1px solid var(--c-rule); background: var(--c-paper); }
+.question-save-message { display: grid; gap: var(--s-1); min-width: 0; }
+.question-save-state { color: var(--c-ink-3); font-size: var(--fs-sm); }
+.question-save-state.is-saved { color: var(--c-ok); }
+.question-save-state.is-failed, .question-save-state.is-invalid, .question-save-state.is-conflict, .question-save-state.is-load-error { color: var(--c-danger); }

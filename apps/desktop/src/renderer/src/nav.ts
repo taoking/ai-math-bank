@@ -102,5 +102,6 @@ export const DEFAULT_PATH = '/bank'
 
 /** Nav item whose path matches the start of `pathname` (e.g. '/bank/q01' -> bank). */
 export function findNavItem(pathname: string): NavItem | undefined {
+  if (pathname.startsWith('/questions/')) return NAV_ITEMS.find((item) => item.key === 'bank')
   return NAV_ITEMS.find((item) => pathname === item.path || pathname.startsWith(`${item.path}/`))
 }

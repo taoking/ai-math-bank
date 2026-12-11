@@ -18,6 +18,7 @@ Electron + TypeScript（strict）+ React，构建用 electron-vite，测试用 V
 | `npm run check` | **合并前必须通过** = typecheck + lint + test + build |
 | `npm run smoke` | 构建后启动应用，打开设置页（`#/settings`），等"关于"区显示 `app:getInfo` 结果，打印到终端并截图到 `out/smoke/app-info.png`；再检查 `tasks:list`、schema 版本，启动第二个实例确认它直接退出且已有窗口被恢复，最后正常退出（需要图形界面，不在 check 里）。smoke 用自己的 userData（`out/smoke/userData/`，每次启动前清空），不碰 `data-dev/`，`npm run dev` 开着也能跑 |
 | `npm run smoke:editor` | 构建后启动应用，打开编辑器演示页（`#/dev/editor`），逐项操作表格、选项组、填空横线、小问、撤销、粘贴截图、缩放、裁剪、公式浮层（MathLive）并核对内容 JSON，打印 MathLive 对 §8.4 符号的写法，截图到 `out/smoke/editor-light.png`、`editor-dark.png`；界面有任何 console error（含 CSP 拦截）即失败。用 `out/smoke/userData-editor/` |
+| `npm run smoke:question` | 用两个 Electron 进程验证新建、保存、重启、查看和恢复历史版本，生成题目详情和编辑页截图。使用临时用户配置和 `MATHBANK_DATA_DIR`，需要图形界面 |
 
 ## 环境变量
 
@@ -249,7 +250,7 @@ interface AssetPort {
 
 - assetId = 字节的 sha256（64 位小写十六进制）。接受 png/jpeg/gif/webp/bmp，其他格式的粘贴和拖入会提示不支持。
 - `createMemoryAssetPort()`（`question/memoryAssets.ts`）：内存实现，data URL，相同字节只存一份，记录 `derivedFrom`；演示页和测试用。
-- T019 的真实实现：`pickFile` → `assets:importFile`，`importBytes` → `assets:importBytes`，`url` → `mathbank-asset://<assetId>`。**裁剪**是在画布上把 `url()` 的图画出来再导出 PNG：自定义协议的图片要能被画布读取（协议注册时开 `corsEnabled`，响应带 `Access-Control-Allow-Origin`；代码里已设 `img.crossOrigin = 'anonymous'`），否则画布被污染、裁剪失败（界面会提示错误）。
+- 题目页面用 `assets:importFile` 选图，用 `assets:importBytes` 保存粘贴和裁剪结果，用 `mathbank-asset://<assetId>` 显示图片。裁剪用 `img.crossOrigin = 'anonymous'` 加载图片并从画布导出 PNG。构建版 `file://` 页面发送的 Origin 为 `file://`，由协议的 `corsEnabled` 支持画布读取。
 
 ### 节点清单（与格式 v1 一致）
 
@@ -268,7 +269,7 @@ interface AssetPort {
 ### 格式保护
 
 - 只有 `text` 能带 mark：整行加粗、粘贴 `<b>` 包着公式的 HTML 时，ProseMirror 会给公式、横线、换行也加上 mark（schema 拦不住），`TextOnlyMarks` 插件在每次改动后把它们去掉。
-- 粘贴：剪贴板里有文字（`text/plain`，或 `text/html` 里除 `<img>` 外还有内容）时按文字粘贴，Word、Excel 复制时附带的图片不会变成截图；只有纯图片时才导入为图片（`clipboard.ts`）。从 HTML 解析的 `image` / `unrecognized` 的 `assetId` 必须是 64 位小写十六进制，否则丢掉该节点；`width` 限制在 24～2000。
+- 粘贴会导入截图，以及剪贴板中带文件名的图片文件。Word、Excel 同时提供文字和预览图时保留文字。编辑器从 HTML 解析图片时只接受 64 位小写十六进制的 `assetId`，并将显示宽度限制在 24～2000 像素。
 - 加载检查：`value` 不合格式（版本不是 1、未知节点/mark/属性/字段、非 text 节点带 mark、违反内容规则）时，编辑器不加载它（Tiptap 默认会当成空文档加载），显示错误说明，不调用 `onChange`，并通过 `onContentError(problem)` 通知页面（T019 据此停掉自动保存）。`contentProblem(schema, value)` 在 `schema.ts`。
 - 公式浮层里没改动就点"确定"，保存原来的 LaTeX，不用 MathLive 重新输出的写法。
 
@@ -292,6 +293,13 @@ interface AssetPort {
 - `#/dev/editor`（不在侧栏）：左边编辑器，右边同一内容的只读渲染和 JSON；预置一道用到全部节点的题（`question/sample.ts`，配图是运行时画的数轴 PNG），可切浅/深色、恢复示例题。资源只在内存里，不保存。
 - 测试（`tests/renderer/`）：每种节点和 mark 的 JSON 往返（纯 schema 与带节点视图的编辑器各一遍，加 HTML 往返）、内容规则（选项数、小问不嵌套、单元格只放段落、未知节点/mark 拒绝）、编辑操作（插入位置、选项增删上限、小问增删、横线长度、撤销）、4/2/1 列规则、内存资源端口、只读渲染输出。
 - `npm run smoke:editor`：在构建版里实际操作一遍并截图（见"命令"）。截图见 `docs/screenshots/editor-light.jpg`（公式浮层打开）、`editor-dark.jpg`（选中配图）。
+
+## 题目页面
+
+- 题库（`#/bank`）每次加载最多 20 道题，按最近更新排序。可从题目卡片进入详情、编辑或确认删除。点击「新建题目」会创建一道空白解答题，审核状态为已入库，并直接打开编辑页。
+- 编辑页（`#/questions/:id/edit`）可修改题干、年级、题型、难度、标签、默认分值、来源标记和教师备注。标签可输入新名称，也可选择已有标签。停笔约 1 秒后自动保存，离开页面时立即保存待写的改动。底部显示保存状态，失败后可重试。遇到版本冲突可确认重新载入最新版本，格式错误会显示校验结果。
+- 详情页（`#/questions/:id`）显示题干、只读属性和历史版本。可查看快照，确认后恢复到该版本。一次编辑只在首次成功保存前留一份快照，恢复前另留一份。答案与解析暂为占位。章节和 AI 建议在 S4 提供，打开原文在 S3 提供，选题篮与导出预览在 S5 提供。
+- `npm run smoke:question` 会新建含两类公式、图片、表格、选项、填空和两个小问的题，操作属性面板并裁剪真实资源。重启后逐字段比对 `questions:get`，并通过界面查看和恢复历史、验证软删除。截图写到 `SMOKE_OUT_DIR`（默认 `out/smoke/`），本次验收截图见 [界面截图](docs/screenshots/README.md)。
 
 ## 界面约定
 

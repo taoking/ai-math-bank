@@ -34,12 +34,14 @@ export function createAssetProtocolHandler(
         Vary: 'Origin'
       })
       const origin = request.headers.get('origin')
-      // A cross-origin image must opt into CORS for the editor's cropping canvas.
+      // Packaged pages send Origin: file://. Electron's corsEnabled privilege
+      // handles those loads. Keep explicit CORS headers for the development origin.
       if (origin && (origin === 'null' || origin === devOrigin)) {
         headers.set('Access-Control-Allow-Origin', origin)
       }
       return new Response(bytes, { headers })
-    } catch {
+    } catch (error) {
+      console.warn('[assets] protocol read failed', result.id, error instanceof Error ? error.name : typeof error)
       return new Response(null, { status: 404 })
     }
   }

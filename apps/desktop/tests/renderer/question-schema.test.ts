@@ -2,8 +2,8 @@
 import { Editor, getSchema } from '@tiptap/core'
 import { Node as PMNode } from '@tiptap/pm/model'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { BlockNode, DocNode, InlineNode, QuestionContent } from '../../src/renderer/src/question/content'
-import { contentAssetIds, emptyContent } from '../../src/renderer/src/question/content'
+import { collectAssetIds, EXAMPLE_QUESTION, validateQuestionContent, type BlockNode, type DocNode, type InlineNode, type QuestionContent } from '../../src/shared/question'
+import { emptyContent } from '../../src/renderer/src/question/content'
 import { sampleQuestion } from '../../src/renderer/src/question/sample'
 import { createQuestionExtensions, type EditorUi } from '../../src/renderer/src/question/schema'
 
@@ -130,14 +130,14 @@ describe.each([
   it.each(Object.entries(CASES))('%s', (_name, input) => {
     const editor = makeEditor(withUi)
     editor.commands.setContent(input)
-    expect(editor.getJSON()).toEqual(input)
+    expect(validateQuestionContent({ schema: 1, doc: editor.getJSON() })).toEqual({ ok: true, value: { schema: 1, doc: input } })
   })
 
-  it('sample question', () => {
-    const input = sampleQuestion(A).doc
+  it.each([['demo', sampleQuestion(A)], ['T017 example', EXAMPLE_QUESTION.stem]])('%s question', (_name, question) => {
+    const input = question.doc
     const editor = makeEditor(withUi)
     editor.commands.setContent(input)
-    expect(editor.getJSON()).toEqual(input)
+    expect(validateQuestionContent({ schema: 1, doc: editor.getJSON() })).toEqual({ ok: true, value: { schema: 1, doc: input } })
   })
 })
 
@@ -148,7 +148,7 @@ describe('format v1 HTML round trip (copy and paste inside the editor)', () => {
     const html = editor.getHTML()
     const again = makeEditor(false)
     again.commands.setContent(html)
-    expect(again.getJSON()).toEqual(input)
+    expect(validateQuestionContent({ schema: 1, doc: again.getJSON() })).toEqual({ ok: true, value: { schema: 1, doc: input } })
   })
 })
 
@@ -211,8 +211,8 @@ describe('format v1 content rules', () => {
 describe('content helpers', () => {
   it('collects asset ids in document order', () => {
     const content: QuestionContent = { schema: 1, doc: CASES['choices (8, image and mathBlock inside)']! }
-    expect(contentAssetIds(content)).toEqual([B, A])
-    expect(contentAssetIds({ schema: 1, doc: CASES['unrecognized (asset + note)']! })).toEqual([B])
-    expect(contentAssetIds(emptyContent())).toEqual([])
+    expect(collectAssetIds(content)).toEqual([B, A])
+    expect(collectAssetIds({ schema: 1, doc: CASES['unrecognized (asset + note)']! })).toEqual([B])
+    expect(collectAssetIds(emptyContent())).toEqual([])
   })
 })

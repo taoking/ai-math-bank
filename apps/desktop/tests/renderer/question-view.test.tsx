@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { QuestionView } from '../../src/renderer/src/question/QuestionView'
 import { sampleQuestion } from '../../src/renderer/src/question/sample'
-import type { QuestionContent } from '../../src/renderer/src/question/content'
+import type { QuestionContent } from '../../src/shared/question'
 
 const FIG = 'c'.repeat(64)
 const assets = { url: (id: string) => `mathbank-asset://${id}` }

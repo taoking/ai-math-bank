@@ -64,6 +64,15 @@ describe('question content v1', () => {
     invalid(value({ type, attrs: { class: 'extra' } }), '$.doc.content[0].content[0].marks[0].attrs')
   })
 
+  it.each([
+    ['bold', 'bold', /duplicate/],
+    ['superscript', 'subscript', /cannot appear together/],
+    ['subscript', 'superscript', /cannot appear together/]
+  ])('rejects marks %s and %s on the same text node', (first, second, message) => {
+    const marks = [{ type: first }, { type: second }]
+    invalid(wrap(doc(inline({ type: 'text', text: 'x', marks }))), '$.doc.content[0].content[0].marks[1].type', message)
+  })
+
   it('rejects unknown nodes and marks and extra wrapper or node fields', () => {
     invalid(wrap(doc({ type: 'unknown' })), '$.doc.content[0].type')
     invalid(wrap(doc(inline({ type: 'text', text: 'a', marks: [{ type: 'link' }] }))),

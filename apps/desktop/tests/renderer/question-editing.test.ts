@@ -14,7 +14,7 @@ import {
   resizeBlank,
   selectionContext
 } from '../../src/renderer/src/question/commands'
-import type { DocNode } from '../../src/renderer/src/question/content'
+import type { DocNode } from '../../src/shared/question'
 import { createMemoryAssetPort } from '../../src/renderer/src/question/memoryAssets'
 import { createQuestionExtensions } from '../../src/renderer/src/question/schema'
 

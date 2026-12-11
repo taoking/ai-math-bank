@@ -1,6 +1,6 @@
 import type { EditableQuestionFields } from './types'
 
-/** Import the PNG before saving this example. Both image nodes refer to the same stored asset. */
+/** Import the PNG before saving this example. All image references use the same stored asset. */
 export const EXAMPLE_ASSET_ID = '30e8138a66caf926775ce817956761ca9141e938b3335f18cff0bc5d5d937d68'
 export const EXAMPLE_IMAGE_BASE64 =
   'iVBORw0KGgoAAAANSUhEUgAAAKAAAABqCAAAAAAe1wUjAAAB4UlEQVR42u3aW24EIQxE0VoQ+99eokSKMpl0N5hbBj7MBnzUDx5l9HH4UAELWMACFrCABSxgMrC1s4GtpQo9wHYwsLVcoQX4kSgU/0O+cHlC8T/425YmdAHThMK+n3kwSegDJgmFfb8rSYpQ2Pey1GUIrcAMobDvz2bBLzQD/UJh39t2yy0U9r3vB81CP9AsFPb931FbhcK+iy2/U5gCdAqFfZeHJp8wCegTCvtujp0uobDv7lxsEuYBTUJh332yYBFmAi1CYd9TNmMQCvsewyMuTAZyobCvE79RYTqQCoV93QCTCYV9/YQVCVcAkVDYN5JRA+EaIBAK+8ZS/umYWNg32IaYFS4Dzr5mYd94I2dKuBI4JRT2RVphE0JhX6hXFxcuBsaFwr5gtzMqXA6MCoV94X5xTCjsize0Q8IdwJBQ2DdzJSAg3AMMCIV9c5cqhoXCvslbH6PCbcBRobBv+t7MmHAjcEwoXn3+xDYiFC8ODr0Dwr3AAaF4bRS9dIXipVl61RNuB/aE4pVphvosPAD4LBQv3F6GXyj+YDjwSWgBZq4p4l+WA3gvPAV4K5QjcMlcU+TIWzLXlIOA10LxudcGvBQeBbwSqjf1Lh+nA+fSrY2jgAUsYAELWMACFvBxfAJDNGanK41EYwAAAABJRU5ErkJggg=='
@@ -43,7 +43,10 @@ export const EXAMPLE_QUESTION: EditableQuestionFields = {
             { type: 'paragraph', content: [{ type: 'text', text: '底边不变，高扩大为原来的 2 倍，面积是多少平方厘米？' }] },
             { type: 'choices', content: [
               { type: 'choice', content: [{ type: 'paragraph', content: [{ type: 'text', text: '20' }] }] },
-              { type: 'choice', content: [{ type: 'paragraph', content: [{ type: 'text', text: '40' }] }] }
+              { type: 'choice', content: [
+                { type: 'mathBlock', attrs: { latex: '40' } },
+                { type: 'image', attrs: { assetId: EXAMPLE_ASSET_ID, width: null } }
+              ] }
             ] }
           ] }
         ] },

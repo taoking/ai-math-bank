@@ -5,7 +5,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { clipboardHasText, pastedImages, type ClipboardLike } from '../../src/renderer/src/question/clipboard'
-import type { DocNode, QuestionContent } from '../../src/renderer/src/question/content'
+import { validateQuestionContent, type DocNode, type QuestionContent } from '../../src/shared/question'
 import { FormulaPopover } from '../../src/renderer/src/question/FormulaPopover'
 import { createMemoryAssetPort } from '../../src/renderer/src/question/memoryAssets'
 import { QuestionEditor } from '../../src/renderer/src/question/QuestionEditor'
@@ -81,9 +81,20 @@ describe('only text carries marks', () => {
         const marked = markedNodes(editor.getJSON())
         expect(marked.length).toBeGreaterThan(0)
         expect(marked.every((n) => n.type === 'text')).toBe(true)
+        expect(validateQuestionContent({ schema: 1, doc: editor.getJSON() }).ok).toBe(true)
       }
     }
   )
+
+  it('keeps superscript and subscript mutually exclusive in editor output', () => {
+    const editor = makeEditor(line)
+    editor.view.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 1, 3)))
+    editor.commands.toggleSuperscript()
+    editor.commands.toggleSubscript()
+    const doc = editor.getJSON()
+    expect(markedNodes(doc)).toEqual([{ type: 'text', marks: [{ type: 'subscript' }] }])
+    expect(validateQuestionContent({ schema: 1, doc }).ok).toBe(true)
+  })
 
   it('pasting <b> around a formula keeps the formula unmarked', () => {
     const editor = makeEditor({ type: 'doc', content: [{ type: 'paragraph' }] })
@@ -127,9 +138,15 @@ describe('paste: screenshot or text', () => {
     files
   })
 
-  it('imports images only when the clipboard has no text', () => {
+  it('imports images when the clipboard has no text', () => {
     expect(pastedImages(clip({}))).toEqual([png])
     expect(pastedImages(clip({ 'text/html': '<meta charset="utf-8"><img src="https://x/a.png">' }))).toEqual([png])
+  })
+
+  it('imports copied image files when the text lists the filenames', () => {
+    const second = new File([new Uint8Array([2])], '示意图.png', { type: 'image/png' })
+    expect(pastedImages(clip({ 'text/plain': 'a.png' }))).toEqual([png])
+    expect(pastedImages(clip({ 'text/plain': 'a.png\r\n示意图.png\n' }, [png, second]))).toEqual([png, second])
   })
 
   it('pastes Word / Excel copies (text plus a picture of it) as text', () => {
@@ -181,7 +198,11 @@ describe('content check before loading', () => {
     })
     expect(host.querySelector('[role="alert"]')?.textContent).toContain('无法在编辑器中打开')
     expect(host.querySelector('.qed-doc')).toBeNull()
-    expect(onContentError).toHaveBeenCalledWith(expect.stringContaining('heading'))
+    expect(onContentError).toHaveBeenCalledWith(expect.stringContaining('doc.content[0].type'))
+    act(() => {
+      root.render(<QuestionEditor value={{ ...bad }} onChange={onChange} onContentError={onContentError} assets={createMemoryAssetPort()} />)
+    })
+    expect(onContentError).toHaveBeenCalledTimes(1)
 
     // A valid value afterwards loads normally.
     act(() => {
@@ -190,6 +211,7 @@ describe('content check before loading', () => {
     expect(host.querySelector('[role="alert"]')).toBeNull()
     expect(host.querySelector('.qed-doc')?.textContent).toContain('数轴')
     expect(onChange).not.toHaveBeenCalled()
+    expect(onContentError).toHaveBeenCalledTimes(1)
   })
 })
 

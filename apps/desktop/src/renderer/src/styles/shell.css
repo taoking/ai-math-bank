@@ -75,8 +75,9 @@
   border: 1px solid var(--c-rule); border-radius: var(--r-sm);
   background: var(--c-paper); cursor: pointer; color: var(--c-ink);
 }
-.basket-btn:hover { border-color: var(--c-pen); }
+.basket-btn:enabled:hover { border-color: var(--c-pen); }
 .basket-btn .icon { color: var(--c-pen); }
+.basket-btn:disabled, .basket-btn:disabled .icon { color: var(--c-ink-3); cursor: not-allowed; }
 .basket-count {
   min-width: 24px; height: 22px; padding: 0 7px; border-radius: 11px;
   background: var(--c-pen); color: var(--c-pen-fg);

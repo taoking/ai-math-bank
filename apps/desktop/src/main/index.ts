@@ -9,11 +9,13 @@ import { registerIpcHandlers } from './ipc/register'
 import { createSenderGuard } from './ipc/sender'
 import { createTaskQueue, type TaskQueue } from './tasks'
 import { createNavigationGuard } from './window/navigation'
+import { nextQuitState, type QuitState } from './window/quit'
 
 const RENDERER_INDEX = path.join(__dirname, '../renderer/index.html')
 const DEV_URL = !app.isPackaged ? process.env['ELECTRON_RENDERER_URL'] : undefined
 
-// A standard scheme canonicalizes hosts to lowercase before the handler can validate the id.
+// Keep this scheme non-standard so Chromium preserves the case of the asset ID.
+// corsEnabled lets the file:// renderer load anonymous images into a cropping canvas.
 protocol.registerSchemesAsPrivileged([
   { scheme: ASSET_SCHEME, privileges: { secure: true, corsEnabled: true } }
 ])
@@ -46,6 +48,15 @@ function createMainWindow(): BrowserWindow {
   })
 
   win.once('ready-to-show', () => win.show())
+  win.on('close', () => { quitState = nextQuitState(quitState, 'close') })
+  win.once('closed', () => {
+    if (quitState === 'closing') {
+      // Let Electron remove the window and finish any quit already in progress.
+      setImmediate(() => {
+        if (quitState === 'closing') app.quit()
+      })
+    }
+  })
 
   if (DEV_URL) {
     void win.loadURL(DEV_URL)
@@ -57,6 +68,7 @@ function createMainWindow(): BrowserWindow {
 
 let db: Database | undefined
 let tasks: TaskQueue | undefined
+let quitState: QuitState = 'idle'
 
 /** Bring the existing window to the front (another launch was attempted). */
 function focusMainWindow(): void {
@@ -112,9 +124,12 @@ if (!app.requestSingleInstanceLock()) {
   void app.whenReady().then(startApp)
 }
 
+app.on('before-quit', () => { quitState = nextQuitState(quitState, 'before-quit') })
+
 // Stop the task queue first (running tasks -> interrupted), then close the
 // database; closing checkpoints the WAL back into bank.sqlite.
 app.on('will-quit', () => {
+  quitState = nextQuitState(quitState, 'will-quit')
   tasks?.stop()
   if (db?.isOpen) db.close()
 })

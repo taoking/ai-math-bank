@@ -20,13 +20,13 @@ export function Topbar({ title, basketCount = 0, onOpenBasket, children }: Topba
         className="basket-btn"
         aria-haspopup={onOpenBasket ? 'dialog' : undefined}
         onClick={onOpenBasket}
-        title={onOpenBasket ? undefined : '选题篮在后续版本开放'}
+        disabled={!onOpenBasket}
       >
         <Icon name="basket" />
-        <span>选题篮</span>
-        <span className={basketCount === 0 ? 'basket-count is-zero' : 'basket-count'} aria-live="polite">
+        <span>{onOpenBasket ? '选题篮' : '选题篮 · S5'}</span>
+        {onOpenBasket && <span className={basketCount === 0 ? 'basket-count is-zero' : 'basket-count'} aria-live="polite">
           {basketCount}
-        </span>
+        </span>}
       </button>
     </header>
   )

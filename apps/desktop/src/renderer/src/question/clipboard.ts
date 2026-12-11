@@ -7,15 +7,16 @@ export interface ClipboardLike {
 /**
  * Image files to import as a pasted screenshot, or [] to let the editor paste
  * the text/HTML instead. Word and Excel put a picture of the copied range on
- * the clipboard next to the text; that must paste as text. Only a clipboard
- * without text (a screenshot, or a copied picture whose HTML is just <img>)
- * counts as images.
+ * the clipboard next to the text; that must paste as text. A clipboard
+ * containing image files and their filenames (e.g. from Finder) counts as images.
  */
 export function pastedImages(data: ClipboardLike | null | undefined): File[] {
   if (!data) return []
   const images = Array.from(data.files).filter((f) => f.type.startsWith('image/'))
-  if (!images.length || clipboardHasText(data)) return []
-  return images
+  if (!images.length) return []
+  const names = data.getData('text/plain').trim().split(/\r?\n/).map((name) => name.trim())
+  if (names.every((name) => images.some((file) => file.name === name))) return images
+  return clipboardHasText(data) ? [] : images
 }
 
 export function clipboardHasText(data: Pick<ClipboardLike, 'getData'>): boolean {

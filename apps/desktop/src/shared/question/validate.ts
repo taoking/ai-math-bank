@@ -180,10 +180,16 @@ function checkNode(value: unknown, path: string, allowed: readonly NodeType[]): 
       if (typeof node['text'] !== 'string' || node['text'] === '') fail(`${path}.text`, 'expected non-empty text')
       if (node['marks'] === undefined) break
       if (!Array.isArray(node['marks'])) fail(`${path}.marks`, 'expected a mark array')
+      const seen = new Set<unknown>()
       node['marks'].forEach((mark, i) => {
         const markPath = `${path}.marks[${i}]`
         const { type } = fields(mark, markPath, ['type'])
         if (!MARK_TYPES.some((allowedMark) => allowedMark === type)) fail(`${markPath}.type`, 'unknown mark')
+        if (seen.has(type)) fail(`${markPath}.type`, 'duplicate mark')
+        if ((type === 'superscript' && seen.has('subscript')) || (type === 'subscript' && seen.has('superscript'))) {
+          fail(`${markPath}.type`, 'superscript and subscript cannot appear together')
+        }
+        seen.add(type)
       })
       break
     }

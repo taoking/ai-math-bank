@@ -1,6 +1,7 @@
 import { EditorContent, getSchema, useEditor, useEditorState, type Editor } from '@tiptap/react'
 import { NodeSelection, Selection, TextSelection } from '@tiptap/pm/state'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { DocNode, QuestionContent } from '../../../shared/question'
 import 'katex/dist/katex.min.css'
 import './question.css'
 import { isAcceptedImageMime, type AssetPort } from './assets'
@@ -18,7 +19,7 @@ import {
   selectionContext,
   setNodeAttrs
 } from './commands'
-import { BLANK_LENGTH, CHOICE_COUNT, CONTENT_SCHEMA_VERSION, emptyContent, type DocNode, type QuestionContent } from './content'
+import { BLANK_LENGTH, CHOICE_COUNT, emptyContent } from './content'
 import { CropDialog, cropToPng, type CropRect } from './CropDialog'
 import { FormulaPopover } from './FormulaPopover'
 import { contentProblem, createQuestionExtensions, type EditorUi } from './schema'
@@ -36,9 +37,9 @@ export interface QuestionEditorProps {
   compact?: boolean
   autoFocus?: boolean
   /**
-   * Called when `value` is not valid format-v1 content. The editor then shows an
-   * error instead of the document and never calls onChange, so autosave cannot
-   * overwrite the stored question with an empty one.
+   * Reports a load error from format-v1 validation or Tiptap when the problem
+   * message changes. Returning to valid content does not call this callback.
+   * While the error is shown, the editor suppresses onChange.
    */
   onContentError?: (problem: string) => void
 }
@@ -141,6 +142,7 @@ export function QuestionEditor({
   const [crop, setCrop] = useState<{ pos: number; assetId: string; width: number | null } | null>(null)
   const [imageMenu, setImageMenu] = useState(false)
   const [note, setNote] = useState('')
+  const [editorProblem, setEditorProblem] = useState<string | null>(null)
   const editorRef = useRef<Editor | null>(null)
   const assetsRef = useRef(assets)
   const onChangeRef = useRef(onChange)
@@ -174,13 +176,22 @@ export function QuestionEditor({
   const [schema] = useState(() => getSchema(extensions))
 
   // Content the schema rejects is never loaded or saved over (see onContentError).
-  const problem = useMemo(() => contentProblem(schema, value), [schema, value])
+  const valueProblem = useMemo(() => contentProblem(schema, value), [schema, value])
+  const problem = valueProblem ?? editorProblem
   const problemRef = useRef(problem)
+  const reportedProblem = useRef<string | null>(null)
   useEffect(() => {
     problemRef.current = problem
-    if (problem) onContentErrorRef.current?.(problem)
+    if (problem && problem !== reportedProblem.current) onContentErrorRef.current?.(problem)
+    reportedProblem.current = problem
   }, [problem])
-  const [initialDoc] = useState(() => (problem ? emptyContent().doc : value.doc))
+  const [initialDoc] = useState(() => (valueProblem ? emptyContent().doc : value.doc))
+
+  const reportEditorProblem = useCallback((message: string) => {
+    problemRef.current = message
+    // The editor can report an error while useEditor is constructing it.
+    queueMicrotask(() => setEditorProblem(message))
+  }, [])
 
   const importImages = useCallback(
     async (files: File[], selection: Selection | null) => {
@@ -207,19 +218,16 @@ export function QuestionEditor({
   const editor = useEditor({
     extensions,
     content: initialDoc,
-    // Second line of defence: setContent throws on invalid content instead of loading an empty document.
+    // Second line of defence for content ProseMirror cannot load.
     enableContentCheck: true,
-    onContentError: ({ error }) => {
-      console.error('question content rejected by the editor', error)
-      problemRef.current = error.message
-    },
+    onContentError: ({ error }) => reportEditorProblem(error.message),
     autofocus: autoFocus ? 'end' : false,
     enableInputRules: false,
     enablePasteRules: false,
     editorProps: {
       attributes: { class: 'qed-doc q-body', 'aria-label': label, spellcheck: 'false' },
       handlePaste: (_view, event) => {
-        // Screenshots only; Word/Excel put a picture next to copied text, which must paste as text.
+        // Image files and screenshots; Word/Excel text can include an image preview.
         const files = pastedImages(event.clipboardData)
         if (!files.length) return false
         event.preventDefault()
@@ -239,7 +247,7 @@ export function QuestionEditor({
     },
     onUpdate: ({ editor: ed }) => {
       if (problemRef.current) return
-      const next: QuestionContent = { schema: CONTENT_SCHEMA_VERSION, doc: ed.getJSON() as DocNode }
+      const next: QuestionContent = { schema: 1, doc: ed.getJSON() as DocNode }
       lastValue.current = next
       onChangeRef.current?.(next)
     }
@@ -253,12 +261,19 @@ export function QuestionEditor({
   useEffect(() => {
     if (!editor || value === lastValue.current) return
     lastValue.current = value
-    if (problem) return
-    editor.commands.setContent(value.doc, { emitUpdate: false })
+    if (valueProblem) return
+    try {
+      editor.commands.setContent(value.doc, { emitUpdate: false })
+    } catch (error) {
+      reportEditorProblem(error instanceof Error ? error.message : String(error))
+      return
+    }
+    problemRef.current = null
+    if (editorProblem) queueMicrotask(() => setEditorProblem(null))
     // Start at the top instead of wherever the old selection maps to.
     const { tr, doc } = editor.state
     editor.view.dispatch(tr.setSelection(Selection.atStart(doc)).setMeta('addToHistory', false))
-  }, [editor, value, problem])
+  }, [editor, value, valueProblem, editorProblem, reportEditorProblem])
 
   const st = useEditorState({ editor, selector: ({ editor: ed }) => (ed ? readToolbarState(ed) : null) })
 

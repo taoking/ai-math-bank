@@ -40,3 +40,4 @@
 | 2026-12-11 | app-dev | codex | T007 Codex 自动运行 | 计划项全部完成后卡在最后总结（约 3 小时），统筹者停掉进程代为提交 feb3b07；此后 Codex 改为产品负责人在 CLI 手动执行 |
 | 2026-12-11 | reviewer | claude | T007 评审 | PASS（必须 0，建议 5，疑问 1：八、九年级公式清单是否公开） |
 | 2026-12-11 | 统筹 | claude | T007 验收合并 | 跑 test_word.py 通过；按产品负责人决定去掉八、九年级公式清单后 squash 合入 main |
+| 2026-12-11 | app-dev | codex | T006 S0b 大模型切题 | 建好 worktree、写好 prompt，等产品负责人在 Codex CLI 里执行 |

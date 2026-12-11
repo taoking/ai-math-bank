@@ -146,3 +146,5 @@
 | 2026-12-12 | reviewer | claude | T019 第 2 轮评审 | PASS（必须 0，建议 3） |
 | 2026-12-12 | 统筹 | claude | T019 验收合并 | 看详情/编辑页截图；合并后 main check（380 测试）+ smoke + smoke:editor + smoke:question 通过，squash 合入 |
 | 2026-12-12 | qa | claude | T020 S2 阶段验收测试 | 派出 |
+| 2026-12-12 | qa | claude | T020 S2 阶段验收测试 | 完成 96177cd（accept:s2 31/31 ×4 次，无缺陷） |
+| 2026-12-12 | reviewer | claude | T020 评审 | 派出 |

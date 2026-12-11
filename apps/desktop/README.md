@@ -19,6 +19,7 @@ Electron + TypeScript（strict）+ React，构建用 electron-vite，测试用 V
 | `npm run smoke` | 构建后启动应用，打开设置页（`#/settings`），等"关于"区显示 `app:getInfo` 结果，打印到终端并截图到 `out/smoke/app-info.png`；再检查 `tasks:list`、schema 版本，启动第二个实例确认它直接退出且已有窗口被恢复，最后正常退出（需要图形界面，不在 check 里）。smoke 用自己的 userData（`out/smoke/userData/`，每次启动前清空），不碰 `data-dev/`，`npm run dev` 开着也能跑 |
 | `npm run smoke:editor` | 构建后启动应用，打开编辑器演示页（`#/dev/editor`），逐项操作表格、选项组、填空横线、小问、撤销、粘贴截图、缩放、裁剪、公式浮层（MathLive）并核对内容 JSON，打印 MathLive 对 §8.4 符号的写法，截图到 `out/smoke/editor-light.png`、`editor-dark.png`；界面有任何 console error（含 CSP 拦截）即失败。用 `out/smoke/userData-editor/` |
 | `npm run smoke:question` | 用两个 Electron 进程验证新建、保存、重启、查看和恢复历史版本，生成题目详情和编辑页截图。使用临时用户配置和 `MATHBANK_DATA_DIR`，需要图形界面 |
+| `npm run accept:s2` | S2 阶段验收（T020）：4 个 Electron 进程依次重启，覆盖多题持久化、版本会话与恢复、软删除、资源去重与裁剪、macOS 系统剪贴板粘贴（会改写剪贴板，结束时清空）、⌘Q 有未保存改动时退出。每条验收记一项结果，写到 `out/accept-s2/results.json`，截图同目录；任一项失败则退出码非 0。仅 macOS，需要图形界面。报告见 `docs/02-工作流/测试/T020-S2验收.md` |
 
 ## 环境变量
 

@@ -18,7 +18,8 @@
     "check": "npm run typecheck && npm run lint && npm run test && npm run build",
     "smoke": "npm run build && electron scripts/smoke.cjs",
     "smoke:editor": "npm run build && electron scripts/editor-demo.cjs",
-    "smoke:question": "npm run build && node scripts/question-smoke.cjs"
+    "smoke:question": "npm run build && node scripts/question-smoke.cjs",
+    "accept:s2": "npm run build && node scripts/accept-s2.cjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -1,0 +1,1307 @@
+{
+  "schema_version": 1,
+  "sample": "7期中药卷--2026年",
+  "source_sha256": "8c06c5d4fce6bad4ffd74fdb4195ec9aaf8b99d9c0c0d05842ecee927b0df779",
+  "pdf_sha256": "b013f46efd0dbbb67ace5cb4732f7dab749e229224cdd1d295f1bad8d9db9367",
+  "pages": [
+    1,
+    2,
+    12,
+    13,
+    14,
+    15
+  ],
+  "questions": [
+    {
+      "id": "p01-q01",
+      "pages": [
+        1,
+        1
+      ],
+      "paragraphs": [
+        3,
+        3
+      ],
+      "kind": "填空",
+      "number": null,
+      "points": null,
+      "source": [
+        {
+          "raw": "【18年附中期中】",
+          "year": 2018,
+          "school": "附中",
+          "exam": "期中"
+        }
+      ],
+      "chapter": "第1章  有理数",
+      "tags": [
+        "类型一  绝对值"
+      ],
+      "first_anchor": "【18年附中期中】若$\\left|x-1\\right|=3$，则$x=$________.",
+      "last_anchor": "【18年附中期中】若$\\left|x-1\\right|=3$，则$x=$________.",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0001",
+        "f0002"
+      ],
+      "images": []
+    },
+    {
+      "id": "p01-q02",
+      "pages": [
+        1,
+        1
+      ],
+      "paragraphs": [
+        5,
+        5
+      ],
+      "kind": "填空",
+      "number": null,
+      "points": null,
+      "source": [
+        {
+          "raw": "【21年三中期中】",
+          "year": 2021,
+          "school": "三中",
+          "exam": "期中"
+        }
+      ],
+      "chapter": "第1章  有理数",
+      "tags": [
+        "类型一  绝对值"
+      ],
+      "first_anchor": "【21年三中期中】若$|a+5|=7$，则$a=$　 　．",
+      "last_anchor": "【21年三中期中】若$|a+5|=7$，则$a=$　 　．",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0003",
+        "f0004"
+      ],
+      "images": []
+    },
+    {
+      "id": "p01-q03",
+      "pages": [
+        1,
+        1
+      ],
+      "paragraphs": [
+        8,
+        9
+      ],
+      "kind": "选择",
+      "number": null,
+      "points": null,
+      "source": [
+        {
+          "raw": "【18年三中期中】",
+          "year": 2018,
+          "school": "三中",
+          "exam": "期中"
+        }
+      ],
+      "chapter": "第1章  有理数",
+      "tags": [
+        "类型一  绝对值"
+      ],
+      "first_anchor": "【18年三中期中】若$\\left|a+b\\right|=-\\left(a+b\\right)$，下列结论正确的是$($　　$)$",
+      "last_anchor": "A.$a+b\\le 0$       B.$a+b<0$            C.$a+b=0$            D.$a+b>0$",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0005",
+        "f0006",
+        "f0007",
+        "f0008",
+        "f0009",
+        "f0010",
+        "f0011"
+      ],
+      "images": []
+    },
+    {
+      "id": "p01-q04",
+      "pages": [
+        1,
+        1
+      ],
+      "paragraphs": [
+        11,
+        12
+      ],
+      "kind": "选择",
+      "number": null,
+      "points": null,
+      "source": [
+        {
+          "raw": "【17年三中期中】",
+          "year": 2017,
+          "school": "三中",
+          "exam": "期中"
+        }
+      ],
+      "chapter": "第1章  有理数",
+      "tags": [
+        "类型一  绝对值"
+      ],
+      "first_anchor": "【17年三中期中】若x<0，则$\\frac{x+\\left|x\\right|}{3x}$的值是$($　　$)$",
+      "last_anchor": "A.$\\frac{2}{3}$              B.$-\\frac{2}{3}$                 C.0                    D.$-\\frac{3}{2}$",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0012",
+        "f0013",
+        "f0014",
+        "f0015",
+        "f0016",
+        "f0017"
+      ],
+      "images": []
+    },
+    {
+      "id": "p01-q05",
+      "pages": [
+        1,
+        1
+      ],
+      "paragraphs": [
+        15,
+        15
+      ],
+      "kind": "填空",
+      "number": null,
+      "points": null,
+      "source": [
+        {
+          "raw": "【17年三中期中】",
+          "year": 2017,
+          "school": "三中",
+          "exam": "期中"
+        }
+      ],
+      "chapter": "第1章  有理数",
+      "tags": [
+        "类型二  非负性"
+      ],
+      "first_anchor": "【17年三中期中】若$\\left|3a+2b\\right|+\\left(b-3\\right)^{2}=0$，则$a^{b}$=_________.",
+      "last_anchor": "【17年三中期中】若$\\left|3a+2b\\right|+\\left(b-3\\right)^{2}=0$，则$a^{b}$=_________.",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0018",
+        "f0019"
+      ],
+      "images": []
+    },
+    {
+      "id": "p01-q06",
+      "pages": [
+        1,
+        1
+      ],
+      "paragraphs": [
+        17,
+        17
+      ],
+      "kind": "填空",
+      "number": null,
+      "points": null,
+      "source": [
+        {
+          "raw": "【18年附中期中】",
+          "year": 2018,
+          "school": "附中",
+          "exam": "期中"
+        }
+      ],
+      "chapter": "第1章  有理数",
+      "tags": [
+        "类型二  非负性"
+      ],
+      "first_anchor": "【18年附中期中】若$\\left|a-2\\right|+\\left(b-3\\right)^{2}=0$，则$a^{b}-b^{a}$的值为____________.",
+      "last_anchor": "【18年附中期中】若$\\left|a-2\\right|+\\left(b-3\\right)^{2}=0$，则$a^{b}-b^{a}$的值为____________.",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0020",
+        "f0021"
+      ],
+      "images": []
+    },
+    {
+      "id": "p01-q07",
+      "pages": [
+        1,
+        1
+      ],
+      "paragraphs": [
+        19,
+        20
+      ],
+      "kind": "选择",
+      "number": null,
+      "points": null,
+      "source": [
+        {
+          "raw": "【18年三中期中】",
+          "year": 2018,
+          "school": "三中",
+          "exam": "期中"
+        }
+      ],
+      "chapter": "第1章  有理数",
+      "tags": [
+        "类型二  非负性"
+      ],
+      "first_anchor": "【18年三中期中】若$\\left(x+2\\right)^{2}+\\left|y-3\\right|=0$，则$x^{y}$的值为$($　　$)$",
+      "last_anchor": "A.6                 B.$-6$                C.8                  D.$-8$",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0022",
+        "f0023",
+        "f0024",
+        "f0025",
+        "f0026",
+        "f0027"
+      ],
+      "images": []
+    },
+    {
+      "id": "p01-q08",
+      "pages": [
+        1,
+        1
+      ],
+      "paragraphs": [
+        22,
+        22
+      ],
+      "kind": "填空",
+      "number": null,
+      "points": null,
+      "source": [
+        {
+          "raw": "【19年三中期中】",
+          "year": 2019,
+          "school": "三中",
+          "exam": "期中"
+        }
+      ],
+      "chapter": "第1章  有理数",
+      "tags": [
+        "类型二  非负性"
+      ],
+      "first_anchor": "【19年三中期中】若$|a+2|+(b-1)^{2}=0$，则$2b-a=$　 　．",
+      "last_anchor": "【19年三中期中】若$|a+2|+(b-1)^{2}=0$，则$2b-a=$　 　．",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0028",
+        "f0029"
+      ],
+      "images": []
+    },
+    {
+      "id": "p01-q09",
+      "pages": [
+        1,
+        1
+      ],
+      "paragraphs": [
+        25,
+        25
+      ],
+      "kind": "填空",
+      "number": null,
+      "points": null,
+      "source": [
+        {
+          "raw": "【18年三中期中】",
+          "year": 2018,
+          "school": "三中",
+          "exam": "期中"
+        }
+      ],
+      "chapter": "第1章  有理数",
+      "tags": [
+        "类型三  数轴比大小、去绝对值"
+      ],
+      "first_anchor": "【18年三中期中】若$0<a<1$，则$a\\ \\text{，}\\ a^{2}\\ \\text{，}\\ \\frac{1}{a}$大小关系是_______.",
+      "last_anchor": "【18年三中期中】若$0<a<1$，则$a\\ \\text{，}\\ a^{2}\\ \\text{，}\\ \\frac{1}{a}$大小关系是_______.",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0030",
+        "f0031"
+      ],
+      "images": []
+    },
+    {
+      "id": "p02-q01",
+      "pages": [
+        2,
+        2
+      ],
+      "paragraphs": [
+        28,
+        30
+      ],
+      "kind": "选择",
+      "number": null,
+      "points": null,
+      "source": [
+        {
+          "raw": "【17年三中期中】",
+          "year": 2017,
+          "school": "三中",
+          "exam": "期中"
+        }
+      ],
+      "chapter": "第1章  有理数",
+      "tags": [
+        "类型三  数轴比大小、去绝对值"
+      ],
+      "first_anchor": "【17年三中期中】$a$，$b$，$c$三个数在数轴上的位置如图，则下列结论错误的是$($　　$)$",
+      "last_anchor": "A.$a+b<0$        B.$a+c<0$            C.$a-b>0$       D.$b-c<0$",
+      "last_diagram": true,
+      "formula_ids": [
+        "f0032",
+        "f0033",
+        "f0034",
+        "f0035",
+        "f0036",
+        "f0037",
+        "f0038",
+        "f0039",
+        "f0040"
+      ],
+      "images": [
+        {
+          "id": "i001",
+          "page": 2,
+          "box": [
+            600,
+            124,
+            905,
+            140
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p02-q02",
+      "pages": [
+        2,
+        2
+      ],
+      "paragraphs": [
+        34,
+        36
+      ],
+      "kind": "选择",
+      "number": null,
+      "points": null,
+      "source": [
+        {
+          "raw": "【18年三中期中】",
+          "year": 2018,
+          "school": "三中",
+          "exam": "期中"
+        }
+      ],
+      "chapter": "第1章  有理数",
+      "tags": [
+        "类型三  数轴比大小、去绝对值"
+      ],
+      "first_anchor": "【18年三中期中】如图，数轴上A、B对应有理数分别为a、b，下列说法正确的是$($　　$)$",
+      "last_anchor": "A.$ab>0$           B. $a+b>0$         C.$\\left|a\\right|-\\left|b\\right|<0$       D.$a-b<0$",
+      "last_diagram": true,
+      "formula_ids": [
+        "f0041",
+        "f0042",
+        "f0043",
+        "f0044",
+        "f0045",
+        "f0046"
+      ],
+      "images": [
+        {
+          "id": "i002",
+          "page": 2,
+          "box": [
+            673,
+            261,
+            880,
+            284
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p02-q03",
+      "pages": [
+        2,
+        2
+      ],
+      "paragraphs": [
+        38,
+        39
+      ],
+      "kind": "选择",
+      "number": null,
+      "points": null,
+      "source": [
+        {
+          "raw": "【19年三中期中】",
+          "year": 2019,
+          "school": "三中",
+          "exam": "期中"
+        }
+      ],
+      "chapter": "第1章  有理数",
+      "tags": [
+        "类型三  数轴比大小、去绝对值"
+      ],
+      "first_anchor": "【19年三中期中】有理数$a$、$b$在数轴上的位置如图所示，则化简$|a-b|+\\left|a\\right|-\\left|b\\right|$的结果为$($　　$)$",
+      "last_anchor": "A．$-2a$\tB．$-2b$\tC．$a-b$\tD．$2a-b$",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0047",
+        "f0048",
+        "f0049",
+        "f0050",
+        "f0051",
+        "f0052",
+        "f0053",
+        "f0054",
+        "f0055"
+      ],
+      "images": []
+    },
+    {
+      "id": "p02-q04",
+      "pages": [
+        2,
+        2
+      ],
+      "paragraphs": [
+        42,
+        43
+      ],
+      "kind": "解答",
+      "number": null,
+      "points": null,
+      "source": [
+        {
+          "raw": "【17年三中期中】",
+          "year": 2017,
+          "school": "三中",
+          "exam": "期中"
+        }
+      ],
+      "chapter": "第1章  有理数",
+      "tags": [
+        "类型三  数轴比大小、去绝对值"
+      ],
+      "first_anchor": "【17年三中期中】已知有理数a、b、c在数轴上的位置如图所示，试化简$\\left|a\\right|-\\left|a+b\\right|+\\left|c-a\\right|+\\left|b+c\\right|$.",
+      "last_anchor": "【17年三中期中】已知有理数a、b、c在数轴上的位置如图所示，试化简$\\left|a\\right|-\\left|a+b\\right|+\\left|c-a\\right|+\\left|b+c\\right|$.",
+      "last_diagram": true,
+      "formula_ids": [
+        "f0056"
+      ],
+      "images": [
+        {
+          "id": "i003",
+          "page": 2,
+          "box": [
+            389,
+            437,
+            887,
+            485
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p02-q05",
+      "pages": [
+        2,
+        2
+      ],
+      "paragraphs": [
+        53,
+        56
+      ],
+      "kind": "解答",
+      "number": null,
+      "points": null,
+      "source": [
+        {
+          "raw": "【18年附中期中】",
+          "year": 2018,
+          "school": "附中",
+          "exam": "期中"
+        }
+      ],
+      "chapter": "第1章  有理数",
+      "tags": [
+        "类型三  数轴比大小、去绝对值"
+      ],
+      "first_anchor": "【18年附中期中】如图，a，b，c对应的数如图所示，且$\\left|a\\right|=\\left|c\\right|$.",
+      "last_anchor": "③化简：$\\left|a\\right|+\\left|a+c\\right|-\\left|a-c\\right|$.",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0057",
+        "f0058",
+        "f0059"
+      ],
+      "images": [
+        {
+          "id": "i004",
+          "page": 2,
+          "box": [
+            442,
+            691,
+            884,
+            727
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p12-q01",
+      "pages": [
+        12,
+        12
+      ],
+      "paragraphs": [
+        293,
+        294
+      ],
+      "kind": "选择",
+      "number": "1",
+      "points": 2,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "1．下列整式中书写规范的的是$($　　$)$",
+      "last_anchor": "A．$a\\times 9$\tB．$(6\\div 7)a$\tC．$1\\frac{1}{3}ab$\tD．$8a^{3}$",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0295",
+        "f0296",
+        "f0297",
+        "f0298",
+        "f0299",
+        "f0300"
+      ],
+      "images": []
+    },
+    {
+      "id": "p12-q02",
+      "pages": [
+        12,
+        12
+      ],
+      "paragraphs": [
+        295,
+        296
+      ],
+      "kind": "选择",
+      "number": "2",
+      "points": 2,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "2．$a$的绝对值为$\\frac{9}{10}$，则$a$的值为$($　　$)$",
+      "last_anchor": "A．$-\\frac{9}{10}$\tB．$\\frac{9}{10}$\tC．$-\\frac{9}{10}$或$\\frac{9}{10}$\tD．$\\frac{10}{9}$",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0301",
+        "f0302",
+        "f0303",
+        "f0304",
+        "f0305",
+        "f0306",
+        "f0307",
+        "f0308",
+        "f0309",
+        "f0310"
+      ],
+      "images": []
+    },
+    {
+      "id": "p12-q03",
+      "pages": [
+        12,
+        12
+      ],
+      "paragraphs": [
+        297,
+        298
+      ],
+      "kind": "选择",
+      "number": "3",
+      "points": 2,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "3．单项式$-\\frac{3m^{2}n}{8}$的系数是$($　　$)$",
+      "last_anchor": "A．$-\\frac{3}{8}$\tB．$\\frac{3}{8}$\tC．$-3$\tD．$3$",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0311",
+        "f0312",
+        "f0313",
+        "f0314",
+        "f0315",
+        "f0316",
+        "f0317"
+      ],
+      "images": []
+    },
+    {
+      "id": "p12-q04",
+      "pages": [
+        12,
+        12
+      ],
+      "paragraphs": [
+        299,
+        300
+      ],
+      "kind": "选择",
+      "number": "4",
+      "points": 2,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "4．下列算式与$-\\left(\\frac{3}{4}-\\frac{6}{5}\\right)$的和为0的是$($　　$)$",
+      "last_anchor": "A．$\\frac{6}{5}+\\frac{3}{4}$\tB．$-\\frac{6}{5}+\\frac{3}{4}$\tC．$-\\frac{3}{4}-\\frac{6}{5}$\tD．$-\\frac{3}{4}+\\frac{6}{5}$",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0318",
+        "f0319",
+        "f0320",
+        "f0321",
+        "f0322",
+        "f0323",
+        "f0324"
+      ],
+      "images": []
+    },
+    {
+      "id": "p12-q05",
+      "pages": [
+        12,
+        12
+      ],
+      "paragraphs": [
+        301,
+        302
+      ],
+      "kind": "选择",
+      "number": "5",
+      "points": 2,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "5．著名的“中国竹子之乡”——贵州省赤水市坐拥竹林面积近1400 000亩．数据1400 000用科学记数法表示为$($　　$)$",
+      "last_anchor": "A．$14\\times 10^{5}$\tB．$1.4\\times 10^{5}$\tC．$1.4\\times 10^{6}$\tD．$0.014\\times 10^{7}$",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0325",
+        "f0326",
+        "f0327",
+        "f0328",
+        "f0329",
+        "f0330"
+      ],
+      "images": []
+    },
+    {
+      "id": "p12-q06",
+      "pages": [
+        12,
+        12
+      ],
+      "paragraphs": [
+        303,
+        305
+      ],
+      "kind": "选择",
+      "number": "6",
+      "points": 2,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "6．点$P$在数轴上的位置如图所示，点$P$沿数轴方向移动7个单位长度到达点$Q$，则点$Q$表示的数为$($　　$)$",
+      "last_anchor": "C．9\t\tD．$-9$或5",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0331",
+        "f0332",
+        "f0333",
+        "f0334",
+        "f0335",
+        "f0336",
+        "f0337",
+        "f0338",
+        "f0339"
+      ],
+      "images": [
+        {
+          "id": "i018",
+          "page": 12,
+          "box": [
+            629,
+            534,
+            920,
+            588
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p12-q07",
+      "pages": [
+        12,
+        12
+      ],
+      "paragraphs": [
+        306,
+        307
+      ],
+      "kind": "选择",
+      "number": "7",
+      "points": 2,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "7．若单项式$-2ba^{6}$和$a^{2x}b^{y}$是同类项，则$($　　$)$",
+      "last_anchor": "A．$x=1$，$y=6$\tB．$x=\\frac{1}{2}$，$y=6$\tC．$x=6$，$y=1$\tD．$x=3$，$y=1$",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0340",
+        "f0341",
+        "f0342",
+        "f0343",
+        "f0344",
+        "f0345",
+        "f0346",
+        "f0347",
+        "f0348",
+        "f0349",
+        "f0350",
+        "f0351"
+      ],
+      "images": []
+    },
+    {
+      "id": "p12-q08",
+      "pages": [
+        12,
+        12
+      ],
+      "paragraphs": [
+        308,
+        309
+      ],
+      "kind": "选择",
+      "number": "8",
+      "points": 2,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "8．若多项式$2(x^{2}-xy-3y)-(3x^{2}-axy+y^{2})$中不含$xy$项，则$a$的值为$($　　$)$",
+      "last_anchor": "A．2\tB．$-2$\tC．0\tD．1",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0352",
+        "f0353",
+        "f0354",
+        "f0355",
+        "f0356",
+        "f0357"
+      ],
+      "images": []
+    },
+    {
+      "id": "p12-q09",
+      "pages": [
+        12,
+        12
+      ],
+      "paragraphs": [
+        310,
+        311
+      ],
+      "kind": "选择",
+      "number": "9",
+      "points": 2,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "9．下列式子：①$a^{2}b+ab-b^{2}$；②$-\\frac{xy^{2}}{3}$；③$\\frac{a+b}{2}$；④$-x+\\frac{3}{y}$；⑤$0$；⑥$\\frac{2}{x+y}$；⑦$\\frac{x}{2}$．其中是多项式的有$($　　$)$",
+      "last_anchor": "A．1个\tB．2个\tC．3个\tD．4个",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0358",
+        "f0359",
+        "f0360",
+        "f0361",
+        "f0362",
+        "f0363",
+        "f0364",
+        "f0365",
+        "f0366"
+      ],
+      "images": []
+    },
+    {
+      "id": "p12-q10",
+      "pages": [
+        12,
+        12
+      ],
+      "paragraphs": [
+        313,
+        315
+      ],
+      "kind": "选择",
+      "number": "10",
+      "points": 2,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "10．下列计算正确的是$($　　$)$",
+      "last_anchor": "C．$\\left|-2\\right|\\div (-3)=\\frac{2}{3}$\tD．$(-9)\\div 9\\times \\frac{1}{9}=-9$",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0367",
+        "f0368",
+        "f0369",
+        "f0370",
+        "f0371",
+        "f0372"
+      ],
+      "images": []
+    },
+    {
+      "id": "p13-q01",
+      "pages": [
+        13,
+        13
+      ],
+      "paragraphs": [
+        316,
+        318
+      ],
+      "kind": "选择",
+      "number": "11",
+      "points": 2,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "11．一种塑料杯子的高度是$10cm$，2个以及3个这种杯子叠放在一起的高度如图所示，则$n$个这种杯子叠放在一起的高度是$($　　$)$",
+      "last_anchor": "A．$\\left(2n+8\\right)cm$\tB．$\\left(5n+3\\right)cm$\tC．$\\left(3n+7\\right)cm$\tD．$\\left(3n+10\\right)cm$",
+      "last_diagram": true,
+      "formula_ids": [
+        "f0373",
+        "f0374",
+        "f0375",
+        "f0376",
+        "f0377",
+        "f0378",
+        "f0379",
+        "f0380"
+      ],
+      "images": [
+        {
+          "id": "i019",
+          "page": 13,
+          "box": [
+            429,
+            166,
+            905,
+            228
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p13-q02",
+      "pages": [
+        13,
+        13
+      ],
+      "paragraphs": [
+        320,
+        321
+      ],
+      "kind": "选择",
+      "number": "12",
+      "points": 2,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "12．将1，2，3，$4\\ldots$，60这60个自然数，任意分成30组，每组两个数，将每组的两个数中的任意一个数记做$a$，另一个数记做$b$，代入代数式$\\frac{1}{2}(|a-b|+a+b)$中进行计算，求出结果，30组分别代入后可求出30个结果，则这30个值的和的最大值是$($　　$)$",
+      "last_anchor": "A．1365\tB．1565\tC．1735\tD．1830",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0381",
+        "f0382",
+        "f0383",
+        "f0384",
+        "f0385",
+        "f0386"
+      ],
+      "images": []
+    },
+    {
+      "id": "p13-q03",
+      "pages": [
+        13,
+        13
+      ],
+      "paragraphs": [
+        324,
+        324
+      ],
+      "kind": "填空",
+      "number": "13",
+      "points": 3,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "13．在$\\left(-9\\right)^{3}$中，底数是 　  　．",
+      "last_anchor": "13．在$\\left(-9\\right)^{3}$中，底数是 　  　．",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0387"
+      ],
+      "images": []
+    },
+    {
+      "id": "p13-q04",
+      "pages": [
+        13,
+        13
+      ],
+      "paragraphs": [
+        325,
+        325
+      ],
+      "kind": "填空",
+      "number": "14",
+      "points": 3,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "14．用式子表示“$a$的相反数与$b(b\\ne 0)$的倒数的和”：　　  ．",
+      "last_anchor": "14．用式子表示“$a$的相反数与$b(b\\ne 0)$的倒数的和”：　　  ．",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0388",
+        "f0389"
+      ],
+      "images": []
+    },
+    {
+      "id": "p13-q05",
+      "pages": [
+        13,
+        13
+      ],
+      "paragraphs": [
+        326,
+        327
+      ],
+      "kind": "填空",
+      "number": "15",
+      "points": 3,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "15．某检修小组从$A$地出发，在东西方向的马路上检修线路，若规定在甲地东侧记为正，在甲地西侧记为负，检修小组出发点位置记为$0$.该检修小组先向东行使了$800m$，在向西行驶了$1.2km$，则最后的位置记",
+      "last_anchor": "作 　  　$km$．",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0390",
+        "f0391",
+        "f0392",
+        "f0393",
+        "f0394"
+      ],
+      "images": []
+    },
+    {
+      "id": "p13-q06",
+      "pages": [
+        13,
+        13
+      ],
+      "paragraphs": [
+        328,
+        328
+      ],
+      "kind": "填空",
+      "number": "16",
+      "points": 3,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "16．现有1张大长方形和3张相同的小长方形卡片，按如图所示的两种方式摆放，则小长方形的长与宽的差是 　　（用含$a$，$b$的式子表示）．",
+      "last_anchor": "16．现有1张大长方形和3张相同的小长方形卡片，按如图所示的两种方式摆放，则小长方形的长与宽的差是 　　（用含$a$，$b$的式子表示）．",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0395",
+        "f0396"
+      ],
+      "images": [
+        {
+          "id": "i020",
+          "page": 13,
+          "box": [
+            602,
+            616,
+            916,
+            740
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p13-q07",
+      "pages": [
+        13,
+        13
+      ],
+      "paragraphs": [
+        333,
+        334
+      ],
+      "kind": "解答",
+      "number": "17",
+      "points": 6,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "17．（6分）计算：",
+      "last_anchor": "（1）$(-\\frac{1}{3})\\times \\left|-9\\right|-(-6)+7-(+5)$；                     （2）$(\\frac{1}{2}-\\frac{5}{8}+\\frac{3}{4})\\div (-\\frac{1}{4})^{3}$．",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0397",
+        "f0398"
+      ],
+      "images": []
+    },
+    {
+      "id": "p14-q01",
+      "pages": [
+        14,
+        14
+      ],
+      "paragraphs": [
+        338,
+        343
+      ],
+      "kind": "解答",
+      "number": "18",
+      "points": 5,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "18．（5分）已知有理数$+5,-\\frac{1}{8},-29,0,\\frac{24}{7},\\left|-0.33\\right|,-2.6$：",
+      "last_anchor": "（2）将上面的整数按从小到大的顺序排列，并用“$<$”号连接．",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0399",
+        "f0400",
+        "f0401",
+        "f0402",
+        "f0403",
+        "f0404",
+        "f0405",
+        "f0406"
+      ],
+      "images": []
+    },
+    {
+      "id": "p14-q02",
+      "pages": [
+        14,
+        14
+      ],
+      "paragraphs": [
+        348,
+        350
+      ],
+      "kind": "解答",
+      "number": "19",
+      "points": 8,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "19．（8分）已知关于$x$、$y$的多项式$2x^{n}y-5+(a+b)xy+(m-1)x^{2}y$的次数为4，这个多项式有三个项，其中三次项系数为$4$．",
+      "last_anchor": "（2）在（1）的条件下，将该多项式的各项按照字母$x$的指数从小到大（升幂）的顺序排列.",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0407",
+        "f0408",
+        "f0409",
+        "f0410",
+        "f0411",
+        "f0412",
+        "f0413",
+        "f0414"
+      ],
+      "images": []
+    },
+    {
+      "id": "p14-q03",
+      "pages": [
+        14,
+        14
+      ],
+      "paragraphs": [
+        360,
+        360
+      ],
+      "kind": "解答",
+      "number": "20",
+      "points": 6,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "20．（6分）先化简，再求值：$3x^{2}y-[4xy-2(2xy-\\frac{3}{2}x^{2}y)+x^{2}y^{2}]$，其中$x$是绝对值最小的负整数，$y$与$\\frac{1}{3}$互为倒数．",
+      "last_anchor": "20．（6分）先化简，再求值：$3x^{2}y-[4xy-2(2xy-\\frac{3}{2}x^{2}y)+x^{2}y^{2}]$，其中$x$是绝对值最小的负整数，$y$与$\\frac{1}{3}$互为倒数．",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0415",
+        "f0416",
+        "f0417",
+        "f0418"
+      ],
+      "images": []
+    },
+    {
+      "id": "p15-q01",
+      "pages": [
+        15,
+        15
+      ],
+      "paragraphs": [
+        366,
+        369
+      ],
+      "kind": "解答",
+      "number": "21",
+      "points": 6,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "21．（6分）我国“华为”公司是世界通讯领域的龙头企业，某款手机后置摄像头模组如图所示．其中大圆的半径为$2cm$，中间小圆的半径为$R\\ \\ cm$，4个半径为$r\\ cm$的高清圆形镜头分布在两圆之间．",
+      "last_anchor": "（2）当$R=1\\ cm,r=0.4\\ cm,\\ \\pi$取3时，求图2中阴影部分的面积．",
+      "last_diagram": true,
+      "formula_ids": [
+        "f0419",
+        "f0420",
+        "f0421",
+        "f0422",
+        "f0423"
+      ],
+      "images": [
+        {
+          "id": "i021",
+          "page": 15,
+          "box": [
+            575,
+            182,
+            734,
+            323
+          ]
+        },
+        {
+          "id": "i022",
+          "page": 15,
+          "box": [
+            734,
+            201,
+            905,
+            323
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p15-q02",
+      "pages": [
+        15,
+        15
+      ],
+      "paragraphs": [
+        370,
+        373
+      ],
+      "kind": "解答",
+      "number": "22",
+      "points": 7,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "22．（7分）有理数$a$、$b$、$c$在数轴上的对应点的位置如图所示：",
+      "last_anchor": "（2）化简：$|-b|+|a+b|-|c-a|$．",
+      "last_diagram": true,
+      "formula_ids": [
+        "f0424",
+        "f0425",
+        "f0426",
+        "f0427",
+        "f0428",
+        "f0429",
+        "f0430",
+        "f0431",
+        "f0432",
+        "f0433"
+      ],
+      "images": [
+        {
+          "id": "i023",
+          "page": 15,
+          "box": [
+            444,
+            418,
+            905,
+            439
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p15-q03",
+      "pages": [
+        15,
+        15
+      ],
+      "paragraphs": [
+        379,
+        398
+      ],
+      "kind": "解答",
+      "number": "23",
+      "points": 8,
+      "source": [],
+      "chapter": null,
+      "tags": [],
+      "first_anchor": "23．（8分）春节临近，糕点销量大幅度增加，某食品加工厂为了满足市场需求，计划每天生产2000份糕点，由于各种原因，每天实际上的产量与原计划相比有出入，如表所示是某一周的生产情况．（超产为正，减产为负，单位：份）",
+      "last_anchor": "$+100$",
+      "last_diagram": false,
+      "formula_ids": [
+        "f0434",
+        "f0435",
+        "f0436",
+        "f0437",
+        "f0438",
+        "f0439",
+        "f0440"
+      ],
+      "images": []
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "service": "Tencent Token Plan",
+  "endpoint": "https://tokenhub.tencentmaas.com/plan/v3/chat/completions",
+  "models": [
+    {
+      "id": "deepseek-v4.1-flash-1017",
+      "cost_rank": 1,
+      "request": {
+        "thinking": {
+          "type": "disabled"
+        }
+      }
+    },
+    {
+      "id": "hy4",
+      "cost_rank": 2,
+      "request": {
+        "reasoning_effort": "no_think"
+      }
+    },
+    {
+      "id": "glm-5.4",
+      "cost_rank": 3,
+      "request": {
+        "reasoning_effort": "low"
+      }
+    }
+  ],
+  "max_tokens": {
+    "A": 16384,
+    "B": 8000
+  },
+  "core_paragraphs": 105,
+  "overlap_paragraphs": 24,
+  "dpi": 144,
+  "previous_page_fraction": 0.25,
+  "parallelism": 2,
+  "pdf_pages": {
+    "7期中药卷--2026年": "all",
+    "8期中药卷--2026年": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "9期中药卷--2026年": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ]
+  }
+}

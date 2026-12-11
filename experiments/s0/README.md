@@ -32,3 +32,24 @@ experiments/s0/.venv/bin/python experiments/s0/run_word.py "$sample_dir/9期中�
 预览在清洗前后均用 LibreOffice Draw 转 PNG。清洗在 DOCX 副本内删除越界的 WMF MFCOMMENT 记录。损坏的 WMF 保留原始预览，跳过 Draw，清洗版 DOCX 对应位置用空 WMF 占位。内容流记录 `preview_failure_reason`，指标将其计入未生成并列出对应 ID。非全白只说明画出了内容。
 
 字段和样本局限见 [实验报告](../../docs/03-实验/S0a-Word路线.md)。PDF 核对使用随附的原始 PDF。
+
+## S0b 大模型切题
+
+S0b 沿用上述 Word 依赖，另装 JSON Schema 校验包。首次运行先创建环境，再安装依赖和运行两个离线测试入口。
+
+```sh
+python3 -m venv experiments/s0/.venv
+experiments/s0/.venv/bin/python -m pip install -r experiments/s0/requirements.txt -r experiments/s0/llm/requirements.txt
+experiments/s0/.venv/bin/python experiments/s0/test_word.py && experiments/s0/.venv/bin/python experiments/s0/llm/test_llm.py
+```
+
+把原样 DOC 及同名 PDF 保存在仓库外的同一目录，`sample_dir` 使用绝对路径。计分读取 `results/gold-<样本名>.json`。八、九年级标注只保存在本机原工作树，新工作树需要同一原件对应的本地标注。抽页、人工标注方法及评分口径见 [S0b 报告](../../docs/03-实验/S0b-大模型切题.md)。
+
+```sh
+sample_dir='/样本目录的绝对路径'
+experiments/s0/.venv/bin/python experiments/s0/llm/run.py --sample-dir "$sample_dir" --key-file '/ai云端.md 的绝对路径' --with-word --run-id s0b-repro && experiments/s0/.venv/bin/python experiments/s0/llm/score.py --run-id s0b-repro
+```
+
+可用环境变量 `TOKENHUB_API_KEY` 代替 `--key-file`。两者同时存在时使用环境变量。密钥文件只需一行 `api_key:<key>`。模型 ID、推理配置、A 路线主段长度及 B 路线抽页见 [config.json](llm/config.json)。全量前先完成七年级两个段落与第 1 页的试通。同一运行编号会复用已结束的单元。只跑试通可传 `--phase smoke`。已有这三个原件生成的内容流时可省略 `--with-word`。
+
+原始响应和逐次状态均在 `out/llm/<运行编号>/`。其中 `calls.jsonl` 记录状态、耗时及服务方返回的用量，`assembled/` 记录切题结果与逐题评分，`summary.json` 汇总数字。请求失败或校验失败的单元也会进入汇总。通过 `run.py --phase replay --sample-dir "$sample_dir" --run-id s0b-repro` 可离线复算拼装并重建日志，再用 `score.py` 计分。八、九年级原件、页面图、公式清单、切题结果与 gold 只留本地。

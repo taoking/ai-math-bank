@@ -3,7 +3,7 @@ import { AppShell } from './components/AppShell'
 import { ThemeProvider } from './components/ThemeProvider'
 import { DEFAULT_PATH, NAV_ITEMS } from './nav'
 import { PlaceholderPage } from './pages/PlaceholderPage'
-import { SettingsPage } from './pages/SettingsPage'
+import { SettingsPage } from './pages/settings/SettingsPage'
 
 /**
  * Hash routing only: the main process accepts IPC solely from index.html, so a

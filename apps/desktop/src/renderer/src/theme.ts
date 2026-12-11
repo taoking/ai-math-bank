@@ -1,8 +1,10 @@
 /**
  * Light/dark theme: applied as <html data-theme="..."> (tokens.css switches on it).
  *
- * The choice is kept in localStorage for now. T013 adds a settings backend;
- * after it merges this should move to the settings store.
+ * The saved setting (`settings:getTheme` / `settings:setTheme`, database) is the
+ * source of truth. localStorage only caches it so main.tsx can apply the theme
+ * before the first render without waiting for IPC (no light/dark flash);
+ * ThemeProvider corrects the cache from the setting after startup.
  */
 
 export type Theme = 'light' | 'dark'

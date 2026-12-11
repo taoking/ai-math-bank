@@ -164,9 +164,10 @@ src/
   renderer/src/      界面（React）
     App.tsx            路由（HashRouter，见下）
     nav.ts             侧栏 7 项：路径、标题、图标
-    theme.ts           浅/深色读写（暂存 localStorage，T015 改用 settings:getTheme/setTheme）
+    theme.ts           浅/深色：以设置（settings:getTheme/setTheme）为准，localStorage 只作首帧缓存
     components/        AppShell（侧栏 + 顶栏 + 页面）、Sidebar、Topbar、Icon、ThemeProvider
     pages/             各页面；未实现的页面用 PlaceholderPage
+    pages/settings/    设置页（P10）：SettingsPage（分区列表 SECTIONS + 右侧目录）、LlmSection、KeyField、ToolsSection、sections（PDF 引擎/数据/外观/关于）、form.ts（纯逻辑，tests/settings-page.test.ts）
     styles/            tokens.css（颜色等变量，唯一可写颜色值的地方）、base.css、shell.css
 tests/               Vitest 测试；helpers/ipc.ts 有假 ipcMain 和 stubHandlers
 scripts/smoke.cjs    构建后启动验证
@@ -178,7 +179,9 @@ docs/screenshots/    界面截图
 - 视觉规范从原型 `design/prototype/assets/tokens.css`、`base.css` 移植，类名沿用原型，后续页面可直接照原型写结构。
 - 页面和组件里不写颜色值，只用 `var(--c-*)`；`tests/renderer-shell.test.ts` 会扫描 `src/renderer/src`，在 `tokens.css` 之外发现颜色字面量即失败。
 - 路由只用 hash（`#/bank`、`#/settings` …）。主进程来源校验只认 `index.html`，BrowserRouter 打包后 IPC 会全部被拒。
-- 主题：`<html data-theme="light|dark">`，启动时在首次渲染前设置，避免闪烁。
+- 主题：`<html data-theme="light|dark">`，启动时先按 localStorage 缓存设置（避免闪烁），再读 `settings:getTheme` 校正；切换时写设置和缓存。
+- 设置页加分区：写一个接收 `{ id }` 的分区组件，在 `pages/settings/SettingsPage.tsx` 的 `SECTIONS` 和 `render` 各加一项。
+- API Key 明文只在输入框和页面草稿里，保存成功后草稿清空；界面只显示主进程给的掩码。
 
 ## 新增一个 IPC 命令
 

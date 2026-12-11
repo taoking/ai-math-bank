@@ -49,3 +49,4 @@
 | 2026-12-11 | reviewer | claude | T006 第 2 轮评审 | 派出（离线重算，不调用接口）；本轮起产品负责人要求暂不使用 Codex，开发改派 Claude 子进程 |
 | 2026-12-11 | reviewer | claude | T006 第 2 轮评审 | PASS（必须 0，建议 2：命令改相对路径、补 A 失败原因分布）；离线重算 t006-review2b 与报告一致 |
 | 2026-12-11 | 统筹 | claude | T006 验收合并 | test_word/test_llm 通过，核对报告结论；本地产物 out/、八九年级 gold 移到主目录后删 worktree，squash 合入 main |
+| 2026-12-11 | architect | claude | S0 汇总（G2 材料） | 派出，分支 docs/S0-summary，产出 docs/03-实验/S0-汇总.md |

@@ -91,3 +91,6 @@
 | 2026-12-11 | reviewer | claude | T011 第 2 轮评审 | 派出 |
 | 2026-12-11 | 统筹 | claude | T014 验收合并 | 看过浅/深色截图与原型一致，squash 合入 main |
 | 2026-12-11 | reviewer | claude | T011 第 2 轮评审 | PASS（必须 0，建议 2：smoke 用临时 userData；finally 恢复外键出错会盖原错误） |
+| 2026-12-11 | 统筹 | claude | T011 验收合并 | worktree 与合并后 main 都跑 check + smoke 通过（59 测试），解 README 冲突，squash 合入 |
+| 2026-12-11 | app-dev | claude | T012 S1 持久化任务队列 | 派出 |
+| 2026-12-11 | app-dev | claude | T013 S1 设置后端 | 派出 |

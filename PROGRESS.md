@@ -3,9 +3,10 @@
 新会话接手：在本目录启动，先读本文件和 [CLAUDE.md](CLAUDE.md)，再看 `docs/02-工作流/任务看板.md` 和 `git worktree list`。
 
 ## 当前状态
-- 阶段：**S2 进行中**（2026-12-12 拆好：T017 后端→Codex、T018 编辑器组件→Claude frontend-dev 并行；之后 T019 页面、T020 验收测试）。
+- 阶段：**S2 已通过 G3（2026-12-12），下一步拆 S3**。
 - S1 成果（`apps/desktop/`）：工程骨架与按域类型化 IPC（T010）、数据目录与 `node:sqlite` 迁移 + 单实例锁（T011）、持久化任务队列（T012）、设置后端（safeStorage 加密 Key、OpenAI 兼容适配器走 `net.fetch`、外部工具检测，T013）、界面外壳（T014）、设置页（T015）。main 上 `npm run check` 194 测试 + `npm run smoke` 通过。
-- 设计：T009（G2 修订）、T016（§15 决定）已合入总体设计。G0/G1/G2/G3(S1) 记录见关口记录。
+- S2 成果：题目内容格式 v1 与校验（`src/shared/question/`）、迁移 0004、按 sha256 存图与 `mathbank-asset:` 协议、版本历史（每次打开编辑页留一版）、`questions`/`assets` IPC（T017，Codex）；Tiptap 编辑器 + MathLive 公式浮层 + 只读渲染（T018）；题库临时列表、详情页、编辑页（自动保存、冲突、属性、版本恢复、⌘Q 保存后退出）（T019，Codex）；`npm run accept:s2` 验收脚本（T020）。main 上 check 380 测试 + smoke/smoke:editor/smoke:question + accept:s2 通过。
+- 设计：T009（G2 修订）、T016（§15 决定）已合入总体设计。G0/G1/G2/G3(S1、S2) 记录见关口记录。
 
 ## 阶段进度
 | 阶段 | 内容 | 状态 |
@@ -15,11 +16,14 @@
 | S0 | 技术实验 | ✅ 2026-12-11（汇总见 `docs/03-实验/S0-汇总.md`；T008 挪到 S6 前） |
 | G2 | S0 结论 | ✅ 2026-12-11，6 项全按推荐，见关口记录 |
 | S1 | 骨架（T010～T015） | ✅ 2026-12-12 G3 通过 |
-| S2～S7 | 见总体设计 §13 | 待开始 |
+| S2 | 题目与编辑器（T017～T020） | ✅ 2026-12-12 G3 通过 |
+| S3～S7 | 见总体设计 §13 | 待开始 |
 
 ## 下一步
-0. 本会话（2026-12-12 起）合并计数从 0 开始，每合完 4 个再提示 `/clear`。
-1. **S2 进行中**：任务和 S2 通用约定见任务看板"S2 题目与编辑器"。T017、T018、T019 已合并，main 380 测试，smoke/smoke:editor/smoke:question 通过。T020（qa，Claude 子进程 worktree）进行中，说明见 `.codex-runs/T020-brief-draft.md`；合并后准备 G3（S2 阶段验收）材料。本会话已合并 3 个。合并时注意 `src/renderer/index.html` CSP 和 `package.json`/`package-lock.json` 可能冲突。
+0. 上个会话（2026-12-12）合并了 4 个任务：T017、T018、T019、T020，并过了 G3（S2）。新会话从 0 计数，每合完 4 个再提示 `/clear`。
+1. **拆 S3**（总体设计 §13 S3：`.doc` 转换、内容读取、MathType/OMML → LaTeX、符号规范化 §8.4、失败公式预览识别、大模型切题、审核工作台；验收：样本 `.doc` 导入后可审核入库，公式与原文一致）。开工前提：产品负责人提供新样本、开通腾讯云 TokenHub 按量 API，并完成 §6.3 的 S3 补测——先问产品负责人这两项是否就绪。先读总体设计 §6、§7、§8.4、§6.3，`docs/03-实验/S0-汇总.md`，前端说明 P4/P5，原型 `review.html`、`import.html`；S0 实验代码在 `experiments/s0/`（可参考，不进正式工程）。拆任务写进看板，按依赖派 Codex（`scripts/codex-run.sh`）/ Claude 子进程。下面 2b、2c 的要求要写进相关任务说明。
+2c. S2 遗留（择机/S4 顺手）：新建题第一次编辑会话会留一条空白"版本 1 · 编辑前"（建议：题目从未保存过内容时不留版本）；版本时间只显示到分钟（同一分钟多版时显示秒）；MathLive 输出与 §8.4 不一致（表在 README"题目编辑器"，S3 规范化时一并处理，含被编辑过的公式）；Office"文字+预览图"粘贴、真实 Finder ⌘C 未实测；T020 评审 5 条建议（`docs/02-工作流/评审/T020.md`）；渲染进程构建未开压缩（主包约 2.1 MB）。
+2d. 新 worktree 里 `npm install` 可能拦下 electron 安装脚本，跑 Electron 前执行 `node node_modules/electron/install.js`。
 2. S1 遗留（不阻塞，择机处理）：
    - T013：Windows 上 `.exe`→`.com` 只应对 LibreOffice 生效；旧的非本机 http 接入点读出时会静默重置为默认值；`concurrency` 只存不用、S3 接任务队列时处理重试叠加（见 README）；PP-StructureV3 检测与真实钥匙串路径待真机验证；Electron 45 已弃用 safeStorage 同步接口，升级 Electron 大版本前把 `SecretCipher` 改异步（旧密文可直接用新接口解密），届时登记任务。
    - T015：原型 `.flow-table .flow-actions` 未移植（暂无页面用）。

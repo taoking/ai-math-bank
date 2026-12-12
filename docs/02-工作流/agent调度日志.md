@@ -150,3 +150,4 @@
 | 2026-12-12 | reviewer | claude | T020 评审 | 派出 |
 | 2026-12-12 | reviewer | claude | T020 评审 | PASS（必须 0，建议 5） |
 | 2026-12-12 | 统筹 | claude | T020 验收合并 | 看截图；合并后 main check（380 测试）+ accept:s2 31/31 通过，squash 合入 71f725d；S2 任务全部完成，准备 G3 |
+| 2026-12-12 | 统筹 | claude | G3 S2 阶段验收 | 产品负责人选"通过，开 S3"；写好交接后提示 /clear |

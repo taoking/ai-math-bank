@@ -151,3 +151,26 @@
 | 2026-12-12 | reviewer | claude | T020 评审 | PASS（必须 0，建议 5） |
 | 2026-12-12 | 统筹 | claude | T020 验收合并 | 看截图；合并后 main check（380 测试）+ accept:s2 31/31 通过，squash 合入 71f725d；S2 任务全部完成，准备 G3 |
 | 2026-12-12 | 统筹 | claude | G3 S2 阶段验收 | 产品负责人选"通过，开 S3"；写好交接后提示 /clear |
+| 2026-12-12 | 统筹 | codex | S3 拆分与 T021 离线准备 | 已登记 T021～T032，冻结三套评分基准并核对旧切题结果、合成 OMML 回读。待新样本，未派发开发或评审 |
+| 2026-12-12 | app-dev | codex | T023 公式规范化与编辑器接入 | 派出，独立副本开发 |
+| 2026-12-12 | app-dev | codex | T024 Word 文件处理 | 派出，独立副本开发，统筹者负责预检、对照页和集成 |
+| 2026-12-12 | reviewer | codex | T023 工作区副本评审 | 派出 |
+| 2026-12-12 | 统筹 | codex | T023、T024 接续 | 原子代理用量中断后，取回已有代码与测试，集成到当前工作区 |
+| 2026-12-12 | app-dev | codex | T025 Word 内容流 | 派出，GPT-6.2-Sol xhigh |
+| 2026-12-12 | app-dev | codex | T026 入库隔离与持久化 | 派出，GPT-6.2-Sol xhigh |
+| 2026-12-12 | reviewer | codex | T023 复审、T024 评审 | 派出，GPT-6.2-Sol xhigh |
+| 2026-12-12 | app-dev | codex | T023 范数边界返工 | GPT-6.2-Sol xhigh |
+| 2026-12-12 | app-dev | codex | T024 损坏包校验返工 | GPT-6.2-Sol xhigh |
+| 2026-12-12 | reviewer | codex | T025、T026 评审 | GPT-6.2-Sol xhigh |
+| 2026-12-12 | app-dev | codex | T025 保真返工 | GPT-6.2-Sol xhigh，处理原图匹配、非数学对象和公式边界 |
+| 2026-12-12 | reviewer | codex | T023、T024 复审 | GPT-6.2-Sol xhigh，含桌面 IPC 与转换集成 |
+| 2026-12-12 | app-dev | codex | T026 段落和元素位置校验 | GPT-6.2-Sol xhigh，统一 T025 引用范围 |
+| 2026-12-12 | app-dev | codex | T023 修饰线段与平行关系 | GPT-6.2-Sol xhigh，补横线、向量等操作数 |
+| 2026-12-12 | app-dev | codex | T024 取消预检 | GPT-6.2-Sol xhigh，传递取消信号到工具探测进程 |
+| 2026-12-12 | reviewer | codex | T026 增量复审 | GPT-6.2-Sol xhigh，复核引用位置 |
+| 2026-12-12 | reviewer | codex | T024、T025 增量复审 | GPT-6.2-Sol xhigh，T024 对齐 UTF-16，T025 尚需证明图片和原件的对应关系 |
+| 2026-12-12 | app-dev | codex | T025 原图与对象映射 | GPT-6.2-Sol xhigh，研究旧 DOC 中的对象引用，保留无法确认时的警告 |
+| 2026-12-12 | app-dev | codex | T025 原图回查方案 | GPT-6.2-Sol xhigh，只读并行调查隔离副本定位 |
+| 2026-12-12 | 统筹 | codex | T023、T024、T026 工作区验收 | 各项独立评审通过。实开 Electron 检查编辑器及题目页，核对浅色、深色截图。三份 DOC 通过预检和对照页检查，原生 File 传递 DOCX 成功。T025 继续回查原图 |
+| 2026-12-12 | reviewer | codex | T025 原件结构与资源入库复审 | GPT-6.2-Sol xhigh，核对来源引用、边界和跨进程验收脚本 |
+| 2026-12-12 | 统筹 | codex | T025 验收与 T023～T026 交接 | 四项独立评审均通过。桌面 check 514/514、smoke、smoke:editor、smoke:question、smoke:word 通过。三套来源重开后核对 241 处原图，234 个唯一资源，2732/2734 个公式直接转换，另两处保留预览。仅在当前工作区交付，未提交、未推送。下一批 T027 与 T029 |

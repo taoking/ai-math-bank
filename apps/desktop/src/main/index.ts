@@ -101,6 +101,7 @@ function startApp(): void {
     db,
     tasks
   })
+  app.once('will-quit', () => { void handlers['word:cancelPreflight'].handle() })
   registerIpcHandlers(ipcMain, handlers, {
     isTrustedSender: createSenderGuard({ devUrl: DEV_URL, indexHtmlPath: RENDERER_INDEX })
   })

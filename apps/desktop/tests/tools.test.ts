@@ -1,10 +1,11 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   candidatePaths,
   detectTool,
+  execRunner,
   parseVersion,
   TOOL_SPECS,
   type Runner,
@@ -81,6 +82,31 @@ describe('candidatePaths (no hard-coded platform paths outside this table)', () 
 })
 
 describe('detectTool', () => {
+  it('does not look up candidates when detection was already cancelled', async () => {
+    const controller = new AbortController()
+    const candidates = vi.fn(() => [])
+    const run = vi.fn<Runner>()
+    controller.abort()
+    await expect(detectTool(TOOL_SPECS.pandoc, null, env([], { candidates, run }), controller.signal))
+      .rejects.toBe(controller.signal.reason)
+    expect(candidates).not.toHaveBeenCalled()
+    expect(run).not.toHaveBeenCalled()
+  })
+
+  it('skips the version-file fallback when a runner returns after cancellation', async () => {
+    const controller = new AbortController()
+    const versionFiles = vi.fn(() => [])
+    const run = vi.fn<Runner>(async () => {
+      controller.abort()
+      return { code: 0, error: null, stdout: '', stderr: '' }
+    })
+    const spec = { ...TOOL_SPECS.libreoffice, versionFiles }
+    await expect(detectTool(spec, process.execPath, env([], { run }), controller.signal))
+      .rejects.toBe(controller.signal.reason)
+    expect(run).toHaveBeenCalledWith(process.execPath, spec.versionArgs, spec.timeoutMs, controller.signal)
+    expect(versionFiles).not.toHaveBeenCalled()
+  })
+
   it('not found: nothing in PATH or install locations', async () => {
     const res = await detectTool(TOOL_SPECS.pandoc, null, env([path.join(tmp, 'empty')]))
     expect(res).toMatchObject({ status: 'not_found', path: null, source: 'auto', version: null })
@@ -195,5 +221,26 @@ describe('detectTool', () => {
     expect(await detectTool(TOOL_SPECS.pandoc, file, env([], { run: enoent }))).toMatchObject({
       status: 'not_found'
     })
+  })
+})
+
+describe('execRunner cancellation', () => {
+  it('terminates an already running version process and rejects with the cancellation reason', async () => {
+    const controller = new AbortController()
+    const started = path.join(tmp, 'started')
+    const running = execRunner(process.execPath, [
+      '-e', "require('node:fs').writeFileSync(process.argv[1], String(process.pid)); setInterval(() => {}, 1000)", started
+    ], 30_000, controller.signal)
+    let pid = 0
+    try {
+      await vi.waitFor(() => {
+        pid = Number(fs.readFileSync(started, 'utf8'))
+        expect(pid).toBeGreaterThan(0)
+      })
+    } finally {
+      controller.abort(new Error('stop probing'))
+      await expect(running).rejects.toBe(controller.signal.reason)
+    }
+    await vi.waitFor(() => expect(() => process.kill(pid, 0)).toThrow(/ESRCH/))
   })
 })

@@ -224,6 +224,17 @@ app.on('browser-window-created', (_event, win) => {
       for (const [k, v] of Object.entries(probe)) console.log(`[editor] mathlive ${k}  ->  ${v}`)
       await js(`__t.click('取消', '.fx-pop')`)
 
+      // Validate the stored node, not just the MathLive serialization.
+      await js(`document.querySelectorAll('.qed-doc > p .ed-math')[0].click()`)
+      await waitFor('MathLive field', `!!document.querySelector('.fx-pop math-field')`)
+      await step(
+        'formula: normalize MathLive degree and fraction on save',
+        `const mf = document.querySelector('.fx-pop math-field');
+         mf.value = '\\\\frac12+30\\\\degree'; mf.dispatchEvent(new Event('input'));
+         await __t.click('确定', '.fx-pop');`,
+        (d) => __t.find('mathInline', d).attrs.latex === '\\frac{1}{2}+30^{\\circ}'
+      )
+
       // Screenshots: restore the sample, light with the popover open, then dark.
       await js(`__t.click('恢复示例题', '.dev-head')`)
       await sleep(300)

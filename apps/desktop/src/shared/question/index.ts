@@ -3,6 +3,7 @@ import type { AssetId, QuestionContent, QuestionNode } from './types'
 export * from './types'
 export * from './validate'
 export * from './example'
+export * from './normalizeLatex'
 
 /** Unique image references, in document order. */
 export function collectAssetIds(content: QuestionContent): AssetId[] {

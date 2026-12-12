@@ -6,6 +6,7 @@ import { createDbHandlers } from './db'
 import { createQuestionsHandlers } from './questions'
 import { createSettingsHandlers } from './settings'
 import { createTasksHandlers } from './tasks'
+import { createWordHandlers } from './word'
 
 /**
  * Combine all domain handlers. Composition only; the `IpcHandlers` return type
@@ -18,6 +19,7 @@ export function createHandlers(ctx: HandlerContext): IpcHandlers {
     ...createTasksHandlers(ctx),
     ...createSettingsHandlers(ctx),
     ...createQuestionsHandlers(ctx),
-    ...createAssetsHandlers(ctx)
+    ...createAssetsHandlers(ctx),
+    ...createWordHandlers(ctx)
   }
 }

@@ -12,7 +12,7 @@ import type {
   ToolInfo
 } from '../../shared/ipc/settings'
 import { TOOL_IDS } from '../../shared/ipc/settings'
-import type { Database } from '../db'
+import { withTransaction, type Database } from '../db'
 import { LlmCallLog } from '../llm/callLog'
 import type { ChatTransport } from '../llm/client'
 import { LlmService, resolveKey } from '../llm/service'
@@ -166,22 +166,25 @@ export class SettingsService {
     return TOOL_IDS.map((id) => this.toolInfo(id))
   }
 
-  async detectTools(id?: ToolId): Promise<ToolInfo[]> {
+  async detectTools(id?: ToolId, signal?: AbortSignal): Promise<ToolInfo[]> {
+    signal?.throwIfAborted()
     const ids = id ? [id] : TOOL_IDS
-    await Promise.all(ids.map((t) => this.detectOne(t)))
+    const checks = await Promise.all(ids.map(async (toolId) => ({
+      toolId,
+      check: await detectTool(TOOL_SPECS[toolId], this.toolPath(toolId), this.deps.toolEnv, signal)
+    })))
+    signal?.throwIfAborted()
+    withTransaction(this.deps.db, () => {
+      for (const { toolId, check } of checks) this.store.set(SETTING_KEYS.toolCheck(toolId), check)
+    })
     return this.getTools()
-  }
-
-  private async detectOne(id: ToolId): Promise<ToolInfo> {
-    const check = await detectTool(TOOL_SPECS[id], this.toolPath(id), this.deps.toolEnv)
-    this.store.set(SETTING_KEYS.toolCheck(id), check)
-    return this.toolInfo(id)
   }
 
   async setToolPath(id: ToolId, path: string | null): Promise<ToolInfo> {
     if (path === null) this.store.delete(SETTING_KEYS.toolPath(id))
     else this.store.set(SETTING_KEYS.toolPath(id), path)
-    return this.detectOne(id)
+    await this.detectTools(id)
+    return this.toolInfo(id)
   }
 
   async chooseToolPath(id: ToolId): Promise<ToolInfo | null> {

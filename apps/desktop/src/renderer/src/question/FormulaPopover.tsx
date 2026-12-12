@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { MathfieldElement } from 'mathlive'
+import { normalizeLatex } from '../../../shared/question'
 import { renderTex } from './tex'
 
 /**
@@ -112,7 +113,12 @@ export function FormulaPopover({ anchor, initial, isNew, onSave, onDelete, onCan
     texRef.current = tex
   }, [tex])
 
-  const check = useMemo(() => (tex.trim() ? renderTex(tex, true) : null), [tex])
+  // Preview the saved spelling, but keep the original source editable.
+  const normalized = useMemo(
+    () => !isNew && tex === initial ? { latex: tex, warnings: [] } : normalizeLatex(tex),
+    [tex, initial, isNew]
+  )
+  const check = useMemo(() => (normalized.latex.trim() ? renderTex(normalized.latex, true) : null), [normalized])
 
   // Mount one MathLive field for the popover's lifetime.
   useEffect(() => {
@@ -189,19 +195,20 @@ export function FormulaPopover({ anchor, initial, isNew, onSave, onDelete, onCan
   }
 
   const save = (): void => {
-    if (!edited.current && initial.trim()) {
+    if ((!edited.current || (mode === 'latex' && tex === initial)) && initial.trim()) {
       onSave(initial)
       return
     }
     // Read the field itself in visual mode: its last input may not have re-rendered yet.
     const mf = mode === 'visual' ? mfRef.current : null
-    const value = (mf ? mf.getValue('latex-without-placeholders') : tex).trim()
+    const raw = mf ? mf.getValue('latex-without-placeholders') : tex
+    const value = normalizeLatex(raw).latex.trim()
     if (!value) {
       setHint('公式为空。不需要的话点“取消”' + (isNew ? '。' : '或“删除公式”。'))
       return
     }
     if (!renderTex(value, true).ok) {
-      setTex(value)
+      setTex(raw)
       setHint('公式有误，修正后再确定。')
       return
     }
@@ -241,7 +248,7 @@ export function FormulaPopover({ anchor, initial, isNew, onSave, onDelete, onCan
   }
 
   const error = check && !check.ok ? `公式有误：${check.error}` : ''
-  const message = hint || loadError || error
+  const message = hint || error || loadError || normalized.warnings[0]
 
   return (
     <div
@@ -286,7 +293,7 @@ export function FormulaPopover({ anchor, initial, isNew, onSave, onDelete, onCan
 
       {mode === 'visual' && (
         <button type="button" className="fx-srcline" title="切换到 LaTeX 源码" onClick={() => switchMode('latex')}>
-          <code>{tex || '（空）'}</code>
+          <code>{normalized.latex || '（空）'}</code>
         </button>
       )}
       {mode === 'latex' && (

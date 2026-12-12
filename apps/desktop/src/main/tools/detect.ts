@@ -23,7 +23,7 @@ export interface RunResult {
   error: string | null
 }
 
-export type Runner = (file: string, args: readonly string[], timeoutMs: number) => Promise<RunResult>
+export type Runner = (file: string, args: readonly string[], timeoutMs: number, signal?: AbortSignal) => Promise<RunResult>
 
 export interface ToolEnv {
   platform: NodeJS.Platform
@@ -258,14 +258,19 @@ export function resolveManualPath(spec: ToolSpec, manualPath: string, te: ToolEn
   return manualPath
 }
 
-/** Default runner: execFile without a shell, with timeout; never throws. */
-export const execRunner: Runner = (file, args, timeoutMs) =>
-  new Promise((resolve) => {
+/** Default runner: execFile without a shell, with timeout and cancellation. */
+export const execRunner: Runner = (file, args, timeoutMs, signal) =>
+  new Promise((resolve, reject) => {
+    signal?.throwIfAborted()
     execFile(
       file,
       [...args],
-      { timeout: timeoutMs, windowsHide: true, maxBuffer: 1024 * 1024, encoding: 'utf8' },
+      { timeout: timeoutMs, windowsHide: true, maxBuffer: 1024 * 1024, encoding: 'utf8', signal },
       (err, stdout, stderr) => {
+        if (signal?.aborted) {
+          reject(signal.reason)
+          return
+        }
         if (!err) {
           resolve({ code: 0, stdout, stderr, error: null })
           return
@@ -291,8 +296,10 @@ function snippet(text: string): string {
 export async function detectTool(
   spec: ToolSpec,
   manualPath: string | null,
-  te: ToolEnv
+  te: ToolEnv,
+  signal?: AbortSignal
 ): Promise<ToolCheck> {
+  signal?.throwIfAborted()
   const checkedAt = (te.now ?? (() => new Date()))().toISOString()
   const source: ToolCheck['source'] = manualPath ? 'manual' : 'auto'
   let file: string | null
@@ -330,7 +337,9 @@ export async function detectTool(
   }
 
   const run = te.run ?? execRunner
-  const res = await run(file, spec.versionArgs, spec.timeoutMs)
+  signal?.throwIfAborted()
+  const res = await run(file, spec.versionArgs, spec.timeoutMs, signal)
+  signal?.throwIfAborted()
   const base = { path: file, source, checkedAt }
   if (res.error === 'ENOENT') {
     return { ...base, status: 'not_found', version: null, message: '可执行文件不存在' }

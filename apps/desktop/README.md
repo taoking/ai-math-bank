@@ -17,6 +17,7 @@ Electron + TypeScript（strict）+ React，构建用 electron-vite，测试用 V
 | `npm test` | Vitest 单元测试（`tests/`） |
 | `npm run check` | **合并前必须通过** = typecheck + lint + test + build |
 | `npm run smoke` | 构建后启动应用，打开设置页（`#/settings`），等"关于"区显示 `app:getInfo` 结果，打印到终端并截图到 `out/smoke/app-info.png`；再检查 `tasks:list`、schema 版本，启动第二个实例确认它直接退出且已有窗口被恢复，最后正常退出（需要图形界面，不在 check 里）。smoke 用自己的 userData（`out/smoke/userData/`，每次启动前清空），不碰 `data-dev/`，`npm run dev` 开着也能跑 |
+| `npm run smoke:word` | 用隔离的 Electron 实例和本机 LibreOffice 检查旧 DOC 的预检、原件校验、确认、对照页读取。再用转换所得的 DOCX 检查原生 `File` 传递和丢弃。退出后重开临时库，读内容流并写入原图资源。有 S0 本地内容流时逐图比对源流、字节偏移、哈希、尺寸、锚定和裁剪。默认读取仓库 `samples/` 的七年级样本，八、九年级样本存在时一起测。结束后清除本次临时库，不调用模型 |
 | `npm run smoke:editor` | 构建后启动应用，打开编辑器演示页（`#/dev/editor`），逐项操作表格、选项组、填空横线、小问、撤销、粘贴截图、缩放、裁剪、公式浮层（MathLive）并核对内容 JSON，打印 MathLive 对 §8.4 符号的写法，截图到 `out/smoke/editor-light.png`、`editor-dark.png`；界面有任何 console error（含 CSP 拦截）即失败。用 `out/smoke/userData-editor/` |
 | `npm run smoke:question` | 用两个 Electron 进程验证新建、保存、重启、查看和恢复历史版本，生成题目详情和编辑页截图。使用临时用户配置和 `MATHBANK_DATA_DIR`，需要图形界面 |
 | `npm run accept:s2` | S2 阶段验收（T020）：4 个 Electron 进程依次重启，覆盖多题持久化、版本会话与恢复、软删除、资源去重与裁剪、macOS 系统剪贴板粘贴（会改写剪贴板，结束时清空）、⌘Q 有未保存改动时退出。每条验收记一项结果，写到 `out/accept-s2/results.json`，截图同目录；任一项失败则退出码非 0。仅 macOS，需要图形界面。报告见 `docs/02-工作流/测试/T020-S2验收.md` |
@@ -26,6 +27,7 @@ Electron + TypeScript（strict）+ React，构建用 electron-vite，测试用 V
 | 变量 | 作用 |
 |---|---|
 | `MATHBANK_DATA_DIR` | 覆盖数据目录（优先级最高）。测试和需要隔离数据时用 |
+| `MATHBANK_WORD_SAMPLES` | `smoke:word` 使用的本地样本目录，文件名与 S0 一致 |
 | `SMOKE_OUT_DIR` | `npm run smoke` 输出目录（截图和 smoke 专用 userData），默认 `out/smoke/` |
 
 ## 数据目录
@@ -177,6 +179,22 @@ IPC（类型见 `src/shared/ipc/settings.ts`）：
 
 界面用 `mathbank-asset://<64 位小写十六进制 id>` 加载图片，CSP 在 `img-src` 放行。协议在 Electron ready 前注册 `secure` 和 `corsEnabled`，保留 URL 中 id 的原始大小写供校验，ready 后绑定 GET 处理器。只按库中存在的 id 和 MIME 推导文件名，校验目录、文件大小和哈希，返回匹配的 `Content-Type`。本应用页面可用 `Image.crossOrigin = 'anonymous'` 加载供裁剪画布读取。[Electron 协议文档](https://raw.githubusercontent.com/electron/electron/main/docs/api/protocol.md)
 
+## Word 预检与导入存储（T024～T026）
+
+### 预检接口
+
+- 多选用 `window.mathBank.invoke('word:choose')`。拖放用 `window.mathBank.dropWordFiles(Array.from(event.dataTransfer.files))`，由 preload 通过 Electron `webUtils` 把本地文件转为路径。通用 `invoke` 禁止调用 `word:drop`。
+- 两种入口按文件顺序返回候选或失败原因。主进程只接受非空、至多 256 MiB 的普通 DOC/DOCX 文件，拒绝符号链接。预检按 SHA-256 查找历史和同批重复项。临时副本保存在数据目录下的 `.word-{fileId}/`。调用 `word:cancelPreflight` 取消本次选择，或用 `word:discard(fileId)` 移除一项。
+- `word:confirm(fileId, allowDuplicate)` 对外部文件和暂存原件重新计算哈希。重复项需明确放行。每次确认一个文件，成功后返回来源和批次编号。数据库登记失败会撤回文件。下次启动后的首次预检通过暂存标记和已有登记恢复中断现场。
+- `sources/{fileId}/original.doc[x]` 是只读原件。`prepared/` 存放 `cleaned.docx`、`comparison.pdf` 和从 1 开始编号的 `pages/{page}.png`。仅允许通过 `word:page(fileId, page)` 读取已登记来源的有效页。对照页可能重排，公式预览可能错配、漏画 ≥ 或把弧画成方框，应保留预检警告。
+- LibreOffice 使用独立配置。解包核对、WMF 清洗和 PDFium 页面渲染在 `word-worker.js` 运行。对照页按 150 dpi 渲染，长边上限 4096 像素。需要识别失败公式时，`renderWordPreview` 接收清洗包内的媒体部件名。
+
+### 内容流与审核隔离
+
+- `readWordContent` 读取原件及清洗包，图片按哈希交给调用方存储。段号、元素位置从 1 开始。数据格式、公式失败处理和样本核对见 [Word 内容流](docs/Word内容流.md)。
+- 迁移 0005 引入批次、来源、分段、模型请求与审核关联。`ImportStore` 在事务中写入待审题及独立的来源、位置、建议和疑点，同一已成功段重放时返回原记录。正常手建题直接通过。普通题库、版本和标签操作仅访问已通过题，审核读取使用单独的存储接口。
+- 当前确认只登记来源。模型识别与切题、导入队列、审核操作与导入页面分别由 T027～T031 接入。
+
 ## 目录
 
 ```
@@ -274,19 +292,24 @@ interface AssetPort {
 - 加载检查：`value` 不合格式（版本不是 1、未知节点/mark/属性/字段、非 text 节点带 mark、违反内容规则）时，编辑器不加载它（Tiptap 默认会当成空文档加载），显示错误说明，不调用 `onChange`，并通过 `onContentError(problem)` 通知页面（T019 据此停掉自动保存）。`contentProblem(schema, value)` 在 `schema.ts`。
 - 公式浮层里没改动就点"确定"，保存原来的 LaTeX，不用 MathLive 重新输出的写法。
 
-### MathLive 与 §8.4 写法不一致（S3 规范化时处理）
+### 公式规范化（§8.4，T023）
 
-`npm run smoke:editor` 在构建版里实测（MathLive 0.111.4）。"输入"指在可视化编辑框里打出的字符；直接写 LaTeX 源码时原样保存，不经过 MathLive。
+从 `src/shared/question` 导入 `normalizeLatex(source)`，返回 `{ latex, warnings }`。导入端可以直接复用，并把 `warnings` 列入审核疑点。规则仅处理公式本身，不包含外层美元符号。支持的写法见下表，MathLive 输出列取自 `npm run smoke:editor` 的实测（0.111.4）。
+
+- MathLive 和 LaTeX 源码新建或修改公式时，预览和确认使用规范化后的写法，源码输入框保留编辑中的原文。未编辑就确认时保留旧值。直接加载题目、版本恢复和 IPC 保存不会遍历重写历史公式。
+- 保留文本参数、未知命令及其花括号参数。对常用命令集以外的命令或不完整分数给出核对提示。公式语法仍由 KaTeX 检查，无法渲染的新改动不能确认。
+- 三个顶点前的 Δ 转 `\triangle`，判别式用 `\Delta`。`\widehat{AB}` 等两三个大写顶点的宽帽按教材弧记号写成 `\overset{\frown}{AB}`，普通 `\hat` 和 `\widehat{x}` 保留。若大写字母上的帽子另有含义，需核对并改用 `\hat`。
+- 对 Pandoc 回读的左大括号、右侧无括号的单列多行矩阵，只有每行都含等式或不等式才转成 `cases`。角度中的分秒转为 `^{\prime}` 和 `^{\prime\prime}`，普通撇号保留。
 
 | 输入 | MathLive 输出 | §8.4 写法 | 说明 |
 |---|---|---|---|
 | ° | `\degree` | `^{\circ}` | KaTeX 能显示，但写法不同 |
-| ⊥ | `\bot` | `\perp` | 符号相同，命令不同 |
-| ∥ | `\Vert` | `\parallel` | `\Vert` 是双竖线 ‖，导出 Word 时字符也不对 |
+| ⊥ | `\bot` | `\perp` | 两边有操作数时转换，单独的 `\bot` 保留 |
+| ∥ | `\Vert` | `\parallel` | 单个平行关系和 `AB∥CD∥EF` 等连续关系，成对范数保留 |
 | ≌ | `≌`（Unicode 原样） | `\cong` | |
 | ≅ | `\cong` | `\cong` | 一致 |
 | ∠ / △ / ∽ | `\angle` / `\triangle` / `\backsim` | 同左 | 一致 |
-| `\dfrac{1}{2}`（打开已有公式后再编辑） | `\dfrac12` | `\dfrac{1}{2}` | 单字符参数的花括号被去掉；`\frac12` 同样保持无括号。未改动直接确定时保存原文，不受影响 |
+| `\dfrac{1}{2}`（打开已有公式后再编辑） | `\dfrac12` | `\dfrac{1}{2}` | 单字符参数的花括号被去掉；`\frac12` 同样补上花括号。未改动直接确定时保存原文，不受影响 |
 | `\overset{\frown}{AB}`、`\left\|a\right\|`、`30^{\circ}` | 原样 | 同左 | 一致 |
 
 ### 开发演示页与检查
@@ -340,7 +363,7 @@ interface AssetPort {
 
 ## 安全设置
 
-- `contextIsolation: true`、`nodeIntegration: false`、`sandbox: true`；preload 只暴露 `invoke`，未知命令在 preload 侧直接拒绝。
+- `contextIsolation: true`、`nodeIntegration: false`、`sandbox: true`；preload 只暴露 `invoke` 和 `dropWordFiles`，未知命令在 preload 侧直接拒绝。
 - 所有 IPC 先校验来源再校验参数（见上）。
 - 所有 WebContents 禁止页面跳转（`will-navigate`）、禁止新窗口（`setWindowOpenHandler` 一律 deny）、禁止 `<webview>`。外链要在系统浏览器打开时，把 https 源加进 `src/main/window/navigation.ts` 的 `EXTERNAL_ORIGIN_ALLOWLIST`，目前为空。
 - ESLint：界面和 `shared/` 代码禁止 import `electron`、Node 内置模块、主进程和 preload 模块。

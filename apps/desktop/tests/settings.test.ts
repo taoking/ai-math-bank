@@ -7,7 +7,9 @@ import { createSettingsHandlers } from '../src/main/handlers/settings'
 import { IpcValidationError } from '../src/main/ipc/register'
 import { KeyStore, KeyStorageUnavailableError, maskKey, redactSecrets } from '../src/main/secrets/keyStore'
 import { SettingsService } from '../src/main/settings/service'
+import { SETTING_KEYS } from '../src/main/settings/store'
 import { createTaskQueue } from '../src/main/tasks'
+import { TOOL_SPECS, type Runner, type RunResult } from '../src/main/tools/detect'
 import type { SettingsIpc } from '../src/shared/ipc/settings'
 import { applyLlmPreset, DEFAULT_LLM_CONFIG, LLM_PRESETS } from '../src/shared/llmPresets'
 import {
@@ -401,6 +403,34 @@ describe('settings: other commands', () => {
     expect(await call('settings:chooseToolPath', 'pandoc')).toBeNull()
     await call('settings:openDataDir')
     expect(opened).toEqual([dataDir])
+  })
+
+  it('preserves stored tool checks when a parallel detection is cancelled', async () => {
+    db = openAppDatabase(dataDir).db
+    let finishProbe!: (result: RunResult) => void
+    const pending = new Promise<RunResult>((resolve) => { finishProbe = resolve })
+    const success: RunResult = { code: 0, error: null, stdout: 'version 2.0.0', stderr: '' }
+    const run = vi.fn<Runner>(async (_file, _args, timeout, signal) => {
+      if (!signal) return { ...success, stdout: 'version 1.0.0' }
+      return timeout === TOOL_SPECS.pandoc.timeoutMs ? pending : success
+    })
+    const settings = new SettingsService({
+      db, dataDir, keyStore: new KeyStore(secretsFile, cipher),
+      toolEnv: { platform: process.platform, env: { PATH: '' }, homedir: root, candidates: () => [], run }
+    })
+    settings.store.set(SETTING_KEYS.toolPath('libreoffice'), process.execPath)
+    settings.store.set(SETTING_KEYS.toolPath('pandoc'), process.execPath)
+    const saved = await settings.detectTools()
+    const controller = new AbortController()
+    const checking = settings.detectTools(undefined, controller.signal)
+    await new Promise((resolve) => setImmediate(resolve))
+    expect(run).toHaveBeenCalledWith(process.execPath, ['--version'], TOOL_SPECS.pandoc.timeoutMs, controller.signal)
+    expect(settings.getTools()).toEqual(saved)
+
+    controller.abort()
+    finishProbe(success)
+    await expect(checking).rejects.toBe(controller.signal.reason)
+    expect(settings.getTools()).toEqual(saved)
   })
 })
 

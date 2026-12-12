@@ -14,10 +14,11 @@ import { DB_CHANNELS, type DbIpc } from './db'
 import { QUESTIONS_CHANNELS, type QuestionsIpc } from './questions'
 import { SETTINGS_CHANNELS, type SettingsIpc } from './settings'
 import { TASKS_CHANNELS, type TasksIpc } from './tasks'
+import { WORD_CHANNELS, type WordIpc, type WordPreflight } from './word'
 
 export type { AppInfo } from './app'
 
-export type IpcContract = AppIpc & DbIpc & TasksIpc & SettingsIpc & QuestionsIpc & AssetsIpc
+export type IpcContract = AppIpc & DbIpc & TasksIpc & SettingsIpc & QuestionsIpc & AssetsIpc & WordIpc
 
 export const IPC_CHANNELS = [
   ...APP_CHANNELS,
@@ -25,7 +26,8 @@ export const IPC_CHANNELS = [
   ...TASKS_CHANNELS,
   ...SETTINGS_CHANNELS,
   ...QUESTIONS_CHANNELS,
-  ...ASSETS_CHANNELS
+  ...ASSETS_CHANNELS,
+  ...WORD_CHANNELS
 ] as const
 
 export type IpcChannel = keyof IpcContract & string
@@ -44,7 +46,8 @@ export function isIpcChannel(value: unknown): value is IpcChannel {
 
 /** API object exposed on `window.mathBank` by the preload script. */
 export interface MathBankApi {
-  invoke<C extends IpcChannel>(channel: C, ...args: IpcArgs<C>): Promise<IpcResult<C>>
+  dropWordFiles(files: readonly File[]): Promise<WordPreflight[]>
+  invoke<C extends Exclude<IpcChannel, 'word:drop'>>(channel: C, ...args: IpcArgs<C>): Promise<IpcResult<C>>
 }
 
 /** Name of the global the preload exposes the API under. */

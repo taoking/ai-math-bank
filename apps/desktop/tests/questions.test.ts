@@ -41,7 +41,7 @@ describe('questions IPC with a real database', () => {
     createTaskQueue({ db, dataDir }).enqueue('demo:sleep', { ms: 300 })
     db.close()
 
-    const result = openAppDatabase(dataDir)
+    const result = openAppDatabase(dataDir, MIGRATIONS.filter(({ version }) => version <= 4))
     db = result.db
     expect(result.migration).toEqual({ applied: [4], schemaVersion: 4 })
     expect(db.prepare('SELECT value FROM settings WHERE key = ?').get('question-test')).toEqual({ value: 'true' })

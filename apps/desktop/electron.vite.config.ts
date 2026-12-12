@@ -7,7 +7,16 @@ import react from '@vitejs/plugin-react'
 //   preload  src/preload/index.ts   -> out/preload/index.js (CommonJS, required by sandbox: true)
 //   renderer src/renderer/index.html -> out/renderer/
 export default defineConfig({
-  main: {},
+  main: {
+    build: {
+      rollupOptions: {
+        input: {
+          index: resolve(__dirname, 'src/main/index.ts'),
+          'word-worker': resolve(__dirname, 'src/main/imports/worker.ts')
+        }
+      }
+    }
+  },
   preload: {},
   renderer: {
     root: resolve(__dirname, 'src/renderer'),

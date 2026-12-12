@@ -17,6 +17,7 @@
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build",
     "smoke": "npm run build && electron scripts/smoke.cjs",
+    "smoke:word": "npm run build && node scripts/word-smoke.cjs",
     "smoke:editor": "npm run build && electron scripts/editor-demo.cjs",
     "smoke:question": "npm run build && node scripts/question-smoke.cjs",
     "accept:s2": "npm run build && node scripts/accept-s2.cjs"
@@ -39,6 +40,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@hyzyla/pdfium": "^3.0.1",
     "@tiptap/core": "^3.35.2",
     "@tiptap/extension-bold": "^3.35.2",
     "@tiptap/extension-document": "^3.35.2",
@@ -53,6 +55,10 @@
     "@tiptap/extensions": "^3.35.2",
     "@tiptap/pm": "^3.35.2",
     "@tiptap/react": "^3.35.2",
+    "@xmldom/xmldom": "^0.9.12",
+    "cfb": "^1.2.2",
+    "fast-png": "^6.4.0",
+    "fflate": "^0.8.4",
     "katex": "^0.19.1",
     "mathlive": "^0.111.4",
     "react": "^19.3.1",
